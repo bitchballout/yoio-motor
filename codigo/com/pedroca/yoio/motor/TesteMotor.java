@@ -311,6 +311,32 @@ public final class TesteMotor{
    &&new Motor().responderLocal("quem foi SOPHIE")==null,
    "fato/identidade nao vira opiniao montada: pesquisa");
   checar(op.consultaPesquisa("voce acha que ia e bom")==null,"opiniao nao pesquisa");
+  // Opiniao fala se acha bom ou ruim, montado (nao so frase do tema)
+  String opIa=Normalizador.canonico(opiniaoIa);
+  checar(opIa.contains(" bom")||opIa.contains(" ruim")||opIa.startsWith("bom")
+   ||opIa.startsWith("ruim"),"opiniao ia fala bom ou ruim montado");
+  java.util.Set<String>opVariacoes=new java.util.HashSet<String>();
+  for(int i=0;i<12;i++)opVariacoes.add(new Motor().responderLocal("voce acha que ia e bom"));
+  System.out.println("opiniao ia variacoes: "+opVariacoes);
+  checar(opVariacoes.size()>1,"opiniao varia, nao e resposta pronta fixa");
+  // Avaliacao sai do corpus: tema aprendido junto de palavra ruim
+  // puxa pra ruim; junto de palavra boa puxa pra bom.
+  Motor neg=new Motor();
+  neg.aprenderFrase("o lag quebra a conversa e confunde tudo");
+  neg.aprenderFrase("lag ruim trava o jogo e quebra o sentido");
+  neg.aprenderFrase("o lag confunde a tela e trava a musica");
+  String opLag=neg.responderLocal("voce acha que lag e bom");
+  System.out.println("opiniao lag montada: "+opLag);
+  checar(opLag!=null&&Normalizador.canonico(opLag).contains("ruim"),
+   "tema aprendido ruim monta opiniao ruim");
+  Motor pos=new Motor();
+  pos.aprenderFrase("hyperpop bom combina com neon e ajuda a lore");
+  pos.aprenderFrase("o hyperpop legal brilha e guarda sentido");
+  pos.aprenderFrase("hyperpop ajuda a conversa e combina com musica");
+  String opHyper=pos.responderLocal("voce acha que hyperpop e bom");
+  System.out.println("opiniao hyperpop montada: "+opHyper);
+  checar(opHyper!=null&&Normalizador.canonico(opHyper).contains("bom"),
+   "tema aprendido bom monta opiniao bom");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);

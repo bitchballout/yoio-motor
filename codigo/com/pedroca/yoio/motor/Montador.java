@@ -126,12 +126,34 @@ public final class Montador{
   * novidade, juncoes novas e diversidade. Null se nao der pra montar
   * sem copiar — ai o certo e pesquisar/aprender mais, nao ensaiar.
   */
+ /** Frases do corpus onde tema e palavra andam juntos: e dai que
+  * sai a avaliacao (bom/ruim) da opiniao, nao de frase pronta. */
+ public int contarJunto(Collection<String>tema,Collection<String>palavrasAlvo){
+  Set<String>t=new HashSet<String>(tema),p=new HashSet<String>(palavrasAlvo);
+  int n=0;
+  for(List<String>s:corpus){
+   boolean temTema=false,temPalavra=false;
+   for(String w:s){if(t.contains(w))temTema=true;if(p.contains(w))temPalavra=true;}
+   if(temTema&&temPalavra)n++;}
+  return n;}
+
+ /** Monta exigindo palavras na saida (ex.: a avaliacao bom/ruim
+  * tem que aparecer montada na frase, nao colada depois). */
+ public String gerarCom(String tema,int palavras,Collection<String>extras,
+   Collection<String>obrigatorias){
+  return gerarInterno(tema,palavras,extras,obrigatorias);}
+
  public String gerar(String tema,int palavras,Collection<String>extras){
+  return gerarInterno(tema,palavras,extras,null);}
+
+ private String gerarInterno(String tema,int palavras,Collection<String>extras,
+   Collection<String>obrigatorias){
   // Montar e recombinar fontes: com menos de 3 frases so da recorte.
   if(palavras<3||corpus.size()<3)return null;
   Set<String>alvo=new HashSet<String>();
   if(tema!=null)alvo.addAll(palavras(tema));
   if(extras!=null)for(String e:extras)alvo.addAll(palavras(e));
+  if(obrigatorias!=null)alvo.addAll(obrigatorias);
   // Palavra de funcao nao e tema: "e" do significado do dicionario
   // nao pode fazer qualquer frase passar como "sobre lore".
   alvo.removeIf(w->pendurada(w)||w.length()<=1); // "ia" e tema, nao funcao
@@ -150,6 +172,7 @@ public final class Montador{
     // Tema via dicionario (lore->historia) tambem conta como tema.
     if(!temTema)for(String w:c)if(alvo.contains(w))temTema=true;
     if(!temTema)continue;}
+   if(obrigatorias!=null&&!c.containsAll(obrigatorias))continue;
    double nota=pontuar(c,alvo,texto,tema==null?null:palavras(tema));
    if(nota>melhorNota){melhorNota=nota;melhor=texto;}
    if(tentativa>=40&&melhorNota>8.5)break;} // ja montou bem: nao gasta tempo

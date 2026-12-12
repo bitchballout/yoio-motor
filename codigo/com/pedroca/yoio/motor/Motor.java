@@ -151,7 +151,9 @@ public final class Motor{
  private String temaOpiniao(String raw){
   java.util.Set<String>fora=new java.util.HashSet<String>(java.util.Arrays.asList(
    "voce","vc","acha","pensa","acredita","prefere","curte","gosta","que","o","a","e",
-   "de","do","da","em","na","no","sua","seu","opiniao","qual","sobre","isso","ai"));
+   "de","do","da","em","na","no","sua","seu","opiniao","qual","sobre","isso","ai",
+   // a avaliacao nao e tema: ela sai da montagem, nao da pergunta
+   "bom","ruim","legal","chato","certo","errado","melhor","pior","boa","ma"));
   StringBuilder sb=new StringBuilder();
   for(String w:Normalizador.canonico(raw).split(" "))
    if(w.length()>0&&!fora.contains(w)){if(sb.length()>0)sb.append(' ');sb.append(w);}
@@ -169,13 +171,70 @@ public final class Motor{
    if(v.significado!=null&&v.significado.length()>0){
     montador.aprender(palavra+" "+v.significado);
     markov.aprender(palavra+" "+v.significado);}}}
+ // Palavras de avaliacao que ele conhece: a nota da opiniao sai de
+ // quanto elas andam junto do tema no corpus/dicionario/gostos.
+ private static final java.util.Set<String>POSITIVAS=new java.util.HashSet<String>(
+  java.util.Arrays.asList("bom","boa","legal","ajuda","combina","guarda","sentido",
+   "bonito","divo","amo","adoro","gosto","curto","melhor","certo","brilha","nova"));
+ private static final java.util.Set<String>NEGATIVAS=new java.util.HashSet<String>(
+  java.util.Arrays.asList("ruim","chato","quebra","confunde","odeio","pior","errado",
+   "trava","travou","travamento","atraso","erro","sumir","vergonha","medo","estraga"));
+ /** Nota do tema: positivo = puxa pra bom, negativo = pra ruim.
+  * Corpus (tema junto de palavra boa/ruim), dicionario (significado
+  * do tema) e gostos aprendidos. Nada de avaliacao fixa por tema. */
+ public double notaOpiniao(String tema){
+  if(tema==null)return 0;
+  java.util.List<String>palavrasTema=Montador.palavras(tema);
+  double nota=1.5*(montador.contarJunto(palavrasTema,POSITIVAS)
+   -montador.contarJunto(palavrasTema,NEGATIVAS));
+  for(String w:palavrasTema){
+   Dicionario.Verbete v=dicionario.buscar(w);
+   if(v!=null&&v.significado!=null)
+    for(String s:Montador.palavras(v.significado)){
+     if(POSITIVAS.contains(s))nota+=0.8;
+     if(NEGATIVAS.contains(s))nota-=0.8;}}
+  for(String g:gostos)if(tema.contains(Normalizador.canonico(g)))nota+=3;
+  for(String g:memoriaLonga.gostos())
+   if(tema.contains(Normalizador.canonico(g)))nota+=3;
+  return nota;}
+ /** Opiniao montada falando se acha bom ou ruim: monta a versao
+  * "bom" e a versao "ruim" com Markov/Montador e fica com a que
+  * o corpus sustenta melhor (nota do tema + fluencia/novidade da
+  * montagem). A avaliacao aparece dentro da frase montada e varia
+  * com o que ele aprendeu — nao e resposta pronta ensaiada. */
  public String montarOpiniao(String raw){
   semearDicionario();
   String tema=temaOpiniao(raw);
+  if(tema==null||tema.length()==0){
+   String assunto=contextoLongo.assunto();
+   tema=assunto!=null&&assunto.length()>0?assunto:(gostos.isEmpty()?null:gostos.get(0));}
+  if(tema!=null&&tema.length()>0){
+   double nota=notaOpiniao(tema);
+   String melhor=null;double melhorNota=-1e9;
+   for(String avaliacao:new String[]{"bom","ruim"}){
+    java.util.List<String>extras=new ArrayList<String>(extrasDoTema(tema));
+    Dicionario.Verbete v=dicionario.buscar(avaliacao);
+    if(v!=null&&v.significado!=null)extras.add(v.significado);
+    extras.add(avaliacao);
+    // Tema e avaliacao juntos na frase: opiniao sobre ia tem que
+    // falar de ia e de bom/ruim, nao so montar frase solta.
+    String temaCurto=tema.contains(" ")?tema.substring(0,tema.indexOf(' ')):tema;
+    java.util.List<String>obrigatorias=java.util.Arrays.asList(avaliacao,temaCurto);
+    String g=null;
+    for(int rodada=0;rodada<8&&g==null;rodada++)
+     for(int tam:new int[]{12,11,13,10,14}){
+      g=montador.gerarCom(tema,tam,extras,obrigatorias);
+      if(g!=null)break;}
+    if(g==null)
+     g=montador.gerarCom(temaCurto,12,extras,obrigatorias);
+    if(g==null)continue;
+    double notaCandidato=montador.fluencia(g)*2.0+montador.novidade(g)
+     +montador.juncoes(g)*0.2+(avaliacao.equals("bom")?nota:-nota);
+    if(notaCandidato>melhorNota){melhorNota=notaCandidato;melhor=g;}}
+   if(melhor!=null)
+    return Character.toUpperCase(melhor.charAt(0))+melhor.substring(1)+".";}
   String g=montarTexto(tema,12);
   if(g==null)g=montarTexto(tema,10);
-  if(g==null&&tema!=null&&tema.contains(" "))
-   g=montarTexto(tema.substring(0,tema.indexOf(' ')),10);
   if(g==null){String assunto=contextoLongo.assunto();
    if(assunto!=null&&assunto.length()>0)g=montarTexto(assunto,10);}
   return g;}
