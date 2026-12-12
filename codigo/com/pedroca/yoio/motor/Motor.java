@@ -7,9 +7,10 @@ public final class Motor{
  public final Markov markov=new Markov();
  public final Tfidf tfidf=new Tfidf();
  public final Contexto contexto=new Contexto();
+ public final MemoriaPersistente memoria=new MemoriaPersistente();
  private final List<String>gostos=new ArrayList<String>();
  public void aprenderGosto(String gosto){if(gosto!=null&&gosto.trim().length()>0)gostos.add(gosto.trim());}
- public void aprenderFrase(String frase){markov.aprender(frase);tfidf.adicionar(frase);}
+ public void aprenderFrase(String frase){markov.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);}
  /** Resposta local, ou null quando precisa pesquisar fora. */
  public String responderLocal(String raw){
   String reacao=ReacaoCurta.responder(raw);if(reacao!=null)return reacao;
