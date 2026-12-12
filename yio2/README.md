@@ -65,3 +65,9 @@ Pesquisado e implementado, tudo regra clássica sem IA/LLM:
 Fontes.responder("quem foi SOPHIE", trechosDaPesquisa);
 new Motor().consultaExpandida("musica da cantora"); // + album artista
 ```
+
+Benchmark local (12/12): QnA com 1.000 pares, 1.000 consultas em
+~2,6s (990 respondidas, resto recusou por ambiguidade); BM25 com
+1.000 trechos, 100 rankings em ~0,5s. TesteMotor: 63 asserções.
+Comparacao nao inventa criterio: sem peso de gosto/contexto,
+pergunta o criterio.
