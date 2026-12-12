@@ -16,6 +16,7 @@ public final class Qna{
  private final List<Map<String,Integer>> tfs=new ArrayList<Map<String,Integer>>();
  private final Map<String,Integer> df=new HashMap<String,Integer>();
  private final List<Double> pesos=new ArrayList<Double>();
+ private final Map<String,List<Integer>> indice=new HashMap<String,List<Integer>>();
 
  /** Ensina um par. Pergunta repetida atualiza a resposta, não duplica. */
  public void ensinar(String pergunta,String resposta){
@@ -28,7 +29,13 @@ public final class Qna{
     respostas.set(i,r);return;}}
   Map<String,Integer> tf=features(p);
   if(tf.isEmpty())return;
+  int novoIdx=perguntas.size();
   perguntas.add(p);respostas.add(r);tfs.add(tf);pesos.add(1.0);
+  for(String w:tf.keySet()){
+   if(w.length()<=2||perguntaGenerica(w))continue;
+   List<Integer> lista=indice.get(w);
+   if(lista==null){lista=new ArrayList<Integer>();indice.put(w,lista);}
+   lista.add(novoIdx);}
   for(String w:tf.keySet()){
    Integer n=df.get(w);df.put(w,n==null?1:n+1);}}
 
@@ -68,11 +75,16 @@ public final class Qna{
   if(consulta.isEmpty())return null;
   Map<String,Integer> q=features(pergunta);
   String melhor=null;double melhorNota=LIMIAR,segundaNota=0;int melhorIdx=-1;
-  for(int i=0;i<perguntas.size();i++){
+  List<String> entidades=Entidade.extrair(pergunta);
+  Set<Integer> candidatos=new HashSet<Integer>();
+  for(String w:q.keySet()){
+   List<Integer> lista=indice.get(w);
+   if(lista!=null)candidatos.addAll(lista);}
+  for(int i:candidatos){
    // entidade exata: nome proprio da pergunta tem que estar no par
    // ("Sophie Charlotte" nao pode cair no par da SOPHIE sozinha)
    boolean entidadeOk=true;
-   for(String ent:Entidade.extrair(pergunta))
+   for(String ent:entidades)
     for(String w:Normalizador.tokens(ent))
      if(!tfs.get(i).containsKey(w))entidadeOk=false;
    if(!entidadeOk)continue;
