@@ -11,12 +11,13 @@ public final class Motor{
  public final MemoriaPersistente memoria=new MemoriaPersistente();
  public final Qna qna=new Qna();
  public final ContextoLongo contextoLongo=new ContextoLongo();
+ public final EstadoDialogo estado=new EstadoDialogo();
  public final Correcao correcao=new Correcao();
  public final Estilo estilo=new Estilo();
  public final Ocorridos ocorridos=new Ocorridos();
  private final List<String>gostos=new ArrayList<String>();
  public void aprenderGosto(String gosto){if(gosto!=null&&gosto.trim().length()>0)gostos.add(gosto.trim());}
- public void aprenderFrase(String frase){markov.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);memoriaLonga.extrairFato(frase);contextoLongo.observar(frase);}
+ public void aprenderFrase(String frase){markov.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);memoriaLonga.extrairFato(frase);contextoLongo.observar(frase);estado.observar(frase);}
  /** Par ensinado (conversa/correção/pesquisa confirmada) pro QnA responder depois. */
  public void aprenderPar(String pergunta,String resposta){qna.ensinar(pergunta,resposta);}
  /** Resposta local, ou null quando precisa pesquisar fora. */
@@ -63,6 +64,9 @@ public final class Motor{
  public String consultaPesquisa(String raw){
   Intencao.Tipo tipo=Intencao.classificar(raw);
   if(tipo==Intencao.Tipo.PESSOAL)return null;
+  String resolvida=estado.resolverPronome(raw);
+  if(!resolvida.equals(raw)&&!Normalizador.canonico(resolvida).equals(Normalizador.canonico(raw)))
+   return resolvida;
   String follow=contextoLongo.expandirFollowUp(raw);
   if(follow!=null)return follow;
   follow=contexto.consultaFollowUp(raw);

@@ -103,6 +103,14 @@ public final class TesteMotor{
   checar(fm.responderLocal("o que eu nao gosto")!=null,"fato nao gosta responde");
   checar(fm.memoriaLonga.gostos().isEmpty(),"nao gosto remove dos gostos");
   checar(new Motor().consultaExpandida("musica da cantora").contains("album"),"consulta expandida do motor");
+  // YIO-2 estado de dialogo: pronome resolve pra entidade guardada
+  Motor ed=new Motor();
+  ed.aprenderFrase("quem foi SOPHIE");
+  checar("SOPHIE".equals(ed.estado.entidade()),"slot guarda entidade");
+  checar(ed.consultaPesquisa("quando ela morreu").contains("SOPHIE"),"ela vira SOPHIE na pesquisa");
+  ed.aprenderFrase("nao a outra");
+  checar(ed.estado.entidade()==null,"correcao limpa o slot");
+  checar("quando ela morreu".equals(new Motor().estado.resolverPronome("quando ela morreu")),"sem entidade nao inventa referente");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
