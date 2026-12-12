@@ -15,4 +15,18 @@ public final class TesteMotor{
   System.out.println(Intencao.classificar("quem é a SOPHIE"));
   System.out.println(Corretor.corrigir("ghostng",Arrays.asList("ghosting","lore","vibe")));
   System.out.println(Resumo.resumir("O yoio aprende palavras novas todos os dias. Ele guarda frases da conversa. O motor monta respostas com regra e memória. Pesquisa entra quando precisa de fato novo.",2));
-  System.out.println("OK");}}
+  // QnA: só responde par ensinado, por TF-IDF/cosseno; sem par, null = pesquisar.
+  Motor q=new Motor();
+  q.aprenderPar("quem foi SOPHIE","produtora de pop eletronico");
+  q.aprenderPar("quem foi Sophie Charlotte","atriz brasileira");
+  checar("produtora de pop eletronico".equals(q.responderLocal("quem foi SOPHIE?")),"SOPHIE nao vira Sophie Charlotte");
+  checar("atriz brasileira".equals(q.responderLocal("quem foi Sophie Charlotte")),"nome completo casa com o par certo");
+  checar(q.qna.responder("quem foi Olivia Rodrigo")==null,"sem par ensinado, QnA nao chuta: pesquisa");
+  checar(q.qna.responder("qual o clima amanha")==null,"tema diferente nao casa");
+  q.aprenderPar("quem foi SOPHIE","resposta atualizada");
+  checar(q.qna.tamanho()==2&&"resposta atualizada".equals(q.qna.responder("quem foi SOPHIE")),"pergunta repetida atualiza, nao duplica");
+  System.out.println("QnA nota SOPHIE="+q.qna.melhorNota("quem foi SOPHIE?"));
+  System.out.println("OK");}
+ static void checar(boolean ok,String nome){
+  if(!ok)throw new AssertionError("FALHOU: "+nome);
+  System.out.println("passou: "+nome);}}

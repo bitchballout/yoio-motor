@@ -9,12 +9,15 @@ public final class Motor{
  public final Contexto contexto=new Contexto();
  public final MemoriaLonga memoriaLonga=new MemoriaLonga();
  public final MemoriaPersistente memoria=new MemoriaPersistente();
+ public final Qna qna=new Qna();
  public final Correcao correcao=new Correcao();
  public final Estilo estilo=new Estilo();
  public final Ocorridos ocorridos=new Ocorridos();
  private final List<String>gostos=new ArrayList<String>();
  public void aprenderGosto(String gosto){if(gosto!=null&&gosto.trim().length()>0)gostos.add(gosto.trim());}
  public void aprenderFrase(String frase){markov.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);}
+ /** Par ensinado (conversa/correção/pesquisa confirmada) pro QnA responder depois. */
+ public void aprenderPar(String pergunta,String resposta){qna.ensinar(pergunta,resposta);}
  /** Resposta local, ou null quando precisa pesquisar fora. */
  public String responderLocal(String raw){
   estilo.observar(raw);
@@ -47,7 +50,11 @@ public final class Motor{
   if(t.startsWith("significado de ")){
    String exp=dicionario.explicar(t.substring(15).trim());
    if(exp!=null)return exp;}
-  String parecida=tfidf.maisParecido(raw,0.45);
+  String doQna=qna.responder(raw);
+  if(doQna!=null)return doQna;
+  // Eco de frase aprendida só com semelhança alta: limiar baixo devolvia
+  // frase solta da conversa como se fosse resposta, que é o erro chato.
+  String parecida=tfidf.maisParecido(raw,0.65);
   if(parecida!=null)return parecida;
   return null;}
  public String consultaPesquisa(String raw){
