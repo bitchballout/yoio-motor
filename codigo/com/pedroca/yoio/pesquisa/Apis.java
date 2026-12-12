@@ -1,6 +1,6 @@
 package com.pedroca.yoio.pesquisa;
 /**
- * APIs sem chave do motor YIO-1.
+ * APIs sem chave do motor YIO-2.
  * Cada método devolve a URL; buscar() faz o GET de verdade.
  */
 public final class Apis{

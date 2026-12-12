@@ -1,4 +1,4 @@
-# yoio-motor · YIO-1
+# yoio-motor · YIO-2
 
 Motor de regras do yoio. Sem IA, sem LLM.
 

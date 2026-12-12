@@ -1,6 +1,6 @@
 package com.pedroca.yoio.motor;
 import java.util.*;
-/** YIO-1: junta as peças. Regra, memória e pesquisa — sem IA. */
+/** YIO-2: junta as peças. Regra, memória e pesquisa — sem IA. */
 public final class Motor{
  public final Dicionario dicionario=new Dicionario();
  { DicionarioDados.carregar(dicionario); }

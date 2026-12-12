@@ -6,7 +6,7 @@ public final class Http{
   HttpURLConnection c=null;
   try{c=(HttpURLConnection)new URL(url).openConnection();
    c.setConnectTimeout(2500);c.setReadTimeout(3500);
-   c.setRequestProperty("User-Agent","yoio/5.0 (motor YIO-1)");
+   c.setRequestProperty("User-Agent","yoio/10.0 (motor YIO-2)");
    c.setRequestProperty("Accept","application/json");
    if(c.getResponseCode()<200||c.getResponseCode()>=300)return null;
    BufferedReader r=new BufferedReader(new InputStreamReader(c.getInputStream(),"UTF-8"));

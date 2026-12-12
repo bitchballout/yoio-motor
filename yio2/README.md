@@ -1,4 +1,4 @@
-# YIO-2 — estudo em andamento (sem IA, regras)
+# YIO-2 — lançado na 10.0 (sem IA, regras)
 
 Melhorias reais no motor (`codigo/com/pedroca/yoio/motor/`), testadas
 pelo `TesteMotor` (20 asserções, incluindo as 5 do QnA):
@@ -121,3 +121,12 @@ tela"). TesteMotor **98 assercoes** (5 rodadas seguidas OK),
 avaliacao 30/30, **0 copias**, novidade media ~0,85 e fluencia
 media ~0,96. Exemplo montado na hora, nao pronto: "A memoria do
 yoio com musica e lore na tela."
+
+
+## Lançamento — yoio 10.0 (12/12/2026)
+
+Pedro autorizou abrir a geração: o YIO-2 saiu do estudo e virou o
+motor interno do app na versão **10.0**, por trás do modelo público
+**Yoio 3.0 Hummingbird (Beija-Flor)**. Markov pra tudo e opinião
+montada falando se acha bom ou ruim vão junto. Sem IA/LLM e sem
+reposta pronta ensaiada.

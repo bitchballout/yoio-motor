@@ -13,7 +13,7 @@ public final class ConhecimentoOffline{
   PACOTE.put("brasil","Brasil é o maior país da América do Sul. Capital: Brasília. Idioma: português.");
   PACOTE.put("lula","Luiz Inácio Lula da Silva é presidente do Brasil.");
   PACOTE.put("hyperpop","Hyperpop é pop exagerado e digital: voz distorcida, batida metálica e refrão gigante.");
-  PACOTE.put("yoio","yoio é um bot semi-inteligente de regras, sem IA. Modelo Yoio 2.5 Experient, motor YIO-1.");
+  PACOTE.put("yoio","yoio é um bot semi-inteligente de regras, sem IA. Modelo Yoio 3.0 Hummingbird, motor YIO-2.");
   PACOTE.put("67","67.");
  }
  public static String buscar(String consulta){
