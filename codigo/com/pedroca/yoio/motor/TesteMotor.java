@@ -266,6 +266,20 @@ public final class TesteMotor{
   System.out.println("historia montada: "+historia);
   checar(historia!=null&&historia.split("\\.").length>=3&&historia.contains("lore"),
    "monta historia em frases novas sobre o tema");
+
+  checar(mo.responderLocal("escreve um poema de neon")!=null,
+   "pedido escreve poema de X tambem monta");
+  String doze=mo.responderLocal("cria um texto de 12 palavras sobre neon");
+  checar(doze!=null&&doze.split(" ").length==12,"cria texto de 12 palavras exatas");
+  Motor giria=new Motor();
+  giria.aprenderFrase("vc ta divo com essa lore nova vei");
+  giria.aprenderFrase("a lore do divo brilha na tela do celular");
+  giria.aprenderFrase("o divo escreve lore com neon e musica");
+  giria.aprenderFrase("a musica do divo combina com lore e neon");
+  String comGiria=giria.montarTexto("lore",9);
+  System.out.println("com giria montou: "+comGiria);
+  checar(comGiria!=null&&!giria.montador.ehCopia(comGiria),
+   "monta a partir de conversa com giria");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);

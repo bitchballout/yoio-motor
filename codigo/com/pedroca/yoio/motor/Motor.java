@@ -71,6 +71,10 @@ public final class Motor{
   if(!pede)return null;
   String tema=null;int i=t.indexOf(" sobre ");
   if(i>=0)tema=t.substring(i+7).trim();
+  if(tema==null){
+   java.util.regex.Matcher md=java.util.regex.Pattern
+    .compile("(?:poema|historia|conto) de ([a-z0-9 ]+)$").matcher(t);
+   if(md.find())tema=md.group(1).trim();}
   if(tema==null||tema.length()==0){
    String assunto=contextoLongo.assunto();
    tema=assunto!=null&&assunto.length()>0?assunto:(gostos.isEmpty()?null:gostos.get(0));}

@@ -105,4 +105,4 @@ motor.montador.avaliar("lore",10,30,null);
 // montou=30/30 copias=0 novidadeMedia=0.86 juncoesMedia=4.8
 ```
 
-TesteMotor: **92 assercoes** (era 72); estresse 800/800 montagens (8 temas x 5 tamanhos); benchmark corpus 999: ~50ms por montagem. Sem APK: YIO-2 segue estudo.
+TesteMotor: **95 assercoes** (era 72); estresse 800/800 montagens (8 temas x 5 tamanhos); benchmark corpus 999: ~50ms por montagem. Sem APK: YIO-2 segue estudo.
