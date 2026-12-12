@@ -106,3 +106,10 @@ motor.montador.avaliar("lore",10,30,null);
 ```
 
 TesteMotor: **96 assercoes** (era 72); estresse ~797/800 montagens (8 temas x 5 tamanhos); benchmark corpus 999: ~50ms por montagem. Sem APK: YIO-2 segue estudo.
+
+Fechamento 16:30: TesteMotor **96 assercoes**, CI verde, avaliacao
+de montagem 30/30 com **0 copias** (novidade media ~0,85). Bug
+achado pelo CI e corrigido: palavra de funcao ("e" do significado
+do dicionario) nao conta mais como tema. Demo executavel:
+`DemoMontador`. Copias do motor dentro do APK nao sincronizadas de
+proposito: YIO-2 segue estudo, sem APK nesta rodada.
