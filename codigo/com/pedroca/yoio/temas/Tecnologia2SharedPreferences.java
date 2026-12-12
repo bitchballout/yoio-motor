@@ -21,4 +21,15 @@ public final class Tecnologia2SharedPreferences {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "shared preferences: " + entrada.trim();
     }
+
+    /** Uso concreto de shared preferences dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é shared preferences, o motor procura em tecnologia-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de shared preferences"; }
+    public String exemploSaida() {
+        return "shared preferences: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

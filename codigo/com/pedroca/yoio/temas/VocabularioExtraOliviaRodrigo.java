@@ -18,4 +18,15 @@ public final class VocabularioExtraOliviaRodrigo {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: olivia rodrigo"; }
+
+    /** Uso concreto de olivia rodrigo dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é olivia rodrigo, o motor procura em vocabulario-extra, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de olivia rodrigo"; }
+    public String exemploSaida() {
+        return "olivia rodrigo: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

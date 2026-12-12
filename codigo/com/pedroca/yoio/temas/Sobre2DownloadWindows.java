@@ -21,4 +21,15 @@ public final class Sobre2DownloadWindows {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "download windows: " + entrada.trim();
     }
+
+    /** Uso concreto de download windows dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é download windows, o motor procura em sobre-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de download windows"; }
+    public String exemploSaida() {
+        return "download windows: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

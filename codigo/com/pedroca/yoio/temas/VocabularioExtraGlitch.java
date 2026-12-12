@@ -18,4 +18,15 @@ public final class VocabularioExtraGlitch {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: glitch"; }
+
+    /** Uso concreto de glitch dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é glitch, o motor procura em vocabulario-extra, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de glitch"; }
+    public String exemploSaida() {
+        return "glitch: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

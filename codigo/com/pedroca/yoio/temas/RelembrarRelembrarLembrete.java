@@ -20,4 +20,15 @@ public final class RelembrarRelembrarLembrete {
     private String ultimo="";
     public void lembrar(String valor){ ultimo=valor==null?"":valor; }
     public String relembrar(){ return ultimo; }
+
+    /** Uso concreto de relembrar lembrete dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é relembrar lembrete, o motor procura em relembrar, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de relembrar lembrete"; }
+    public String exemploSaida() {
+        return "relembrar lembrete: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

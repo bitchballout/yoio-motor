@@ -21,4 +21,15 @@ public final class CoisasNovasDicionario184 {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "dicionario 184: " + entrada.trim();
     }
+
+    /** Uso concreto de dicionario 184 dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é dicionario 184, o motor procura em coisas-novas, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de dicionario 184"; }
+    public String exemploSaida() {
+        return "dicionario 184: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

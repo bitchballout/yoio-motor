@@ -18,4 +18,15 @@ public final class PesquisaGithub {
     }
 
     public String consulta(String termo){ return "github " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de github dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é github, o motor procura em pesquisa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de github"; }
+    public String exemploSaida() {
+        return "github: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -18,4 +18,15 @@ public final class VocabularioExtraFomo {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: fomo"; }
+
+    /** Uso concreto de fomo dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é fomo, o motor procura em vocabulario-extra, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de fomo"; }
+    public String exemploSaida() {
+        return "fomo: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

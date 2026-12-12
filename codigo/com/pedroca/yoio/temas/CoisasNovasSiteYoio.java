@@ -21,4 +21,15 @@ public final class CoisasNovasSiteYoio {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "site yoio: " + entrada.trim();
     }
+
+    /** Uso concreto de site yoio dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é site yoio, o motor procura em coisas-novas, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de site yoio"; }
+    public String exemploSaida() {
+        return "site yoio: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

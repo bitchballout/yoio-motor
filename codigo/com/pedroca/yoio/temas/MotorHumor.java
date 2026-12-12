@@ -21,4 +21,15 @@ public final class MotorHumor {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "humor: " + entrada.trim();
     }
+
+    /** Uso concreto de humor dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é humor, o motor procura em motor, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de humor"; }
+    public String exemploSaida() {
+        return "humor: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

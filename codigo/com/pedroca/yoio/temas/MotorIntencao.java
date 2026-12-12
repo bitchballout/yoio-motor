@@ -21,4 +21,15 @@ public final class MotorIntencao {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "intencao: " + entrada.trim();
     }
+
+    /** Uso concreto de intencao dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é intencao, o motor procura em motor, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de intencao"; }
+    public String exemploSaida() {
+        return "intencao: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

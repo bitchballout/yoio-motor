@@ -21,4 +21,15 @@ public final class Tecnologia2BancoLocal {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "banco local: " + entrada.trim();
     }
+
+    /** Uso concreto de banco local dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é banco local, o motor procura em tecnologia-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de banco local"; }
+    public String exemploSaida() {
+        return "banco local: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

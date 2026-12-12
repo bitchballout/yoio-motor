@@ -18,4 +18,15 @@ public final class VocabularioExtraPinkpantheress {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: pinkpantheress"; }
+
+    /** Uso concreto de pinkpantheress dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pinkpantheress, o motor procura em vocabulario-extra, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pinkpantheress"; }
+    public String exemploSaida() {
+        return "pinkpantheress: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

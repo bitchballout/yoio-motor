@@ -18,4 +18,15 @@ public final class VocabularioExtraDivo {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: divo"; }
+
+    /** Uso concreto de divo dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é divo, o motor procura em vocabulario-extra, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de divo"; }
+    public String exemploSaida() {
+        return "divo: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

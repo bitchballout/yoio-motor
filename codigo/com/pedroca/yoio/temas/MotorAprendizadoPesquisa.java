@@ -21,4 +21,15 @@ public final class MotorAprendizadoPesquisa {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "aprendizado pesquisa: " + entrada.trim();
     }
+
+    /** Uso concreto de aprendizado pesquisa dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é aprendizado pesquisa, o motor procura em motor, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de aprendizado pesquisa"; }
+    public String exemploSaida() {
+        return "aprendizado pesquisa: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -21,4 +21,15 @@ public final class TecnologiaPerguntaComo {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "pergunta como: " + entrada.trim();
     }
+
+    /** Uso concreto de pergunta como dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pergunta como, o motor procura em tecnologia, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pergunta como"; }
+    public String exemploSaida() {
+        return "pergunta como: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -21,4 +21,15 @@ public final class Sobre2Avatar {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "avatar: " + entrada.trim();
     }
+
+    /** Uso concreto de avatar dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é avatar, o motor procura em sobre-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de avatar"; }
+    public String exemploSaida() {
+        return "avatar: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

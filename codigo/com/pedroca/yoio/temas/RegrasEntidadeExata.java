@@ -21,4 +21,15 @@ public final class RegrasEntidadeExata {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "entidade exata: " + entrada.trim();
     }
+
+    /** Uso concreto de entidade exata dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é entidade exata, o motor procura em regras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de entidade exata"; }
+    public String exemploSaida() {
+        return "entidade exata: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

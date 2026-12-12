@@ -21,4 +21,15 @@ public final class CoisasNovasPypi {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "pypi: " + entrada.trim();
     }
+
+    /** Uso concreto de pypi dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pypi, o motor procura em coisas-novas, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pypi"; }
+    public String exemploSaida() {
+        return "pypi: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

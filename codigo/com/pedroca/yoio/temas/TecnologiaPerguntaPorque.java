@@ -21,4 +21,15 @@ public final class TecnologiaPerguntaPorque {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "pergunta porque: " + entrada.trim();
     }
+
+    /** Uso concreto de pergunta porque dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pergunta porque, o motor procura em tecnologia, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pergunta porque"; }
+    public String exemploSaida() {
+        return "pergunta porque: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

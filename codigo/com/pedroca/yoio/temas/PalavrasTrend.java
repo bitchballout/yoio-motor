@@ -18,4 +18,15 @@ public final class PalavrasTrend {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: trend"; }
+
+    /** Uso concreto de trend dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é trend, o motor procura em palavras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de trend"; }
+    public String exemploSaida() {
+        return "trend: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

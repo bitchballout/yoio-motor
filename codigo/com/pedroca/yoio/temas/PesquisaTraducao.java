@@ -18,4 +18,15 @@ public final class PesquisaTraducao {
     }
 
     public String consulta(String termo){ return "traducao " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de traducao dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é traducao, o motor procura em pesquisa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de traducao"; }
+    public String exemploSaida() {
+        return "traducao: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

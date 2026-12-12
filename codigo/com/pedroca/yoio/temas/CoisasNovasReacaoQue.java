@@ -21,4 +21,15 @@ public final class CoisasNovasReacaoQue {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "reacao que: " + entrada.trim();
     }
+
+    /** Uso concreto de reacao que dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é reacao que, o motor procura em coisas-novas, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de reacao que"; }
+    public String exemploSaida() {
+        return "reacao que: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

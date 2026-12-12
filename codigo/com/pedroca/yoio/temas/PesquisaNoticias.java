@@ -18,4 +18,15 @@ public final class PesquisaNoticias {
     }
 
     public String consulta(String termo){ return "noticias " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de noticias dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é noticias, o motor procura em pesquisa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de noticias"; }
+    public String exemploSaida() {
+        return "noticias: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

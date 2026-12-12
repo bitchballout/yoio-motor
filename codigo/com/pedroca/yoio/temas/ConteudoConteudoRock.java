@@ -21,4 +21,15 @@ public final class ConteudoConteudoRock {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "conteudo rock: " + entrada.trim();
     }
+
+    /** Uso concreto de conteudo rock dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é conteudo rock, o motor procura em conteudo, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de conteudo rock"; }
+    public String exemploSaida() {
+        return "conteudo rock: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

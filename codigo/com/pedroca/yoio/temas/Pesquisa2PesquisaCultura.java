@@ -18,4 +18,15 @@ public final class Pesquisa2PesquisaCultura {
     }
 
     public String consulta(String termo){ return "pesquisa cultura " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de pesquisa cultura dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pesquisa cultura, o motor procura em pesquisa-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pesquisa cultura"; }
+    public String exemploSaida() {
+        return "pesquisa cultura: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

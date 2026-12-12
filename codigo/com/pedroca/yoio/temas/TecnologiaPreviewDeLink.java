@@ -21,4 +21,15 @@ public final class TecnologiaPreviewDeLink {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "preview de link: " + entrada.trim();
     }
+
+    /** Uso concreto de preview de link dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é preview de link, o motor procura em tecnologia, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de preview de link"; }
+    public String exemploSaida() {
+        return "preview de link: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

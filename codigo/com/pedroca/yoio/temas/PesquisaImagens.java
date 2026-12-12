@@ -18,4 +18,15 @@ public final class PesquisaImagens {
     }
 
     public String consulta(String termo){ return "imagens " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de imagens dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é imagens, o motor procura em pesquisa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de imagens"; }
+    public String exemploSaida() {
+        return "imagens: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

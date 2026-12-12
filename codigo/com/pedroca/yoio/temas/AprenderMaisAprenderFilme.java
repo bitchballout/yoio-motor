@@ -20,4 +20,15 @@ public final class AprenderMaisAprenderFilme {
     private final java.util.List<String> aprendidos=new java.util.ArrayList<String>();
     public void aprender(String item){ if(item!=null&&item.trim().length()>0) aprendidos.add(item.trim()); }
     public java.util.List<String> aprendidos(){ return aprendidos; }
+
+    /** Uso concreto de aprender filme dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é aprender filme, o motor procura em aprender-mais, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de aprender filme"; }
+    public String exemploSaida() {
+        return "aprender filme: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -21,4 +21,15 @@ public final class CoisasNovasSentimentoAnsioso {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "sentimento ansioso: " + entrada.trim();
     }
+
+    /** Uso concreto de sentimento ansioso dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é sentimento ansioso, o motor procura em coisas-novas, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de sentimento ansioso"; }
+    public String exemploSaida() {
+        return "sentimento ansioso: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

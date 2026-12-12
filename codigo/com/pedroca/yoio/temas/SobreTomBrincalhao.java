@@ -21,4 +21,15 @@ public final class SobreTomBrincalhao {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "tom brincalhao: " + entrada.trim();
     }
+
+    /** Uso concreto de tom brincalhao dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é tom brincalhao, o motor procura em sobre, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de tom brincalhao"; }
+    public String exemploSaida() {
+        return "tom brincalhao: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

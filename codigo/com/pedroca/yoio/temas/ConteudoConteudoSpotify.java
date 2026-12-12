@@ -21,4 +21,15 @@ public final class ConteudoConteudoSpotify {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "conteudo spotify: " + entrada.trim();
     }
+
+    /** Uso concreto de conteudo spotify dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é conteudo spotify, o motor procura em conteudo, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de conteudo spotify"; }
+    public String exemploSaida() {
+        return "conteudo spotify: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

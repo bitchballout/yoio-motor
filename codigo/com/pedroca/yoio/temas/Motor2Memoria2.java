@@ -21,4 +21,15 @@ public final class Motor2Memoria2 {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "memoria 2: " + entrada.trim();
     }
+
+    /** Uso concreto de memoria 2 dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é memoria 2, o motor procura em motor-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de memoria 2"; }
+    public String exemploSaida() {
+        return "memoria 2: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

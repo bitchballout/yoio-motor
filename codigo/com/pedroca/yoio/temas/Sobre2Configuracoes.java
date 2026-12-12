@@ -21,4 +21,15 @@ public final class Sobre2Configuracoes {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "configuracoes: " + entrada.trim();
     }
+
+    /** Uso concreto de configuracoes dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é configuracoes, o motor procura em sobre-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de configuracoes"; }
+    public String exemploSaida() {
+        return "configuracoes: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -21,4 +21,15 @@ public final class Tecnologia2Websocket {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "websocket: " + entrada.trim();
     }
+
+    /** Uso concreto de websocket dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é websocket, o motor procura em tecnologia-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de websocket"; }
+    public String exemploSaida() {
+        return "websocket: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

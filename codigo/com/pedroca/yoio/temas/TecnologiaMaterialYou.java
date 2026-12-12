@@ -21,4 +21,15 @@ public final class TecnologiaMaterialYou {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "material you: " + entrada.trim();
     }
+
+    /** Uso concreto de material you dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é material you, o motor procura em tecnologia, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de material you"; }
+    public String exemploSaida() {
+        return "material you: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

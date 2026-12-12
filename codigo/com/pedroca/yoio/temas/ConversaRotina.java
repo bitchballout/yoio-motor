@@ -21,4 +21,15 @@ public final class ConversaRotina {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "rotina: " + entrada.trim();
     }
+
+    /** Uso concreto de rotina dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é rotina, o motor procura em conversa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de rotina"; }
+    public String exemploSaida() {
+        return "rotina: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -18,4 +18,15 @@ public final class PalavrasZoacao {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: zoacao"; }
+
+    /** Uso concreto de zoacao dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é zoacao, o motor procura em palavras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de zoacao"; }
+    public String exemploSaida() {
+        return "zoacao: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

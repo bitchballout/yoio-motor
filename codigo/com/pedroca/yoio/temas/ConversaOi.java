@@ -21,4 +21,15 @@ public final class ConversaOi {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "oi: " + entrada.trim();
     }
+
+    /** Uso concreto de oi dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é oi, o motor procura em conversa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de oi"; }
+    public String exemploSaida() {
+        return "oi: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

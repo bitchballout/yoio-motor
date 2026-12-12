@@ -18,4 +18,15 @@ public final class Pesquisa2PesquisaLivro {
     }
 
     public String consulta(String termo){ return "pesquisa livro " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de pesquisa livro dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pesquisa livro, o motor procura em pesquisa-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pesquisa livro"; }
+    public String exemploSaida() {
+        return "pesquisa livro: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -18,4 +18,15 @@ public final class PesquisaNpm {
     }
 
     public String consulta(String termo){ return "npm " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de npm dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é npm, o motor procura em pesquisa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de npm"; }
+    public String exemploSaida() {
+        return "npm: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -18,4 +18,15 @@ public final class VocabularioExtraMagdalenaBay {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: magdalena bay"; }
+
+    /** Uso concreto de magdalena bay dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é magdalena bay, o motor procura em vocabulario-extra, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de magdalena bay"; }
+    public String exemploSaida() {
+        return "magdalena bay: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -21,4 +21,15 @@ public final class Tecnologia2Localstorage {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "localstorage: " + entrada.trim();
     }
+
+    /** Uso concreto de localstorage dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é localstorage, o motor procura em tecnologia-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de localstorage"; }
+    public String exemploSaida() {
+        return "localstorage: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

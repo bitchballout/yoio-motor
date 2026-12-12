@@ -18,4 +18,15 @@ public final class PalavrasEuforia {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: euforia"; }
+
+    /** Uso concreto de euforia dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é euforia, o motor procura em palavras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de euforia"; }
+    public String exemploSaida() {
+        return "euforia: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

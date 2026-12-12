@@ -21,4 +21,15 @@ public final class TecnologiaEntidadesHtml {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "entidades html: " + entrada.trim();
     }
+
+    /** Uso concreto de entidades html dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é entidades html, o motor procura em tecnologia, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de entidades html"; }
+    public String exemploSaida() {
+        return "entidades html: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -20,4 +20,15 @@ public final class AprendizadoMemoriaDeGostos {
     private final java.util.List<String> aprendidos=new java.util.ArrayList<String>();
     public void aprender(String item){ if(item!=null&&item.trim().length()>0) aprendidos.add(item.trim()); }
     public java.util.List<String> aprendidos(){ return aprendidos; }
+
+    /** Uso concreto de memoria de gostos dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é memoria de gostos, o motor procura em aprendizado, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de memoria de gostos"; }
+    public String exemploSaida() {
+        return "memoria de gostos: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -21,4 +21,15 @@ public final class MotorSimsimiLocal {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "simsimi local: " + entrada.trim();
     }
+
+    /** Uso concreto de simsimi local dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é simsimi local, o motor procura em motor, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de simsimi local"; }
+    public String exemploSaida() {
+        return "simsimi local: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

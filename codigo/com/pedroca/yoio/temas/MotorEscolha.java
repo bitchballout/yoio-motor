@@ -21,4 +21,15 @@ public final class MotorEscolha {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "escolha: " + entrada.trim();
     }
+
+    /** Uso concreto de escolha dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é escolha, o motor procura em motor, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de escolha"; }
+    public String exemploSaida() {
+        return "escolha: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

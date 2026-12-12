@@ -21,4 +21,15 @@ public final class ConteudoConteudoModa {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "conteudo moda: " + entrada.trim();
     }
+
+    /** Uso concreto de conteudo moda dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é conteudo moda, o motor procura em conteudo, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de conteudo moda"; }
+    public String exemploSaida() {
+        return "conteudo moda: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

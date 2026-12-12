@@ -21,4 +21,15 @@ public final class SobreModeloYoio25Experient {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "modelo yoio 2 5 experient: " + entrada.trim();
     }
+
+    /** Uso concreto de modelo yoio 2 5 experient dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é modelo yoio 2 5 experient, o motor procura em sobre, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de modelo yoio 2 5 experient"; }
+    public String exemploSaida() {
+        return "modelo yoio 2 5 experient: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

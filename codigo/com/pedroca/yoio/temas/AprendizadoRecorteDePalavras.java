@@ -20,4 +20,15 @@ public final class AprendizadoRecorteDePalavras {
     private final java.util.List<String> aprendidos=new java.util.ArrayList<String>();
     public void aprender(String item){ if(item!=null&&item.trim().length()>0) aprendidos.add(item.trim()); }
     public java.util.List<String> aprendidos(){ return aprendidos; }
+
+    /** Uso concreto de recorte de palavras dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é recorte de palavras, o motor procura em aprendizado, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de recorte de palavras"; }
+    public String exemploSaida() {
+        return "recorte de palavras: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -18,4 +18,15 @@ public final class PesquisaWeb {
     }
 
     public String consulta(String termo){ return "web " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de web dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é web, o motor procura em pesquisa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de web"; }
+    public String exemploSaida() {
+        return "web: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

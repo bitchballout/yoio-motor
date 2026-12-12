@@ -18,4 +18,15 @@ public final class VocabularioInternet {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: internet"; }
+
+    /** Uso concreto de internet dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é internet, o motor procura em vocabulario, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de internet"; }
+    public String exemploSaida() {
+        return "internet: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

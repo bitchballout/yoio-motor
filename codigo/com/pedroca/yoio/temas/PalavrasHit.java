@@ -18,4 +18,15 @@ public final class PalavrasHit {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: hit"; }
+
+    /** Uso concreto de hit dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é hit, o motor procura em palavras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de hit"; }
+    public String exemploSaida() {
+        return "hit: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

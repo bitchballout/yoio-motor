@@ -21,4 +21,15 @@ public final class ConteudoConteudoSerie {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "conteudo serie: " + entrada.trim();
     }
+
+    /** Uso concreto de conteudo serie dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é conteudo serie, o motor procura em conteudo, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de conteudo serie"; }
+    public String exemploSaida() {
+        return "conteudo serie: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

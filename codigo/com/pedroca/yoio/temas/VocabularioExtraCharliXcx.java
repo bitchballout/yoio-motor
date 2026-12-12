@@ -18,4 +18,15 @@ public final class VocabularioExtraCharliXcx {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: charli xcx"; }
+
+    /** Uso concreto de charli xcx dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é charli xcx, o motor procura em vocabulario-extra, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de charli xcx"; }
+    public String exemploSaida() {
+        return "charli xcx: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

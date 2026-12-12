@@ -21,4 +21,15 @@ public final class ConteudoConteudoFunk {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "conteudo funk: " + entrada.trim();
     }
+
+    /** Uso concreto de conteudo funk dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é conteudo funk, o motor procura em conteudo, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de conteudo funk"; }
+    public String exemploSaida() {
+        return "conteudo funk: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

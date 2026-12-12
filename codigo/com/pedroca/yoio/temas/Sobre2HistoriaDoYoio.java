@@ -21,4 +21,15 @@ public final class Sobre2HistoriaDoYoio {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "historia do yoio: " + entrada.trim();
     }
+
+    /** Uso concreto de historia do yoio dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é historia do yoio, o motor procura em sobre-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de historia do yoio"; }
+    public String exemploSaida() {
+        return "historia do yoio: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

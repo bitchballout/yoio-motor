@@ -21,4 +21,15 @@ public final class SobreTomFormal {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "tom formal: " + entrada.trim();
     }
+
+    /** Uso concreto de tom formal dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é tom formal, o motor procura em sobre, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de tom formal"; }
+    public String exemploSaida() {
+        return "tom formal: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

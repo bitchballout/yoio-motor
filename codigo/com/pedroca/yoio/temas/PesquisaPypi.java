@@ -18,4 +18,15 @@ public final class PesquisaPypi {
     }
 
     public String consulta(String termo){ return "pypi " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de pypi dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pypi, o motor procura em pesquisa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pypi"; }
+    public String exemploSaida() {
+        return "pypi: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

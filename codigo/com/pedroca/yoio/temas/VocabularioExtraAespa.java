@@ -18,4 +18,15 @@ public final class VocabularioExtraAespa {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: aespa"; }
+
+    /** Uso concreto de aespa dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é aespa, o motor procura em vocabulario-extra, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de aespa"; }
+    public String exemploSaida() {
+        return "aespa: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

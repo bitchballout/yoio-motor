@@ -21,4 +21,15 @@ public final class ConteudoConteudoAnime {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "conteudo anime: " + entrada.trim();
     }
+
+    /** Uso concreto de conteudo anime dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é conteudo anime, o motor procura em conteudo, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de conteudo anime"; }
+    public String exemploSaida() {
+        return "conteudo anime: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

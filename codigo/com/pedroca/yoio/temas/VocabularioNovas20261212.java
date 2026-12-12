@@ -18,4 +18,15 @@ public final class VocabularioNovas20261212 {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: novas 2026 12 12"; }
+
+    /** Uso concreto de novas 2026 12 12 dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é novas 2026 12 12, o motor procura em vocabulario, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de novas 2026 12 12"; }
+    public String exemploSaida() {
+        return "novas 2026 12 12: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

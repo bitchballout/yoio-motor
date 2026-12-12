@@ -21,4 +21,15 @@ public final class CoisasNovasEscolhaXOuY {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "escolha x ou y: " + entrada.trim();
     }
+
+    /** Uso concreto de escolha x ou y dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é escolha x ou y, o motor procura em coisas-novas, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de escolha x ou y"; }
+    public String exemploSaida() {
+        return "escolha x ou y: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

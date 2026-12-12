@@ -21,4 +21,15 @@ public final class CoisasNovasHeroImage {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "hero image: " + entrada.trim();
     }
+
+    /** Uso concreto de hero image dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é hero image, o motor procura em coisas-novas, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de hero image"; }
+    public String exemploSaida() {
+        return "hero image: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

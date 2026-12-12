@@ -18,4 +18,15 @@ public final class PalavrasCuriosidade {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: curiosidade"; }
+
+    /** Uso concreto de curiosidade dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é curiosidade, o motor procura em palavras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de curiosidade"; }
+    public String exemploSaida() {
+        return "curiosidade: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

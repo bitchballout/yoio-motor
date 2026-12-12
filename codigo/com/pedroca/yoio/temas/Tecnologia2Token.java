@@ -21,4 +21,15 @@ public final class Tecnologia2Token {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "token: " + entrada.trim();
     }
+
+    /** Uso concreto de token dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é token, o motor procura em tecnologia-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de token"; }
+    public String exemploSaida() {
+        return "token: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

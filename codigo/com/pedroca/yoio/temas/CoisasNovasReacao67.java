@@ -21,4 +21,15 @@ public final class CoisasNovasReacao67 {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "reacao 67: " + entrada.trim();
     }
+
+    /** Uso concreto de reacao 67 dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é reacao 67, o motor procura em coisas-novas, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de reacao 67"; }
+    public String exemploSaida() {
+        return "reacao 67: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

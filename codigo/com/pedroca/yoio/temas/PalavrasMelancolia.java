@@ -18,4 +18,15 @@ public final class PalavrasMelancolia {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: melancolia"; }
+
+    /** Uso concreto de melancolia dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é melancolia, o motor procura em palavras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de melancolia"; }
+    public String exemploSaida() {
+        return "melancolia: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

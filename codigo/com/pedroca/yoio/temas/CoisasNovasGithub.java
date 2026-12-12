@@ -21,4 +21,15 @@ public final class CoisasNovasGithub {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "github: " + entrada.trim();
     }
+
+    /** Uso concreto de github dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é github, o motor procura em coisas-novas, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de github"; }
+    public String exemploSaida() {
+        return "github: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -18,4 +18,15 @@ public final class VocabularioExtraGag {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: gag"; }
+
+    /** Uso concreto de gag dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é gag, o motor procura em vocabulario-extra, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de gag"; }
+    public String exemploSaida() {
+        return "gag: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

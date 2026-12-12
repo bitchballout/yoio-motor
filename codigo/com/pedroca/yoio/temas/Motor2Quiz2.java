@@ -21,4 +21,15 @@ public final class Motor2Quiz2 {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "quiz 2: " + entrada.trim();
     }
+
+    /** Uso concreto de quiz 2 dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é quiz 2, o motor procura em motor-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de quiz 2"; }
+    public String exemploSaida() {
+        return "quiz 2: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

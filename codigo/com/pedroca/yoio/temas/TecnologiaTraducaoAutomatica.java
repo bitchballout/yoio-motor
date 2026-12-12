@@ -21,4 +21,15 @@ public final class TecnologiaTraducaoAutomatica {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "traducao automatica: " + entrada.trim();
     }
+
+    /** Uso concreto de traducao automatica dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é traducao automatica, o motor procura em tecnologia, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de traducao automatica"; }
+    public String exemploSaida() {
+        return "traducao automatica: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

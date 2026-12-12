@@ -18,4 +18,15 @@ public final class PesquisaZoar {
     }
 
     public String consulta(String termo){ return "zoar " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de zoar dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é zoar, o motor procura em pesquisa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de zoar"; }
+    public String exemploSaida() {
+        return "zoar: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

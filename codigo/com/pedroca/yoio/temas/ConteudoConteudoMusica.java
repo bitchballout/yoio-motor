@@ -21,4 +21,15 @@ public final class ConteudoConteudoMusica {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "conteudo musica: " + entrada.trim();
     }
+
+    /** Uso concreto de conteudo musica dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é conteudo musica, o motor procura em conteudo, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de conteudo musica"; }
+    public String exemploSaida() {
+        return "conteudo musica: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

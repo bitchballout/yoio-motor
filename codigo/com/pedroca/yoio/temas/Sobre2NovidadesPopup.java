@@ -21,4 +21,15 @@ public final class Sobre2NovidadesPopup {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "novidades popup: " + entrada.trim();
     }
+
+    /** Uso concreto de novidades popup dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é novidades popup, o motor procura em sobre-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de novidades popup"; }
+    public String exemploSaida() {
+        return "novidades popup: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

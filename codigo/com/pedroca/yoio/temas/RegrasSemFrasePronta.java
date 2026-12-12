@@ -21,4 +21,15 @@ public final class RegrasSemFrasePronta {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "sem frase pronta: " + entrada.trim();
     }
+
+    /** Uso concreto de sem frase pronta dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é sem frase pronta, o motor procura em regras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de sem frase pronta"; }
+    public String exemploSaida() {
+        return "sem frase pronta: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

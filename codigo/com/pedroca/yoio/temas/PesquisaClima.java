@@ -18,4 +18,15 @@ public final class PesquisaClima {
     }
 
     public String consulta(String termo){ return "clima " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de clima dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é clima, o motor procura em pesquisa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de clima"; }
+    public String exemploSaida() {
+        return "clima: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

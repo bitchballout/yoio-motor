@@ -18,4 +18,15 @@ public final class VocabularioEmocoes {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: emocoes"; }
+
+    /** Uso concreto de emocoes dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é emocoes, o motor procura em vocabulario, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de emocoes"; }
+    public String exemploSaida() {
+        return "emocoes: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

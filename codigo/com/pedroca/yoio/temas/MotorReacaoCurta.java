@@ -21,4 +21,15 @@ public final class MotorReacaoCurta {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "reacao curta: " + entrada.trim();
     }
+
+    /** Uso concreto de reacao curta dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é reacao curta, o motor procura em motor, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de reacao curta"; }
+    public String exemploSaida() {
+        return "reacao curta: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -21,4 +21,15 @@ public final class MotorContexto {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "contexto: " + entrada.trim();
     }
+
+    /** Uso concreto de contexto dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é contexto, o motor procura em motor, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de contexto"; }
+    public String exemploSaida() {
+        return "contexto: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

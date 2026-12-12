@@ -18,4 +18,15 @@ public final class PalavrasFiltro {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: filtro"; }
+
+    /** Uso concreto de filtro dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é filtro, o motor procura em palavras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de filtro"; }
+    public String exemploSaida() {
+        return "filtro: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

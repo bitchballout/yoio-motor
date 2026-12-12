@@ -21,4 +21,15 @@ public final class Sobre2PrimeiraVersao {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "primeira versao: " + entrada.trim();
     }
+
+    /** Uso concreto de primeira versao dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é primeira versao, o motor procura em sobre-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de primeira versao"; }
+    public String exemploSaida() {
+        return "primeira versao: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

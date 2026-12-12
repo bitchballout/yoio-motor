@@ -21,4 +21,15 @@ public final class Motor2Humor2 {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "humor 2: " + entrada.trim();
     }
+
+    /** Uso concreto de humor 2 dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é humor 2, o motor procura em motor-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de humor 2"; }
+    public String exemploSaida() {
+        return "humor 2: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

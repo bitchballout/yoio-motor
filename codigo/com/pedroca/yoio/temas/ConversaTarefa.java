@@ -21,4 +21,15 @@ public final class ConversaTarefa {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "tarefa: " + entrada.trim();
     }
+
+    /** Uso concreto de tarefa dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é tarefa, o motor procura em conversa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de tarefa"; }
+    public String exemploSaida() {
+        return "tarefa: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

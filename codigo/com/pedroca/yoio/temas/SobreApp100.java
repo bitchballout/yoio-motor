@@ -21,4 +21,15 @@ public final class SobreApp100 {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "app 10 0: " + entrada.trim();
     }
+
+    /** Uso concreto de app 10 0 dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é app 10 0, o motor procura em sobre, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de app 10 0"; }
+    public String exemploSaida() {
+        return "app 10 0: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

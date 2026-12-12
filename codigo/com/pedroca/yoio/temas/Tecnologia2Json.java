@@ -21,4 +21,15 @@ public final class Tecnologia2Json {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "json: " + entrada.trim();
     }
+
+    /** Uso concreto de json dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é json, o motor procura em tecnologia-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de json"; }
+    public String exemploSaida() {
+        return "json: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

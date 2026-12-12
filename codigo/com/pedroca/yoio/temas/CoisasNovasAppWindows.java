@@ -21,4 +21,15 @@ public final class CoisasNovasAppWindows {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "app windows: " + entrada.trim();
     }
+
+    /** Uso concreto de app windows dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é app windows, o motor procura em coisas-novas, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de app windows"; }
+    public String exemploSaida() {
+        return "app windows: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

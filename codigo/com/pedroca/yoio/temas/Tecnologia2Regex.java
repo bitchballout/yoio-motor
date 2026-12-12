@@ -21,4 +21,15 @@ public final class Tecnologia2Regex {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "regex: " + entrada.trim();
     }
+
+    /** Uso concreto de regex dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é regex, o motor procura em tecnologia-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de regex"; }
+    public String exemploSaida() {
+        return "regex: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

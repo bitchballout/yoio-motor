@@ -18,4 +18,15 @@ public final class PalavrasDeboche {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: deboche"; }
+
+    /** Uso concreto de deboche dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é deboche, o motor procura em palavras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de deboche"; }
+    public String exemploSaida() {
+        return "deboche: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

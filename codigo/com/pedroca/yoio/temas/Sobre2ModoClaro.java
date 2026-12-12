@@ -21,4 +21,15 @@ public final class Sobre2ModoClaro {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "modo claro: " + entrada.trim();
     }
+
+    /** Uso concreto de modo claro dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é modo claro, o motor procura em sobre-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de modo claro"; }
+    public String exemploSaida() {
+        return "modo claro: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

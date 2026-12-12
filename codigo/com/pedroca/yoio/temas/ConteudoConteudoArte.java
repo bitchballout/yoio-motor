@@ -21,4 +21,15 @@ public final class ConteudoConteudoArte {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "conteudo arte: " + entrada.trim();
     }
+
+    /** Uso concreto de conteudo arte dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é conteudo arte, o motor procura em conteudo, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de conteudo arte"; }
+    public String exemploSaida() {
+        return "conteudo arte: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -18,4 +18,15 @@ public final class PesquisaCiencia {
     }
 
     public String consulta(String termo){ return "ciencia " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de ciencia dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é ciencia, o motor procura em pesquisa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de ciencia"; }
+    public String exemploSaida() {
+        return "ciencia: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

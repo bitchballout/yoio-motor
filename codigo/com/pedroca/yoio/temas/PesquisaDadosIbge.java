@@ -18,4 +18,15 @@ public final class PesquisaDadosIbge {
     }
 
     public String consulta(String termo){ return "dados ibge " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de dados ibge dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é dados ibge, o motor procura em pesquisa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de dados ibge"; }
+    public String exemploSaida() {
+        return "dados ibge: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -21,4 +21,15 @@ public final class MotorMarkov {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "markov: " + entrada.trim();
     }
+
+    /** Uso concreto de markov dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é markov, o motor procura em motor, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de markov"; }
+    public String exemploSaida() {
+        return "markov: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

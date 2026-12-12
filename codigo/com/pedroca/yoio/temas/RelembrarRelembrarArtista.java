@@ -20,4 +20,15 @@ public final class RelembrarRelembrarArtista {
     private String ultimo="";
     public void lembrar(String valor){ ultimo=valor==null?"":valor; }
     public String relembrar(){ return ultimo; }
+
+    /** Uso concreto de relembrar artista dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é relembrar artista, o motor procura em relembrar, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de relembrar artista"; }
+    public String exemploSaida() {
+        return "relembrar artista: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -21,4 +21,15 @@ public final class TecnologiaPesquisaParalela {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "pesquisa paralela: " + entrada.trim();
     }
+
+    /** Uso concreto de pesquisa paralela dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pesquisa paralela, o motor procura em tecnologia, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pesquisa paralela"; }
+    public String exemploSaida() {
+        return "pesquisa paralela: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

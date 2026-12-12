@@ -21,4 +21,15 @@ public final class MotorDicionarioPrivado {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "dicionario privado: " + entrada.trim();
     }
+
+    /** Uso concreto de dicionario privado dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é dicionario privado, o motor procura em motor, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de dicionario privado"; }
+    public String exemploSaida() {
+        return "dicionario privado: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

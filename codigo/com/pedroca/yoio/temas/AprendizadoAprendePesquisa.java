@@ -20,4 +20,15 @@ public final class AprendizadoAprendePesquisa {
     private final java.util.List<String> aprendidos=new java.util.ArrayList<String>();
     public void aprender(String item){ if(item!=null&&item.trim().length()>0) aprendidos.add(item.trim()); }
     public java.util.List<String> aprendidos(){ return aprendidos; }
+
+    /** Uso concreto de aprende pesquisa dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é aprende pesquisa, o motor procura em aprendizado, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de aprende pesquisa"; }
+    public String exemploSaida() {
+        return "aprende pesquisa: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

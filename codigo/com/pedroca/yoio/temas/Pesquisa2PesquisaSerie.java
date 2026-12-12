@@ -18,4 +18,15 @@ public final class Pesquisa2PesquisaSerie {
     }
 
     public String consulta(String termo){ return "pesquisa serie " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de pesquisa serie dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pesquisa serie, o motor procura em pesquisa-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pesquisa serie"; }
+    public String exemploSaida() {
+        return "pesquisa serie: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

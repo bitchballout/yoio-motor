@@ -21,4 +21,15 @@ public final class Tecnologia2WebviewLogin {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "webview login: " + entrada.trim();
     }
+
+    /** Uso concreto de webview login dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é webview login, o motor procura em tecnologia-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de webview login"; }
+    public String exemploSaida() {
+        return "webview login: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -21,4 +21,15 @@ public final class Tecnologia2Rss {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "rss: " + entrada.trim();
     }
+
+    /** Uso concreto de rss dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é rss, o motor procura em tecnologia-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de rss"; }
+    public String exemploSaida() {
+        return "rss: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

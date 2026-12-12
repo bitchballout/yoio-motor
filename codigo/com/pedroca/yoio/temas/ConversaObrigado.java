@@ -21,4 +21,15 @@ public final class ConversaObrigado {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "obrigado: " + entrada.trim();
     }
+
+    /** Uso concreto de obrigado dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é obrigado, o motor procura em conversa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de obrigado"; }
+    public String exemploSaida() {
+        return "obrigado: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

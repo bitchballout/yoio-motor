@@ -18,4 +18,15 @@ public final class VocabularioGiriasLista {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: girias lista"; }
+
+    /** Uso concreto de girias lista dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é girias lista, o motor procura em vocabulario, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de girias lista"; }
+    public String exemploSaida() {
+        return "girias lista: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

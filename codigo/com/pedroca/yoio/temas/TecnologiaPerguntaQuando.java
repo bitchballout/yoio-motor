@@ -21,4 +21,15 @@ public final class TecnologiaPerguntaQuando {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "pergunta quando: " + entrada.trim();
     }
+
+    /** Uso concreto de pergunta quando dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pergunta quando, o motor procura em tecnologia, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pergunta quando"; }
+    public String exemploSaida() {
+        return "pergunta quando: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

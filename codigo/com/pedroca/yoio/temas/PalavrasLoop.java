@@ -18,4 +18,15 @@ public final class PalavrasLoop {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: loop"; }
+
+    /** Uso concreto de loop dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é loop, o motor procura em palavras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de loop"; }
+    public String exemploSaida() {
+        return "loop: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

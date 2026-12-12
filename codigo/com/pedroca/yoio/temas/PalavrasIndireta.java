@@ -18,4 +18,15 @@ public final class PalavrasIndireta {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: indireta"; }
+
+    /** Uso concreto de indireta dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é indireta, o motor procura em palavras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de indireta"; }
+    public String exemploSaida() {
+        return "indireta: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

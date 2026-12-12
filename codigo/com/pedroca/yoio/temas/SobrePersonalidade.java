@@ -21,4 +21,15 @@ public final class SobrePersonalidade {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "personalidade: " + entrada.trim();
     }
+
+    /** Uso concreto de personalidade dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é personalidade, o motor procura em sobre, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de personalidade"; }
+    public String exemploSaida() {
+        return "personalidade: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

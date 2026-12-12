@@ -21,4 +21,15 @@ public final class ConversaNota {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "nota: " + entrada.trim();
     }
+
+    /** Uso concreto de nota dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é nota, o motor procura em conversa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de nota"; }
+    public String exemploSaida() {
+        return "nota: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

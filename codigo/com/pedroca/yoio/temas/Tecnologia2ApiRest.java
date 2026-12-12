@@ -21,4 +21,15 @@ public final class Tecnologia2ApiRest {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "api rest: " + entrada.trim();
     }
+
+    /** Uso concreto de api rest dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é api rest, o motor procura em tecnologia-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de api rest"; }
+    public String exemploSaida() {
+        return "api rest: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

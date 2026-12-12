@@ -18,4 +18,15 @@ public final class PalavrasPixel {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: pixel"; }
+
+    /** Uso concreto de pixel dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pixel, o motor procura em palavras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pixel"; }
+    public String exemploSaida() {
+        return "pixel: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -18,4 +18,15 @@ public final class Pesquisa2PesquisaTecnologia {
     }
 
     public String consulta(String termo){ return "pesquisa tecnologia " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de pesquisa tecnologia dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pesquisa tecnologia, o motor procura em pesquisa-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pesquisa tecnologia"; }
+    public String exemploSaida() {
+        return "pesquisa tecnologia: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

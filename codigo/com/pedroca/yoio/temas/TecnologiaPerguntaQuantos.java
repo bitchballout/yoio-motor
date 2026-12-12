@@ -21,4 +21,15 @@ public final class TecnologiaPerguntaQuantos {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "pergunta quantos: " + entrada.trim();
     }
+
+    /** Uso concreto de pergunta quantos dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pergunta quantos, o motor procura em tecnologia, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pergunta quantos"; }
+    public String exemploSaida() {
+        return "pergunta quantos: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

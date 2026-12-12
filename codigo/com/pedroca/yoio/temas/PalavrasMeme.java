@@ -18,4 +18,15 @@ public final class PalavrasMeme {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: meme"; }
+
+    /** Uso concreto de meme dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é meme, o motor procura em palavras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de meme"; }
+    public String exemploSaida() {
+        return "meme: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

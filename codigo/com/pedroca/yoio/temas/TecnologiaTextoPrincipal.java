@@ -21,4 +21,15 @@ public final class TecnologiaTextoPrincipal {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "texto principal: " + entrada.trim();
     }
+
+    /** Uso concreto de texto principal dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é texto principal, o motor procura em tecnologia, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de texto principal"; }
+    public String exemploSaida() {
+        return "texto principal: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

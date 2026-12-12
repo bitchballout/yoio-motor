@@ -21,4 +21,15 @@ public final class ConteudoConteudoNostalgia {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "conteudo nostalgia: " + entrada.trim();
     }
+
+    /** Uso concreto de conteudo nostalgia dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é conteudo nostalgia, o motor procura em conteudo, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de conteudo nostalgia"; }
+    public String exemploSaida() {
+        return "conteudo nostalgia: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

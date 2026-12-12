@@ -21,4 +21,15 @@ public final class MotorMemoria {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "memoria: " + entrada.trim();
     }
+
+    /** Uso concreto de memoria dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é memoria, o motor procura em motor, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de memoria"; }
+    public String exemploSaida() {
+        return "memoria: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -21,4 +21,15 @@ public final class SobreRivescript {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "rivescript: " + entrada.trim();
     }
+
+    /** Uso concreto de rivescript dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é rivescript, o motor procura em sobre, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de rivescript"; }
+    public String exemploSaida() {
+        return "rivescript: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

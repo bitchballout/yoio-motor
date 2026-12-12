@@ -21,4 +21,15 @@ public final class TecnologiaCardsDeLink {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "cards de link: " + entrada.trim();
     }
+
+    /** Uso concreto de cards de link dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é cards de link, o motor procura em tecnologia, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de cards de link"; }
+    public String exemploSaida() {
+        return "cards de link: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

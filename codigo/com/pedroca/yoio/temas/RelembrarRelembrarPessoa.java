@@ -20,4 +20,15 @@ public final class RelembrarRelembrarPessoa {
     private String ultimo="";
     public void lembrar(String valor){ ultimo=valor==null?"":valor; }
     public String relembrar(){ return ultimo; }
+
+    /** Uso concreto de relembrar pessoa dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é relembrar pessoa, o motor procura em relembrar, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de relembrar pessoa"; }
+    public String exemploSaida() {
+        return "relembrar pessoa: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

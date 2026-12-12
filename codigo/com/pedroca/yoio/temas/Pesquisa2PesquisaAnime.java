@@ -18,4 +18,15 @@ public final class Pesquisa2PesquisaAnime {
     }
 
     public String consulta(String termo){ return "pesquisa anime " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de pesquisa anime dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pesquisa anime, o motor procura em pesquisa-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pesquisa anime"; }
+    public String exemploSaida() {
+        return "pesquisa anime: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

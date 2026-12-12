@@ -21,4 +21,15 @@ public final class SobreNomeYoio {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "nome yoio: " + entrada.trim();
     }
+
+    /** Uso concreto de nome yoio dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é nome yoio, o motor procura em sobre, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de nome yoio"; }
+    public String exemploSaida() {
+        return "nome yoio: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

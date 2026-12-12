@@ -21,4 +21,15 @@ public final class Sobre2Versao50 {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "versao 5 0: " + entrada.trim();
     }
+
+    /** Uso concreto de versao 5 0 dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é versao 5 0, o motor procura em sobre-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de versao 5 0"; }
+    public String exemploSaida() {
+        return "versao 5 0: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

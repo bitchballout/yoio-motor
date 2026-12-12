@@ -18,4 +18,15 @@ public final class Pesquisa2PesquisaSaude {
     }
 
     public String consulta(String termo){ return "pesquisa saude " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de pesquisa saude dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pesquisa saude, o motor procura em pesquisa-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pesquisa saude"; }
+    public String exemploSaida() {
+        return "pesquisa saude: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

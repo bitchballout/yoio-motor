@@ -21,4 +21,15 @@ public final class MotorAprendizadoConversa {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "aprendizado conversa: " + entrada.trim();
     }
+
+    /** Uso concreto de aprendizado conversa dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é aprendizado conversa, o motor procura em motor, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de aprendizado conversa"; }
+    public String exemploSaida() {
+        return "aprendizado conversa: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

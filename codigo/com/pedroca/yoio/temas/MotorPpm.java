@@ -21,4 +21,15 @@ public final class MotorPpm {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "ppm: " + entrada.trim();
     }
+
+    /** Uso concreto de ppm dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é ppm, o motor procura em motor, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de ppm"; }
+    public String exemploSaida() {
+        return "ppm: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

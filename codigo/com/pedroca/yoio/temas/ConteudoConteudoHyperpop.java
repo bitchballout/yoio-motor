@@ -21,4 +21,15 @@ public final class ConteudoConteudoHyperpop {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "conteudo hyperpop: " + entrada.trim();
     }
+
+    /** Uso concreto de conteudo hyperpop dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é conteudo hyperpop, o motor procura em conteudo, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de conteudo hyperpop"; }
+    public String exemploSaida() {
+        return "conteudo hyperpop: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

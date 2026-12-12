@@ -18,4 +18,15 @@ public final class PalavrasEdit {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: edit"; }
+
+    /** Uso concreto de edit dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é edit, o motor procura em palavras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de edit"; }
+    public String exemploSaida() {
+        return "edit: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -21,4 +21,15 @@ public final class Tecnologia2Hash {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "hash: " + entrada.trim();
     }
+
+    /** Uso concreto de hash dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é hash, o motor procura em tecnologia-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de hash"; }
+    public String exemploSaida() {
+        return "hash: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

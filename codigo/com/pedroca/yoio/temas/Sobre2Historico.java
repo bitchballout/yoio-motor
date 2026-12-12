@@ -21,4 +21,15 @@ public final class Sobre2Historico {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "historico: " + entrada.trim();
     }
+
+    /** Uso concreto de historico dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é historico, o motor procura em sobre-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de historico"; }
+    public String exemploSaida() {
+        return "historico: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

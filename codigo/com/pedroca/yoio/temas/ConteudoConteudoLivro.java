@@ -21,4 +21,15 @@ public final class ConteudoConteudoLivro {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "conteudo livro: " + entrada.trim();
     }
+
+    /** Uso concreto de conteudo livro dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é conteudo livro, o motor procura em conteudo, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de conteudo livro"; }
+    public String exemploSaida() {
+        return "conteudo livro: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

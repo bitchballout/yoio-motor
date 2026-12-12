@@ -21,4 +21,15 @@ public final class Sobre2MenuLateral {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "menu lateral: " + entrada.trim();
     }
+
+    /** Uso concreto de menu lateral dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é menu lateral, o motor procura em sobre-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de menu lateral"; }
+    public String exemploSaida() {
+        return "menu lateral: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

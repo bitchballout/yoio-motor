@@ -21,4 +21,15 @@ public final class TecnologiaTimeout {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "timeout: " + entrada.trim();
     }
+
+    /** Uso concreto de timeout dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é timeout, o motor procura em tecnologia, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de timeout"; }
+    public String exemploSaida() {
+        return "timeout: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

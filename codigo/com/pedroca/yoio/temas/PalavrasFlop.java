@@ -18,4 +18,15 @@ public final class PalavrasFlop {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: flop"; }
+
+    /** Uso concreto de flop dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é flop, o motor procura em palavras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de flop"; }
+    public String exemploSaida() {
+        return "flop: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

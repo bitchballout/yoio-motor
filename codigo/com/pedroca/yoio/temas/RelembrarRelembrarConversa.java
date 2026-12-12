@@ -20,4 +20,15 @@ public final class RelembrarRelembrarConversa {
     private String ultimo="";
     public void lembrar(String valor){ ultimo=valor==null?"":valor; }
     public String relembrar(){ return ultimo; }
+
+    /** Uso concreto de relembrar conversa dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é relembrar conversa, o motor procura em relembrar, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de relembrar conversa"; }
+    public String exemploSaida() {
+        return "relembrar conversa: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

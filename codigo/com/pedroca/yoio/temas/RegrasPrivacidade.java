@@ -21,4 +21,15 @@ public final class RegrasPrivacidade {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "privacidade: " + entrada.trim();
     }
+
+    /** Uso concreto de privacidade dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é privacidade, o motor procura em regras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de privacidade"; }
+    public String exemploSaida() {
+        return "privacidade: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -21,4 +21,15 @@ public final class ConteudoConteudoEletronico {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "conteudo eletronico: " + entrada.trim();
     }
+
+    /** Uso concreto de conteudo eletronico dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é conteudo eletronico, o motor procura em conteudo, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de conteudo eletronico"; }
+    public String exemploSaida() {
+        return "conteudo eletronico: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

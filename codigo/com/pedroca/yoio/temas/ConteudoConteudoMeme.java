@@ -21,4 +21,15 @@ public final class ConteudoConteudoMeme {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "conteudo meme: " + entrada.trim();
     }
+
+    /** Uso concreto de conteudo meme dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é conteudo meme, o motor procura em conteudo, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de conteudo meme"; }
+    public String exemploSaida() {
+        return "conteudo meme: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -18,4 +18,15 @@ public final class PalavrasHipnotico {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: hipnotico"; }
+
+    /** Uso concreto de hipnotico dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é hipnotico, o motor procura em palavras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de hipnotico"; }
+    public String exemploSaida() {
+        return "hipnotico: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

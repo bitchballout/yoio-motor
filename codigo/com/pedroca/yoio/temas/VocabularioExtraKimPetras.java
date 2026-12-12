@@ -18,4 +18,15 @@ public final class VocabularioExtraKimPetras {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: kim petras"; }
+
+    /** Uso concreto de kim petras dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é kim petras, o motor procura em vocabulario-extra, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de kim petras"; }
+    public String exemploSaida() {
+        return "kim petras: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

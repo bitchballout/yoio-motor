@@ -21,4 +21,15 @@ public final class MotorSentimento {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "sentimento: " + entrada.trim();
     }
+
+    /** Uso concreto de sentimento dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é sentimento, o motor procura em motor, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de sentimento"; }
+    public String exemploSaida() {
+        return "sentimento: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

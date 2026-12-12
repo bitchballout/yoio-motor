@@ -21,4 +21,15 @@ public final class SobreRegrasClassicas {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "regras classicas: " + entrada.trim();
     }
+
+    /** Uso concreto de regras classicas dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é regras classicas, o motor procura em sobre, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de regras classicas"; }
+    public String exemploSaida() {
+        return "regras classicas: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -21,4 +21,15 @@ public final class Sobre2NovaConversa {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "nova conversa: " + entrada.trim();
     }
+
+    /** Uso concreto de nova conversa dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é nova conversa, o motor procura em sobre-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de nova conversa"; }
+    public String exemploSaida() {
+        return "nova conversa: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

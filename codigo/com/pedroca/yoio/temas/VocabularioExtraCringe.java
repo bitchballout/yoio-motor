@@ -18,4 +18,15 @@ public final class VocabularioExtraCringe {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: cringe"; }
+
+    /** Uso concreto de cringe dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é cringe, o motor procura em vocabulario-extra, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de cringe"; }
+    public String exemploSaida() {
+        return "cringe: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

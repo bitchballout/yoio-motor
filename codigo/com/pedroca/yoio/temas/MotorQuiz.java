@@ -21,4 +21,15 @@ public final class MotorQuiz {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "quiz: " + entrada.trim();
     }
+
+    /** Uso concreto de quiz dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é quiz, o motor procura em motor, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de quiz"; }
+    public String exemploSaida() {
+        return "quiz: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

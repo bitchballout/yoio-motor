@@ -18,4 +18,15 @@ public final class Pesquisa2PesquisaNoticia {
     }
 
     public String consulta(String termo){ return "pesquisa noticia " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de pesquisa noticia dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pesquisa noticia, o motor procura em pesquisa-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pesquisa noticia"; }
+    public String exemploSaida() {
+        return "pesquisa noticia: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

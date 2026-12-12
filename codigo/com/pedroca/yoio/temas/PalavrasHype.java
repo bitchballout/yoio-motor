@@ -18,4 +18,15 @@ public final class PalavrasHype {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: hype"; }
+
+    /** Uso concreto de hype dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é hype, o motor procura em palavras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de hype"; }
+    public String exemploSaida() {
+        return "hype: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

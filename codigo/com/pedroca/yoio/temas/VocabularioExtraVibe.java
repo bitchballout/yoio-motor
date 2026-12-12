@@ -18,4 +18,15 @@ public final class VocabularioExtraVibe {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: vibe"; }
+
+    /** Uso concreto de vibe dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é vibe, o motor procura em vocabulario-extra, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de vibe"; }
+    public String exemploSaida() {
+        return "vibe: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

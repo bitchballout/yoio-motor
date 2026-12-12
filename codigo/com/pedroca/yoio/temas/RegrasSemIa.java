@@ -21,4 +21,15 @@ public final class RegrasSemIa {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "sem ia: " + entrada.trim();
     }
+
+    /** Uso concreto de sem ia dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é sem ia, o motor procura em regras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de sem ia"; }
+    public String exemploSaida() {
+        return "sem ia: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

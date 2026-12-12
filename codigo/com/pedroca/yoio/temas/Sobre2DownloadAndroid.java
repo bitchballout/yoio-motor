@@ -21,4 +21,15 @@ public final class Sobre2DownloadAndroid {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "download android: " + entrada.trim();
     }
+
+    /** Uso concreto de download android dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é download android, o motor procura em sobre-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de download android"; }
+    public String exemploSaida() {
+        return "download android: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

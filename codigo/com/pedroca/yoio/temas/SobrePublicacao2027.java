@@ -21,4 +21,15 @@ public final class SobrePublicacao2027 {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "publicacao 2027: " + entrada.trim();
     }
+
+    /** Uso concreto de publicacao 2027 dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é publicacao 2027, o motor procura em sobre, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de publicacao 2027"; }
+    public String exemploSaida() {
+        return "publicacao 2027: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

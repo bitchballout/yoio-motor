@@ -18,4 +18,15 @@ public final class PalavrasSarcasmo {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: sarcasmo"; }
+
+    /** Uso concreto de sarcasmo dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é sarcasmo, o motor procura em palavras, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de sarcasmo"; }
+    public String exemploSaida() {
+        return "sarcasmo: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

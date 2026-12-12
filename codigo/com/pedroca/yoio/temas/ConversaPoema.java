@@ -21,4 +21,15 @@ public final class ConversaPoema {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "poema: " + entrada.trim();
     }
+
+    /** Uso concreto de poema dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é poema, o motor procura em conversa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de poema"; }
+    public String exemploSaida() {
+        return "poema: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

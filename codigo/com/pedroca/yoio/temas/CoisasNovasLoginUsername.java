@@ -21,4 +21,15 @@ public final class CoisasNovasLoginUsername {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "login username: " + entrada.trim();
     }
+
+    /** Uso concreto de login username dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é login username, o motor procura em coisas-novas, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de login username"; }
+    public String exemploSaida() {
+        return "login username: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

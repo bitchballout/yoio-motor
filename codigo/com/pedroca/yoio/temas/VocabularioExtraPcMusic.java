@@ -18,4 +18,15 @@ public final class VocabularioExtraPcMusic {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: pc music"; }
+
+    /** Uso concreto de pc music dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pc music, o motor procura em vocabulario-extra, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pc music"; }
+    public String exemploSaida() {
+        return "pc music: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

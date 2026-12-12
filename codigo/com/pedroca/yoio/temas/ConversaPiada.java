@@ -21,4 +21,15 @@ public final class ConversaPiada {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "piada: " + entrada.trim();
     }
+
+    /** Uso concreto de piada dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é piada, o motor procura em conversa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de piada"; }
+    public String exemploSaida() {
+        return "piada: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

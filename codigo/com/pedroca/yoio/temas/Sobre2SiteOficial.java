@@ -21,4 +21,15 @@ public final class Sobre2SiteOficial {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "site oficial: " + entrada.trim();
     }
+
+    /** Uso concreto de site oficial dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é site oficial, o motor procura em sobre-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de site oficial"; }
+    public String exemploSaida() {
+        return "site oficial: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

@@ -18,4 +18,15 @@ public final class Pesquisa2PesquisaEsporte {
     }
 
     public String consulta(String termo){ return "pesquisa esporte " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de pesquisa esporte dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pesquisa esporte, o motor procura em pesquisa-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pesquisa esporte"; }
+    public String exemploSaida() {
+        return "pesquisa esporte: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

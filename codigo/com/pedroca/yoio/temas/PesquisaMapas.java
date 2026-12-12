@@ -18,4 +18,15 @@ public final class PesquisaMapas {
     }
 
     public String consulta(String termo){ return "mapas " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de mapas dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é mapas, o motor procura em pesquisa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de mapas"; }
+    public String exemploSaida() {
+        return "mapas: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

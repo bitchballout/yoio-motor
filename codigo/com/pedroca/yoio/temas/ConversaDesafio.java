@@ -21,4 +21,15 @@ public final class ConversaDesafio {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "desafio: " + entrada.trim();
     }
+
+    /** Uso concreto de desafio dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é desafio, o motor procura em conversa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de desafio"; }
+    public String exemploSaida() {
+        return "desafio: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

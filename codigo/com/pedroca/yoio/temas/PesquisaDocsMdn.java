@@ -18,4 +18,15 @@ public final class PesquisaDocsMdn {
     }
 
     public String consulta(String termo){ return "docs mdn " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de docs mdn dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é docs mdn, o motor procura em pesquisa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de docs mdn"; }
+    public String exemploSaida() {
+        return "docs mdn: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

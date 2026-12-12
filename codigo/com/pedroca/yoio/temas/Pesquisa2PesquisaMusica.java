@@ -18,4 +18,15 @@ public final class Pesquisa2PesquisaMusica {
     }
 
     public String consulta(String termo){ return "pesquisa musica " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de pesquisa musica dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pesquisa musica, o motor procura em pesquisa-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pesquisa musica"; }
+    public String exemploSaida() {
+        return "pesquisa musica: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

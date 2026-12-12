@@ -18,4 +18,15 @@ public final class VocabularioExtraGhosting {
     }
 
     public String significado(){ return "palavra do vocabulário do yoio: ghosting"; }
+
+    /** Uso concreto de ghosting dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é ghosting, o motor procura em vocabulario-extra, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de ghosting"; }
+    public String exemploSaida() {
+        return "ghosting: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

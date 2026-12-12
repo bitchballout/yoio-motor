@@ -18,4 +18,15 @@ public final class Pesquisa2PesquisaProfunda {
     }
 
     public String consulta(String termo){ return "pesquisa profunda " + (termo==null?"":termo.trim()); }
+
+    /** Uso concreto de pesquisa profunda dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é pesquisa profunda, o motor procura em pesquisa-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de pesquisa profunda"; }
+    public String exemploSaida() {
+        return "pesquisa profunda: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

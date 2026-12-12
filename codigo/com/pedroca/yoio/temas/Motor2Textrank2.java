@@ -21,4 +21,15 @@ public final class Motor2Textrank2 {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "textrank 2: " + entrada.trim();
     }
+
+    /** Uso concreto de textrank 2 dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é textrank 2, o motor procura em motor-2, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de textrank 2"; }
+    public String exemploSaida() {
+        return "textrank 2: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }

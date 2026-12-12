@@ -21,4 +21,15 @@ public final class ConversaDiario {
         if(entrada==null||entrada.trim().length()==0) return explicar();
         return "diario: " + entrada.trim();
     }
+
+    /** Uso concreto de diario dentro do yoio. */
+    public String uso() {
+        return "quando o assunto é diario, o motor procura em conversa, "
+             + "cruza com a memória da conversa e só pesquisa fora se faltar fato";
+    }
+
+    public String exemploEntrada() { return "me fala de diario"; }
+    public String exemploSaida() {
+        return "diario: entendi o assunto, vou pelo contexto e respondo curto primeiro";
+    }
 }
