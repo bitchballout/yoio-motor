@@ -1,0 +1,23 @@
+# dicionário · tecnologia
+
+- **username**: nome de usuário
+- **hero image**: imagem principal grande
+- **link mágico**: login por link no e-mail
+- **gradiente**: transição de cor
+- **transparente**: que deixa ver através
+- **desfoque**: efeito borrado
+- **bug**: erro no programa
+- **lag**: atraso, travamento
+- **crash**: fechamento por erro
+- **update**: atualização
+- **patch**: correção pequena
+- **offline**: sem internet
+- **online**: conectado
+- **autenticação**: confirmar identidade
+- **permissão**: autorização de acesso
+- **modo noturno**: tema escuro
+- **ícone**: desenho pequeno de app
+- **botão**: elemento clicável
+- **menu**: lista de opções
+- **rolagem**: mover a tela
+- **zoom**: aproximar a imagem

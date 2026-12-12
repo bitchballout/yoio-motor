@@ -1,0 +1,23 @@
+# dicionário · internet
+
+- **lore**: história e contexto de um universo
+- **ghosting**: sumir sem responder
+- **fomo**: medo de ficar de fora
+- **cringe**: vergonha alheia
+- **aesthetic**: estética visual
+- **glitch**: falha visual digital
+- **spoiler**: revelação que estraga a surpresa
+- **vibe**: clima, sensação
+- **mood**: humor do momento
+- **trend**: tendência
+- **meme**: imagem ou frase que viraliza
+- **clickbait**: título caça-clique
+- **thumbnail**: miniatura de vídeo
+- **plot twist**: virada inesperada
+- **cliffhanger**: final em suspense
+- **filler**: episódio de enchimento
+- **remake**: refilmagem
+- **reboot**: reinício de franquia
+- **spin-off**: obra derivada
+- **crossover**: encontro de universos
+- **easter egg**: detalhe escondido

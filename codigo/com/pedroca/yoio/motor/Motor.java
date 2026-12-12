@@ -3,6 +3,7 @@ import java.util.*;
 /** YIO-1: junta as peças. Regra, memória e pesquisa — sem IA. */
 public final class Motor{
  public final Dicionario dicionario=new Dicionario();
+ { DicionarioDados.carregar(dicionario); }
  public final Markov markov=new Markov();
  public final Tfidf tfidf=new Tfidf();
  public final Contexto contexto=new Contexto();
