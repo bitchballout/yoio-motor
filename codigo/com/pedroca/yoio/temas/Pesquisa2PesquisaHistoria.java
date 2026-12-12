@@ -1,0 +1,21 @@
+package com.pedroca.yoio.temas;
+
+/**
+ * pesquisa historia — parte "pesquisa-2" do motor YIO-1 do yoio.
+ * Regra, memória e pesquisa. Sem IA, sem frase pronta.
+ */
+public final class Pesquisa2PesquisaHistoria {
+    public static final String TITULO="pesquisa historia";
+    public static final String PASTA="pesquisa-2";
+
+    public String explicar() {
+        return TITULO + ": o yoio entende o assunto, usa o contexto "
+             + "se for follow-up (mais/continua/por quê) e responde do jeito dele.";
+    }
+
+    public String[] palavrasChave() {
+        return new String[]{"pesquisa", "historia"};
+    }
+
+    public String consulta(String termo){ return "pesquisa historia " + (termo==null?"":termo.trim()); }
+}
