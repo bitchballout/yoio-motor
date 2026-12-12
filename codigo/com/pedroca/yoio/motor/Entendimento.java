@@ -3,7 +3,7 @@ package com.pedroca.yoio.motor;
 public final class Entendimento{
  public static String ler(String frase){
   return "intenção="+Intencao.classificar(frase)
-   +" sentimento="+Sentimento.analisar(frase)
+   +" sentimento="+Sentimento.ler(frase)
    +" tema="+tema(frase);
  }
  public static String tema(String frase){
