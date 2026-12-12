@@ -117,6 +117,9 @@ public final class Montador{
   Set<String>alvo=new HashSet<String>();
   if(tema!=null)alvo.addAll(palavras(tema));
   if(extras!=null)for(String e:extras)alvo.addAll(palavras(e));
+  // Palavra de funcao nao e tema: "e" do significado do dicionario
+  // nao pode fazer qualquer frase passar como "sobre lore".
+  alvo.removeIf(w->pendurada(w)||w.length()<=2);
   if(tema!=null&&!palavras(tema).isEmpty()){
    boolean conhece=false;
    for(String w:alvo)if(freq.containsKey(w))conhece=true;
