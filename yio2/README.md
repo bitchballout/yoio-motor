@@ -32,3 +32,36 @@ m.decidir("qual meu nome").fonte;         // MEMORIA
 Ainda **não** lançado em APK: YIO-2 segue reservado pra geração nova
 (app 10.0). Isto é estudo do motor, como o Pedro pediu: demorar,
 estudar e melhorar as escolhas antes de lançar.
+
+## Rodada 15:18-16:00 (12/12) — pesquisa aplicada
+
+Pesquisado e implementado, tudo regra clássica sem IA/LLM:
+
+- `Bm25`: Okapi BM25 (k1=1,2, b=0,75) — trecho curto e direto ganha
+  de página longa repetida; saturação de frequência + normalização
+  de tamanho.
+- `Expansao`: sinônimos + pseudo-relevance feedback (Rocchio leve,
+  máx. 2 trechos/3 termos pra não derivar de assunto).
+- `Resumo`: TextRank (grafo de semelhança) + MMR (relevância −
+  redundância), focado na consulta, saída na ordem original.
+- `Radical`: stemming leve pt-BR inspirado no RSLP, com tamanho
+  mínimo pra não comer a palavra.
+- `Corretor`: Damerau-Levenshtein, limiar por tamanho, empate =
+  não corrige (corrigir errado é pior que não corrigir).
+- `Negacao`: escopo de negação ("não estou triste" ≠ triste).
+- `Entidade`: nome próprio exato; QnA agora recusa par se a
+  entidade da pergunta não está no par (Sophie Charlotte não cai
+  mais no par da SOPHIE — bug achado pela avaliação maior).
+- `EstadoDialogo`: slots entidade/tema; pronome ("quando ela
+  morreu?") resolve pra entidade guardada; correção limpa o slot.
+- `Padrao`: wildcard estilo AIML/ELIZA + redução (srai), padrão
+  específico ganha do genérico.
+- `Dedupe`/`Fontes`: shingles de 3 palavras + Jaccard tiram fonte
+  copiada; BM25 ranqueia, resumo focado monta só com trecho real.
+- `Avaliacao`: acerto/recusa certa/chute com números. Avaliação
+  maior: 3 acertos, 4 recusas certas, **0 chutes**.
+
+```java
+Fontes.responder("quem foi SOPHIE", trechosDaPesquisa);
+new Motor().consultaExpandida("musica da cantora"); // + album artista
+```
