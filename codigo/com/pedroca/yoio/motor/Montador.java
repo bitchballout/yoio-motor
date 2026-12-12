@@ -191,6 +191,8 @@ public final class Montador{
      if((out.get(i)+" "+out.get(i+1)+" "+out.get(i+2)).equals(novo))peso=0;}
    if(w.equals(out.get(out.size()-1)))peso*=0.01;
    if(pendurada(w)&&pendurada(out.get(out.size()-1)))peso*=0.05;
+   if(w.equals("e")){int es=0;for(String x:out)if(x.equals("e"))es++;
+    if(es>=2)peso*=0.08;} // "e ... e ... e" cansa
    if(out.size()==palavras-1&&finais.contains(w))peso*=2.5;
    pesos.put(w,peso);total+=peso;}
   double r=rnd.nextDouble()*total;

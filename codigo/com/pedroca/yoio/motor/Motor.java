@@ -97,12 +97,19 @@ public final class Motor{
   return extras;}
  /** Monta texto novo de N palavras sobre o tema; null = nao da sem copiar. */
  public String montarTexto(String tema,int palavras){
-  return montador.gerar(tema,palavras,extrasDoTema(tema));}
+  String g=montador.gerar(tema,palavras,extrasDoTema(tema));
+  return g==null?null:Character.toUpperCase(g.charAt(0))+g.substring(1)+".";}
  /** Monta poema novo sobre o tema, verso a verso; null = corpus fraco. */
  public java.util.List<String>montarVariacoes(String tema,int palavras,int quantas){
   return montador.gerarVariacoes(tema,palavras,quantas,extrasDoTema(tema));}
  public String montarPoema(String tema){
-  return montador.gerarPoema(tema,4,6,extrasDoTema(tema));}
+  String g=montador.gerarPoema(tema,4,6,extrasDoTema(tema));
+  if(g==null)return null;
+  StringBuilder sb=new StringBuilder();
+  for(String linha:g.split("\n")){
+   if(sb.length()>0)sb.append('\n');
+   sb.append(Character.toUpperCase(linha.charAt(0))).append(linha.substring(1));}
+  return sb.toString();}
  public String consultaPesquisa(String raw){
   Intencao.Tipo tipo=Intencao.classificar(raw);
   if(tipo==Intencao.Tipo.PESSOAL)return null;
