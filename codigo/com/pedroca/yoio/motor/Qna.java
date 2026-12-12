@@ -104,6 +104,8 @@ public final class Qna{
   for(int i=0;i<toks.size();i++){
    String w=toks.get(i);
    Integer n=tf.get(w);tf.put(w,n==null?1:n+1);
+   String rad="r:"+Radical.radical(w);
+   Integer rn=tf.get(rad);tf.put(rad,rn==null?1:rn+1);
    if(i+1<toks.size()){
     String b=w+"_"+toks.get(i+1);
     Integer m=tf.get(b);tf.put(b,m==null?1:m+1);}}

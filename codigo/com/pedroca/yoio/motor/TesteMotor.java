@@ -83,6 +83,15 @@ public final class TesteMotor{
    {"qual o clima amanha",null}});
   checar(av.acertos==1&&av.recusasCertas==2&&av.chutes==0,"avaliacao mede acerto e recusa certa: "+av.resumo());
   System.out.println(av.resumo());
+  // YIO-2 radical leve + corretor Damerau
+  checar(Radical.radical("cantoras").equals(Radical.radical("cantora")),"radical junta plural");
+  checar(Radical.radical("musicas").equals(Radical.radical("musica")),"radical junta musica/musicas");
+  checar(Radical.radical("lore").equals("lore"),"radical nao come palavra curta");
+  checar(Corretor.distancia("recieve","receive")==1,"Damerau: troca vizinha custa 1");
+  checar("ghosting".equals(Corretor.corrigir("ghostng",Arrays.asList("ghosting","lore"))),"corretor arruma typo");
+  checar("sol".equals(Corretor.corrigir("sol",Arrays.asList("sal","sul"))),"palavra curta nao corrige");
+  Motor qr=new Motor();qr.aprenderPar("quem e a cantora de hyperpop","SOPHIE");
+  checar("SOPHIE".equals(qr.qna.responder("quem e a cantora de hyperpop")),"QnA com radical responde");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
