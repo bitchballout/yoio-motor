@@ -14,7 +14,7 @@ public final class Motor{
  public final Ocorridos ocorridos=new Ocorridos();
  private final List<String>gostos=new ArrayList<String>();
  public void aprenderGosto(String gosto){if(gosto!=null&&gosto.trim().length()>0)gostos.add(gosto.trim());}
- public void aprenderFrase(String frase){markov.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);}
+ public void aprenderFrase(String frase){markov.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);}
  /** Resposta local, ou null quando precisa pesquisar fora. */
  public String responderLocal(String raw){
   estilo.observar(raw);
