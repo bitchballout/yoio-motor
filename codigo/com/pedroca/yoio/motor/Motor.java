@@ -29,6 +29,11 @@ public final class Motor{
   if(t0.startsWith("como se fala ")||t0.startsWith("diccao de "))
    return Diccao.explicar(raw.substring(raw.indexOf(' ',raw.indexOf(' ')+1)+1).trim());
   if(t0.equals("ocorridos")||t0.equals("relatorio")) return ocorridos.relatorio();
+  if(t0.equals("funcoes")||t0.equals("comandos")) return Funcoes.listar();
+  if(t0.equals("tecnologia")||t0.contains("qual tecnologia")) return Tecnologia.descrever();
+  if(t0.contains("como voce pensa")||t0.contains("como vc pensa")) return Inteligencia.explicarPensamento(raw);
+  if(t0.startsWith("descreve ")||t0.startsWith("descricao de "))
+   return Descricoes.descrever(raw.substring(raw.indexOf(' ')+1).trim());
   String corrigida=correcao.corrigir(raw);
   if(corrigida!=null) return corrigida;
   String reacao=ReacaoCurta.responder(raw);if(reacao!=null)return reacao;
