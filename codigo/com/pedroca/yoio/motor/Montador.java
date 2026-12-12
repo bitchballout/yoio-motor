@@ -10,6 +10,8 @@ import java.util.*;
  */
 public final class Montador{
  private final List<List<String>>corpus=new ArrayList<List<String>>();
+ private final List<Set<String>>shinglesCorpus=new ArrayList<Set<String>>();
+ private final Map<String,List<Integer>>indiceShingle=new HashMap<String,List<Integer>>();
  private final Map<String,Map<String,Integer>>tri=new HashMap<String,Map<String,Integer>>();
  private final Map<String,Map<String,Integer>>bi=new HashMap<String,Map<String,Integer>>();
  private final List<String[]>inicios=new ArrayList<String[]>();
@@ -30,7 +32,10 @@ public final class Montador{
   List<String>w=palavras(frase);
   if(w.size()<3)return;
   if(corpus.contains(w))return;
-  corpus.add(w);
+  corpus.add(w);Set<String>sh=shingles(w);shinglesCorpus.add(sh);
+  for(String x:sh){List<Integer>l=indiceShingle.get(x);
+   if(l==null){l=new ArrayList<Integer>();indiceShingle.put(x,l);}
+   l.add(corpus.size()-1);}
   inicios.add(new String[]{w.get(0),w.get(1)});
   finais.add(w.get(w.size()-1));
   for(String x:w){Integer n=freq.get(x);freq.put(x,n==null?1:n+1);}
@@ -57,12 +62,15 @@ public final class Montador{
   List<String>w=palavras(texto);
   Set<String>meus=shingles(w);
   if(meus.isEmpty())return 0;
+  // So frase que divide shingle pode parecer copia: indice invertido.
+  Map<Integer,Integer>inter=new HashMap<Integer,Integer>();
+  for(String x:meus){List<Integer>l=indiceShingle.get(x);
+   if(l!=null)for(Integer idx:l){
+    Integer n=inter.get(idx);inter.put(idx,n==null?1:n+1);}}
   double pior=0;
-  for(List<String>s:corpus){
-   Set<String>dela=shingles(s);
-   int inter=0;for(String x:meus)if(dela.contains(x))inter++;
-   int uniao=meus.size()+dela.size()-inter;
-   if(uniao>0)pior=Math.max(pior,(double)inter/uniao);}
+  for(Map.Entry<Integer,Integer>e:inter.entrySet()){
+   int uniao=meus.size()+shinglesCorpus.get(e.getKey()).size()-e.getValue();
+   if(uniao>0)pior=Math.max(pior,(double)e.getValue()/uniao);}
   return 1.0-pior;}
 
  /** Copia/ensaiada: igual a uma aprendida ou contida nela. */
@@ -108,7 +116,8 @@ public final class Montador{
    String texto=juntar(c);
    if(ehCopia(texto)||pendurada(c.get(c.size()-1))||novidade(texto)<0.25)continue;
    double nota=pontuar(c,alvo,texto);
-   if(nota>melhorNota){melhorNota=nota;melhor=texto;}}
+   if(nota>melhorNota){melhorNota=nota;melhor=texto;}
+   if(tentativa>=40&&melhorNota>8.5)break;} // ja montou bem: nao gasta tempo
   // Sem juncao nova nao houve montagem, so recorte: recusa.
   if(melhor==null||juncoes(melhor)==0)return null;
   return melhor;}
