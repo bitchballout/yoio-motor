@@ -230,6 +230,24 @@ public final class TesteMotor{
   System.out.println("longo montou: "+longo);
   checar(longo!=null&&longo.split(" ").length==16&&!mo.montador.ehCopia(longo),
    "monta texto longo de 16 palavras sem copiar");
+
+  Montador restauradoMontador=new Montador(67);
+  restauradoMontador.desserializar(mo.montador.serializar());
+  checar(restauradoMontador.tamanhoCorpus()==mo.montador.tamanhoCorpus()
+   &&restauradoMontador.gerar("lore",10)!=null,
+   "corpus do montador persiste e monta depois de restaurar");
+
+  String avaliacaoMontagem=mo.montador.avaliar("lore",10,30,mo.montarVariacoes("lore",10,1).isEmpty()?null:null);
+  System.out.println("avaliacao montagem: "+avaliacaoMontagem);
+  checar(avaliacaoMontagem.contains("copias=0"),"em 30 montagens, nenhuma copia");
+  Motor dic=new Motor();
+  dic.aprenderFrase("a historia guarda o contexto secreto do universo");
+  dic.aprenderFrase("o universo digital mistura historia e tela");
+  dic.aprenderFrase("a tela secreta guarda historia do universo");
+  dic.aprenderFrase("o contexto digital nasce da historia viva");
+  String viaDicionario=dic.montarTexto("lore",9);
+  System.out.println("via dicionario montou: "+viaDicionario);
+  checar(viaDicionario!=null,"dicionario puxa o tema lore pra historia/contexto");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);

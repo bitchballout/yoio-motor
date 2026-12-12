@@ -20,7 +20,7 @@ public final class Motor{
  public void aprenderGosto(String gosto){if(gosto!=null&&gosto.trim().length()>0)gostos.add(gosto.trim());}
  public void aprenderFrase(String frase){markov.aprender(frase);montador.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);memoriaLonga.extrairFato(frase);contextoLongo.observar(frase);estado.observar(frase);}
  /** Par ensinado (conversa/correção/pesquisa confirmada) pro QnA responder depois. */
- public void aprenderPar(String pergunta,String resposta){qna.ensinar(pergunta,resposta);}
+ public void aprenderPar(String pergunta,String resposta){qna.ensinar(pergunta,resposta);montador.aprender(resposta);}
  /** Resposta local, ou null quando precisa pesquisar fora. */
  public String responderLocal(String raw){
   estilo.observar(raw);

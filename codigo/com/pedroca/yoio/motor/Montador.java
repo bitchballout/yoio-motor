@@ -181,6 +181,7 @@ public final class Montador{
     for(int i=0;i+2<out.size();i++)
      if((out.get(i)+" "+out.get(i+1)+" "+out.get(i+2)).equals(novo))peso=0;}
    if(w.equals(out.get(out.size()-1)))peso*=0.01;
+   if(pendurada(w)&&pendurada(out.get(out.size()-1)))peso*=0.05;
    if(out.size()==palavras-1&&finais.contains(w))peso*=2.5;
    pesos.put(w,peso);total+=peso;}
   double r=rnd.nextDouble()*total;
@@ -222,6 +223,25 @@ public final class Montador{
    linhas.add(melhor);}
   return juntarLinhas(linhas);}
 
+ /** Avaliacao em massa: quantas montagens, copias, novidade media. */
+ public String avaliar(String tema,int palavras,int vezes,Collection<String>extras){
+  int montou=0,copias=0;double nov=0;int junc=0;
+  for(int i=0;i<vezes;i++){
+   String g=gerar(tema,palavras,extras);
+   if(g==null)continue;
+   montou++;if(ehCopia(g))copias++;
+   nov+=novidade(g);junc+=juncoes(g);}
+  return "montou="+montou+"/"+vezes+" copias="+copias
+   +" novidadeMedia="+(montou==0?"0":String.format(java.util.Locale.US,"%.2f",nov/montou))
+   +" juncoesMedia="+(montou==0?"0":String.format(java.util.Locale.US,"%.1f",(double)junc/montou));}
+ /** Corpus salvo entre aberturas: uma frase aprendida por linha. */
+ public String serializar(){
+  StringBuilder sb=new StringBuilder();
+  for(List<String>s:corpus){if(sb.length()>0)sb.append('\n');sb.append(juntar(s));}
+  return sb.toString();}
+ public void desserializar(String dados){
+  if(dados==null)return;
+  for(String linha:dados.split("\n"))aprender(linha);}
  static boolean rima(String a,String b){
   List<String>wa=palavras(a),wb=palavras(b);
   if(wa.isEmpty()||wb.isEmpty())return false;
