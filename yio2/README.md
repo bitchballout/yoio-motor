@@ -68,6 +68,13 @@ new Motor().consultaExpandida("musica da cantora"); // + album artista
 
 Benchmark local (12/12): QnA com 1.000 pares, 1.000 consultas em
 ~2,6s (990 respondidas, resto recusou por ambiguidade); BM25 com
-1.000 trechos, 100 rankings em ~0,5s. TesteMotor: 63 asserções.
+1.000 trechos, 100 rankings em ~0,5s.
 Comparacao nao inventa criterio: sem peso de gosto/contexto,
 pergunta o criterio.
+- `Extracao`: QA extrativo por regra — recorta do trecho só o
+  pedaço pedido (data cheia, lugar, número com a unidade da
+  pergunta, preço, pessoa). O recorte existe literal na fonte;
+  ano solto não vira idade e nome da pergunta não vira resposta.
+
+Fechamento da rodada até 16:00: **TesteMotor 72/72 asserções**,
+avaliação maior 3 acertos / 4 recusas certas / **0 chutes**.

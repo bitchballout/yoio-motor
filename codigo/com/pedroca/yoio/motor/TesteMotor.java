@@ -163,6 +163,18 @@ public final class TesteMotor{
   checar(Comparacao.extrair("hyperpop ou rock")[0].equals("hyperpop"),"extrai lados da comparacao");
   checar(Comparacao.comparar("hyperpop","rock").contains("criterio"),"sem peso, pergunta criterio");
   checar(Comparacao.comparar("hyperpop","rock",Arrays.asList("hyperpop"),null).contains("hyperpop"),"com gosto, escolhe pelo gosto");
+  // YIO-2 extracao de resposta curta: recorta so o pedaco pedido
+  String trechoSophie="SOPHIE morreu em 30 de janeiro de 2021, em Atenas, aos 34 anos.";
+  checar("30 de janeiro de 2021".equals(Extracao.extrair("quando SOPHIE morreu",trechoSophie)),"extrai a data cheia do trecho");
+  checar("Atenas".equals(Extracao.extrair("onde SOPHIE morreu",trechoSophie)),"extrai o lugar do trecho");
+  checar("34 anos".equals(Extracao.extrair("quantos anos ela tinha",trechoSophie)),"extrai numero com a unidade pedida");
+  checar(Extracao.extrair("quantos anos ela tinha","SOPHIE morreu em 2021.")==null,"ano solto nao vira idade: sem chute");
+  checar(Extracao.extrair("quando ela morreu","SOPHIE era produtora de hyperpop.")==null,"sem data no trecho, extracao e null");
+  checar("SOPHIE".equals(Extracao.extrair("quem mudou o hyperpop","A produtora SOPHIE mudou o hyperpop.")),"extrai a pessoa do trecho");
+  checar(Extracao.extrair("quem foi SOPHIE","SOPHIE era produtora.")==null,"nome da pergunta nao vira resposta");
+  checar("R$ 1.299,90".equals(Extracao.extrair("quanto custa o celular","O celular custa R$ 1.299,90 hoje.")),"extrai o preco do trecho");
+  checar("30 de janeiro de 2021".equals(Extracao.responderCurto("quando SOPHIE morreu",Arrays.asList(
+   "SOPHIE era produtora de hyperpop muito famosa no pop eletronico.",trechoSophie))),"responderCurto usa as fontes e recorta");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
