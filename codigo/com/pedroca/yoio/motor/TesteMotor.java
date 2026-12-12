@@ -111,6 +111,19 @@ public final class TesteMotor{
   ed.aprenderFrase("nao a outra");
   checar(ed.estado.entidade()==null,"correcao limpa o slot");
   checar("quando ela morreu".equals(new Motor().estado.resolverPronome("quando ela morreu")),"sem entidade nao inventa referente");
+  // YIO-2 padrao AIML: wildcard, reducao, especifico ganha
+  Padrao pad=new Padrao();
+  pad.reduzir("me chamo *","meu nome e {1}");
+  pad.ensinar("meu nome e *","guardado: {1}");
+  pad.ensinar("*","generico");
+  checar("guardado: pedro".equals(pad.responder("me chamo Pedro")),"reducao srai cai na regra canonica");
+  checar("generico".equals(pad.responder("qualquer coisa solta")),"padrao generico e ultimo recurso");
+  Markov mk=new Markov();
+  mk.aprender("pop eletronico combina com neon");
+  mk.aprender("pop eletronico combina com noite");
+  mk.aprender("pop eletronico combina com neon");
+  checar("neon".equals(mk.provavel("combina","com")),"Markov provavel por contagem");
+  checar(mk.provavel("palavra","inexistente")==null,"Markov sem contexto = null, nao inventa");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
