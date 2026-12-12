@@ -193,7 +193,7 @@ public final class TesteMotor{
   String montado=mo.responderLocal("monta um texto de 10 palavras sobre lore");
   System.out.println("montou: "+montado);
   checar(montado!=null&&montado.split(" ").length==10,"monta texto de 10 palavras exatas");
-  checar(montado!=null&&montado.contains("lore"),"montagem segue o tema pedido");
+  checar(montado!=null&&montado.toLowerCase().contains("lore"),"montagem segue o tema pedido");
   checar(montado!=null&&!mo.montador.ehCopia(montado),"montagem nao e copia/ensaiada");
   checar(montado!=null&&mo.montador.juncoes(montado)>=1,"montagem tem juncao nova de pedacos");
   checar(montado!=null&&mo.montador.novidade(montado)>=0.25,"montagem tem novidade medida");
@@ -298,6 +298,19 @@ public final class TesteMotor{
   System.out.println("do html montou: "+montadoHtml);
   checar(doHtml==4&&montadoHtml!=null&&!montadoHtml.contains("alert"),
    "pesquisa com html limpa e monta sem lixo");
+  // Opiniao/conversa monta com Markov em vez de null (pedido do Pedro)
+  Motor op=new Motor();
+  String opiniaoIa=op.responderLocal("voce acha que ia e bom");
+  System.out.println("opiniao montada: "+opiniaoIa);
+  checar(opiniaoIa!=null&&opiniaoIa.length()>0,"opiniao ia monta, nao volta null");
+  checar(opiniaoIa!=null&&!op.montador.ehCopia(opiniaoIa),"opiniao montada nao e copia/ensaiada");
+  checar(Motor.ehOpiniao("voce acha que ia e bom")
+   &&Motor.ehOpiniao("o que voce acha de hyperpop")
+   &&Motor.ehOpiniao("na sua opiniao lore e legal"),"gatilhos de opiniao detectados");
+  checar(!Motor.ehOpiniao("quem foi SOPHIE")&&!Motor.ehOpiniao("voce e ia")
+   &&new Motor().responderLocal("quem foi SOPHIE")==null,
+   "fato/identidade nao vira opiniao montada: pesquisa");
+  checar(op.consultaPesquisa("voce acha que ia e bom")==null,"opiniao nao pesquisa");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);

@@ -6,6 +6,7 @@ public final class Motor{
  { DicionarioDados.carregar(dicionario); }
  public final Markov markov=new Markov();
  public final Montador montador=new Montador();
+
  public final Tfidf tfidf=new Tfidf();
  public final Contexto contexto=new Contexto();
  public final MemoriaLonga memoriaLonga=new MemoriaLonga();
@@ -64,6 +65,10 @@ public final class Motor{
   if(doFato!=null){contextoLongo.observarResposta(doFato);return doFato;}
   String doQna=qna.responder(raw);
   if(doQna!=null)return doQna;
+  // Opiniao/conversa sem fonte confiante: monta com Markov/Montador
+  // do corpus/dicionario/memoria em vez de null. Fato nao entra aqui:
+  // quem/quando/onde/quantos continua null = pesquisar, sem inventar.
+  if(ehOpiniao(raw)){String opiniao=montarOpiniao(raw);if(opiniao!=null)return opiniao;}
   // Eco de frase aprendida só com semelhança alta: limiar baixo devolvia
   // frase solta da conversa como se fosse resposta, que é o erro chato.
   String parecida=tfidf.maisParecido(raw,0.65);
@@ -129,7 +134,53 @@ public final class Motor{
    if(sb.length()>0)sb.append('\n');
    sb.append(Character.toUpperCase(linha.charAt(0))).append(linha.substring(1));}
   return sb.toString();}
+ /** Pergunta de opiniao/conversa ("voce acha que ia e bom"): nao e
+  * fato pra pesquisar nem resposta pronta — e montagem. Identidade
+  * ("voce e ia/humano") e fato (quem/quando/onde/quantos) ficam fora. */
+ public static boolean ehOpiniao(String raw){
+  if(raw==null)return false;
+  String t=Normalizador.canonico(raw);
+  if(t.matches("^(quem|quando|onde|quantos|quantas|significado de)\\b.*"))return false;
+  if(t.matches(".*\\bvoce e (uma )?(ia|humano|humana|pessoa|chatgpt|gemini|claude)\\b.*"))return false;
+  return t.matches(".*\\b(voce|vc) (acha|pensa|acredita|prefere|curte)\\b.*")
+   ||t.matches(".*\\bvoce gosta de\\b.*")
+   ||t.matches(".*\\bo que (voce|vc) (acha|pensa)\\b.*")
+   ||t.matches(".*\\b(na sua opiniao|sua opiniao|qual sua opiniao)\\b.*")
+   ||t.matches(".*\\bacha que\\b.*\\b(bom|ruim|legal|chato|certo|errado|melhor|pior)\\b.*");}
+ /** Tema da opiniao: palavra de conteudo que sobra sem o gatilho. */
+ private String temaOpiniao(String raw){
+  java.util.Set<String>fora=new java.util.HashSet<String>(java.util.Arrays.asList(
+   "voce","vc","acha","pensa","acredita","prefere","curte","gosta","que","o","a","e",
+   "de","do","da","em","na","no","sua","seu","opiniao","qual","sobre","isso","ai"));
+  StringBuilder sb=new StringBuilder();
+  for(String w:Normalizador.canonico(raw).split(" "))
+   if(w.length()>0&&!fora.contains(w)){if(sb.length()>0)sb.append(' ');sb.append(w);}
+  if(sb.length()>0)return sb.toString();
+  String assunto=contextoLongo.assunto();
+  return assunto!=null&&assunto.length()>0?assunto:(gostos.isEmpty()?null:gostos.get(0));}
+ /** Opiniao montada palavra por palavra; null so se corpus nao der. */
+ /** Dicionario vira corpus (palavra+significado): opiniao monta
+  * mesmo sem conversa/pesquisa antes. Idempotente: aprender dedupa. */
+ public void semearDicionario(){
+  for(String palavra:dicionario.palavras()){
+   Dicionario.Verbete v=dicionario.buscar(palavra);
+   if(v==null)continue;
+   if(v.exemplo!=null&&v.exemplo.length()>0){montador.aprender(v.exemplo);markov.aprender(v.exemplo);}
+   if(v.significado!=null&&v.significado.length()>0){
+    montador.aprender(palavra+" "+v.significado);
+    markov.aprender(palavra+" "+v.significado);}}}
+ public String montarOpiniao(String raw){
+  semearDicionario();
+  String tema=temaOpiniao(raw);
+  String g=montarTexto(tema,12);
+  if(g==null)g=montarTexto(tema,10);
+  if(g==null&&tema!=null&&tema.contains(" "))
+   g=montarTexto(tema.substring(0,tema.indexOf(' ')),10);
+  if(g==null){String assunto=contextoLongo.assunto();
+   if(assunto!=null&&assunto.length()>0)g=montarTexto(assunto,10);}
+  return g;}
  public String consultaPesquisa(String raw){
+  if(ehOpiniao(raw))return null; // opiniao monta, nao pesquisa
   Intencao.Tipo tipo=Intencao.classificar(raw);
   if(tipo==Intencao.Tipo.PESSOAL)return null;
   String resolvida=estado.resolverPronome(raw);

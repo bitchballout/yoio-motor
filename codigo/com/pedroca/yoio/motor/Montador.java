@@ -134,7 +134,7 @@ public final class Montador{
   if(extras!=null)for(String e:extras)alvo.addAll(palavras(e));
   // Palavra de funcao nao e tema: "e" do significado do dicionario
   // nao pode fazer qualquer frase passar como "sobre lore".
-  alvo.removeIf(w->pendurada(w)||w.length()<=2);
+  alvo.removeIf(w->pendurada(w)||w.length()<=1); // "ia" e tema, nao funcao
   if(tema!=null&&!palavras(tema).isEmpty()){
    boolean conhece=false;
    for(String w:alvo)if(freq.containsKey(w))conhece=true;
@@ -150,21 +150,24 @@ public final class Montador{
     // Tema via dicionario (lore->historia) tambem conta como tema.
     if(!temTema)for(String w:c)if(alvo.contains(w))temTema=true;
     if(!temTema)continue;}
-   double nota=pontuar(c,alvo,texto);
+   double nota=pontuar(c,alvo,texto,tema==null?null:palavras(tema));
    if(nota>melhorNota){melhorNota=nota;melhor=texto;}
    if(tentativa>=40&&melhorNota>8.5)break;} // ja montou bem: nao gasta tempo
   // Sem juncao nova nao houve montagem, so recorte: recusa.
   if(melhor==null||juncoes(melhor)==0)return null;
   return melhor;}
 
- private double pontuar(List<String>c,Set<String>alvo,String texto){
+ private double pontuar(List<String>c,Set<String>alvo,String texto,List<String>temaExato){
   int tema=0;for(String w:c)if(alvo.contains(w))tema++;
+  // Palavra exata do tema ("ia") pesa mais que parente do dicionario:
+  // opiniao sobre ia tem que falar de ia, nao de qualquer tecnologia.
+  int exato=0;if(temaExato!=null)for(String w:c)if(temaExato.contains(w))exato++;
   double diversidade=(double)new HashSet<String>(c).size()/c.size();
   double fim=finais.contains(c.get(c.size()-1))?0.5:0;
   int repetidas=c.size()-new HashSet<String>(c).size();
   // Fluencia pesa junto da novidade: novo no conjunto, conhecido
   // no par vizinho. Sem isso ele costurava "do celular a tela".
-  return Math.min(tema,3)*1.5+novidade(texto)*4.0+juncoes(texto)*0.7
+  return Math.min(tema,3)*1.5+Math.min(exato,2)*3.0+novidade(texto)*4.0+juncoes(texto)*0.7
    +fluencia(texto)*2.0+diversidade*2.5+fim-repetidas*1.2;}
  /** Frase nao termina em artigo/preposicao: isso e pedaco, nao texto. */
  static boolean pendurada(String w){

@@ -32,6 +32,15 @@ public final class DicionarioDados{
    {"bug","erro no programa","tecnologia"},
    {"lag","atraso, travamento","tecnologia"},
    {"crash","fechamento por erro","tecnologia"},
-   {"update","atualização","tecnologia"}};
+   {"update","atualização","tecnologia"},
+   {"ia","inteligencia artificial que aprende padrao de palavra","tecnologia"},
+   {"bot","programa de regra memoria e conversa","tecnologia"},
+   {"regra","caminho guardado que monta resposta com palavra","tecnologia"},
+   {"memoria","palavra guardada da conversa e da pesquisa","tecnologia"},
+   {"markov","costura de palavra seguinte pelo que ja apareceu","tecnologia"},
+   {"opiniao","jeito de olhar um assunto com memoria","conversa"},
+   {"bom","que combina ajuda e guarda sentido","conversa"},
+   {"ruim","que quebra sentido e confunde conversa","conversa"},
+   {"conversa","palavra trocada que guarda memoria e assunto","conversa"}};
   for(String[]p:palavras)d.ensinar(p[0],p[1],p[2],"");}
  private DicionarioDados(){}}
