@@ -10,6 +10,7 @@ public final class Motor{
  public final MemoriaPersistente memoria=new MemoriaPersistente();
  public final Correcao correcao=new Correcao();
  public final Estilo estilo=new Estilo();
+ public final Ocorridos ocorridos=new Ocorridos();
  private final List<String>gostos=new ArrayList<String>();
  public void aprenderGosto(String gosto){if(gosto!=null&&gosto.trim().length()>0)gostos.add(gosto.trim());}
  public void aprenderFrase(String frase){markov.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);}
@@ -17,6 +18,17 @@ public final class Motor{
  public String responderLocal(String raw){
   estilo.observar(raw);
   if(correcao.ensinar(raw)) return "corrigido. não erro isso de novo.";
+  String perigo=Perigo.guiar(raw);
+  if(perigo!=null){ ocorridos.registrar(raw); return perigo; }
+  String solucao=Solucoes.resolver(raw);
+  if(solucao!=null&&(Normalizador.canonico(raw).contains("problema")
+      ||Normalizador.canonico(raw).contains("solucao")
+      ||Normalizador.canonico(raw).contains("sem wifi")
+      ||Normalizador.canonico(raw).contains("travou"))) return solucao;
+  String t0=Normalizador.canonico(raw);
+  if(t0.startsWith("como se fala ")||t0.startsWith("diccao de "))
+   return Diccao.explicar(raw.substring(raw.indexOf(' ',raw.indexOf(' ')+1)+1).trim());
+  if(t0.equals("ocorridos")||t0.equals("relatorio")) return ocorridos.relatorio();
   String corrigida=correcao.corrigir(raw);
   if(corrigida!=null) return corrigida;
   String reacao=ReacaoCurta.responder(raw);if(reacao!=null)return reacao;
