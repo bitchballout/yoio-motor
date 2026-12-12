@@ -248,6 +248,19 @@ public final class TesteMotor{
   String viaDicionario=dic.montarTexto("lore",9);
   System.out.println("via dicionario montou: "+viaDicionario);
   checar(viaDicionario!=null,"dicionario puxa o tema lore pra historia/contexto");
+
+  Motor semTema=new Motor();semTema.aprenderGosto("hyperpop");
+  for(String fraseSemTema:new String[]{
+   "o hyperpop mistura neon e exagero digital",
+   "a musica hyperpop brilha na tela verde",
+   "o neon digital guarda memoria de hyperpop",
+   "a tela verde mistura musica e memoria",
+   "o exagero digital combina com hyperpop e neon"})
+   semTema.aprenderFrase(fraseSemTema);
+  String poemaSemTema=semTema.responderLocal("faz um poema");
+  System.out.println("poema sem tema:\n"+poemaSemTema);
+  checar(poemaSemTema!=null&&poemaSemTema.contains("hyperpop"),
+   "poema sem tema usa gosto/assunto da memoria");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
