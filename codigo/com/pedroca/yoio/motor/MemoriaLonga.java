@@ -44,7 +44,9 @@ public final class MemoriaLonga{
    if(i>=0){
     String valor=t.substring(i+r[0].length()).trim();
     if(valor.length()>=2){
-     if(r[1].equals("gosta"))lembrarGosto(valor);
+     if(r[1].equals("gosta")){lembrarGosto(valor);
+      if(valor.equals(fato("nao_gosta")))fatos.remove("nao_gosta");}
+     if(r[1].equals("nao_gosta"))gostos.remove(valor);
      lembrarFato(r[1],valor);return true;}}}
   return false;}
 
@@ -58,6 +60,8 @@ public final class MemoriaLonga{
   if(t.contains("o que eu gosto")||t.contains("do que eu gosto")||t.contains("meus gostos")){
    if(gostos.isEmpty())return null;
    return "voce gosta de "+String.join(", ",gostos)+".";}
+  if(t.contains("o que eu nao gosto")||t.contains("do que eu nao gosto")){
+   String v=fato("nao_gosta");return v==null?null:"voce nao gosta de "+v+".";}
   if(t.contains("meu aniversario")){
    String v=fato("aniversario");return v==null?null:"seu aniversario e "+v+".";}
   return null;}

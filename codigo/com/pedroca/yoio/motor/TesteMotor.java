@@ -92,6 +92,17 @@ public final class TesteMotor{
   checar("sol".equals(Corretor.corrigir("sol",Arrays.asList("sal","sul"))),"palavra curta nao corrige");
   Motor qr=new Motor();qr.aprenderPar("quem e a cantora de hyperpop","SOPHIE");
   checar("SOPHIE".equals(qr.qna.responder("quem e a cantora de hyperpop")),"QnA com radical responde");
+  // YIO-2 negacao com escopo + entidade + fato que muda
+  checar(Negacao.negada("nao estou triste","triste"),"negacao inverte triste");
+  checar(!Negacao.negada("estou triste mas nao cansado","triste"),"escopo nao vaza pra tras");
+  checar(Sentimento.ler("nao estou triste")==Sentimento.Tom.NEUTRO,"nao triste = neutro");
+  checar(Sentimento.ler("estou triste")==Sentimento.Tom.TRISTE,"triste continua triste");
+  checar("SOPHIE".equals(Entidade.principal("quem foi SOPHIE?")),"entidade SOPHIE exata");
+  checar("Sophie Charlotte".equals(Entidade.principal("quem foi Sophie Charlotte")),"entidade nome completo");
+  Motor fm=new Motor();fm.aprenderFrase("gosto de rock");fm.aprenderFrase("nao gosto de rock");
+  checar(fm.responderLocal("o que eu nao gosto")!=null,"fato nao gosta responde");
+  checar(fm.memoriaLonga.gostos().isEmpty(),"nao gosto remove dos gostos");
+  checar(new Motor().consultaExpandida("musica da cantora").contains("album"),"consulta expandida do motor");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);

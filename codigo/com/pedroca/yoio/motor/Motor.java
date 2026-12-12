@@ -69,6 +69,10 @@ public final class Motor{
   if(follow!=null)return follow;
   if(tipo==Intencao.Tipo.CONVERSA&&Normalizador.tokens(raw).size()<2)return null;
   return raw;}
+ /** Consulta pronta pra pesquisa: follow-up resolvido + expansao. */
+ public String consultaExpandida(String raw){
+  String base=consultaPesquisa(raw);
+  return base==null?null:Expansao.expandir(base);}
  /** YIO-2: qual fonte responderia, com confianca e motivo (pra estudar escolha). */
  public Decisao.Escolha decidir(String raw){
   double correcao=this.correcao.corrigir(raw)!=null?1.0:0;
