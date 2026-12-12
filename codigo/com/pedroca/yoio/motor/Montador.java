@@ -149,7 +149,9 @@ public final class Montador{
  static boolean pendurada(String w){
   return w.equals("a")||w.equals("o")||w.equals("e")||w.equals("de")
    ||w.equals("do")||w.equals("da")||w.equals("no")||w.equals("na")
-   ||w.equals("em")||w.equals("com")||w.equals("para")||w.equals("que");}
+   ||w.equals("em")||w.equals("com")||w.equals("para")||w.equals("que")
+   ||w.equals("um")||w.equals("uma")||w.equals("meu")||w.equals("minha")
+   ||w.equals("seu")||w.equals("sua")||w.equals("eu")||w.equals("ele")||w.equals("ela");}
 
  private List<String>candidato(Set<String>alvo,int palavras){
   String[]inicio=escolherInicio(alvo);

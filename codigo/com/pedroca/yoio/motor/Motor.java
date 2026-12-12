@@ -18,7 +18,13 @@ public final class Motor{
  public final Ocorridos ocorridos=new Ocorridos();
  private final List<String>gostos=new ArrayList<String>();
  public void aprenderGosto(String gosto){if(gosto!=null&&gosto.trim().length()>0)gostos.add(gosto.trim());}
- public void aprenderFrase(String frase){markov.aprender(frase);montador.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);memoriaLonga.extrairFato(frase);contextoLongo.observar(frase);estado.observar(frase);}
+ public void aprenderFrase(String frase){markov.aprender(frase);
+  // Fato pessoal e memoria, nao material de montagem ("meu nome e X"
+  // viraria verso torto): corpus do montador so recebe conversa/pesquisa.
+  String cf=Normalizador.canonico(frase);
+  if(!cf.startsWith("meu nome")&&!cf.startsWith("me chamo")
+   &&!cf.startsWith("moro em")&&!cf.startsWith("gosto de")
+   &&!cf.startsWith("nao gosto de"))montador.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);memoriaLonga.extrairFato(frase);contextoLongo.observar(frase);estado.observar(frase);}
  /** Par ensinado (conversa/correção/pesquisa confirmada) pro QnA responder depois. */
  public void aprenderPar(String pergunta,String resposta){qna.ensinar(pergunta,resposta);montador.aprender(resposta);}
  /** Resposta local, ou null quando precisa pesquisar fora. */
