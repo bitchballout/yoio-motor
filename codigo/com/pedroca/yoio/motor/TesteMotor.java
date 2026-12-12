@@ -124,6 +124,23 @@ public final class TesteMotor{
   mk.aprender("pop eletronico combina com neon");
   checar("neon".equals(mk.provavel("combina","com")),"Markov provavel por contagem");
   checar(mk.provavel("palavra","inexistente")==null,"Markov sem contexto = null, nao inventa");
+  // YIO-2 avaliacao maior: 10 pares, parafrase e desconhecido
+  Motor av2=new Motor();
+  String[][] pares={
+   {"quem foi SOPHIE","produtora"},{"quem foi Olivia Rodrigo","cantora sour"},
+   {"o que e hyperpop","genero pop eletronico"},{"significado de lore","historia de fundo"},
+   {"quem e FKA twigs","cantora magdalene"},{"o que e pc music","selo hyperpop"},
+   {"quem foi Kim Petras","cantora pop"},{"o que e bubblegum bass","som doce sintetizado"},
+   {"quem e PinkPantheress","cantora fancy that"},{"o que e vaporwave","estetica retro digital"}};
+  for(String[] par:pares)av2.aprenderPar(par[0],par[1]);
+  Avaliacao.Resultado r2=Avaliacao.avaliarQna(av2.qna,new String[][]{
+   {"quem foi SOPHIE?","produtora"},{"quem e Olivia Rodrigo","cantora sour"},
+   {"o que e hyperpop mesmo","genero pop eletronico"},
+   {"quem foi Sophie Charlotte",null},{"quem foi Madonna",null},
+   {"qual o clima de amanha",null},{"quanto custa um celular",null}});
+  System.out.println("avaliacao maior: "+r2.resumo());
+  checar(r2.chutes==0,"avaliacao maior sem chute: "+r2.resumo());
+  checar(r2.acertos>=2,"avaliacao maior acerta parafrase: "+r2.resumo());
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);

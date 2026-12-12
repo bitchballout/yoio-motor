@@ -69,6 +69,13 @@ public final class Qna{
   Map<String,Integer> q=features(pergunta);
   String melhor=null;double melhorNota=LIMIAR,segundaNota=0;int melhorIdx=-1;
   for(int i=0;i<perguntas.size();i++){
+   // entidade exata: nome proprio da pergunta tem que estar no par
+   // ("Sophie Charlotte" nao pode cair no par da SOPHIE sozinha)
+   boolean entidadeOk=true;
+   for(String ent:Entidade.extrair(pergunta))
+    for(String w:Normalizador.tokens(ent))
+     if(!tfs.get(i).containsKey(w))entidadeOk=false;
+   if(!entidadeOk)continue;
    boolean conteudo=false;
    for(String w:tfs.get(i).keySet())
     if(w.length()>2&&consulta.contains(w)&&!perguntaGenerica(w)){conteudo=true;break;}
