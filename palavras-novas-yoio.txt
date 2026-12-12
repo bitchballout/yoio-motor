@@ -1,0 +1,616 @@
+contexto
+sentido
+significado
+ambiguidade
+polissemia
+desambiguação
+sinonímia
+antonímia
+homônimo
+parônimo
+metáfora
+ironia
+gíria
+expressão
+frase
+parágrafo
+resumo
+exemplo
+definição
+verbete
+classe gramatical
+substantivo
+adjetivo
+verbo
+advérbio
+pronome
+preposição
+conjunção
+interjeição
+sílaba
+acento
+tom
+formal
+informal
+literal
+figurado
+coerência
+coesão
+ideia
+opinião
+argumento
+fato
+hipótese
+conclusão
+premissa
+lógica
+razão
+motivo
+causa
+efeito
+consequência
+escolha
+decisão
+plano
+objetivo
+estratégia
+prioridade
+critério
+comparação
+diferença
+semelhança
+padrão
+exceção
+regra
+exemplo contrário
+pergunta
+resposta
+explicação
+dúvida comum
+curiosidade
+atenção
+distração
+memória
+lembrança
+esquecimento
+aprendizado
+prática
+revisão
+assunto
+tema
+tópico
+elogio
+crítica
+reclamação
+pedido
+convite
+desculpa
+agradecimento
+saudação
+despedida
+brincadeira
+piada
+segredo
+recado
+aviso
+combinado
+acordo
+discussão
+debate
+silêncio
+pausa
+continuação
+começo de conversa
+gancho
+resposta curta
+resposta longa
+pergunta aberta
+pergunta fechada
+confirmação
+negação
+sei lá
+tanto faz
+peraí
+regra do bot
+sistema
+motor
+cérebro do bot
+memória do bot
+corpus
+treino
+transição
+peso
+token
+tokenização
+grafo
+nó
+aresta
+frequência
+probabilidade
+aleatório
+semente
+índice
+fonte
+recorte
+resumo extrativo
+classificador
+intenção
+entidade
+contexto da conversa
+autonomia
+personalidade
+voz do bot
+fallback
+local
+privado
+dicionário privado
+aprendizado local
+sem IA
+markov
+tf-idf
+textrank
+beat
+sample
+remix
+demo
+faixa
+intro
+drop
+sintetizador
+autotune
+vocal
+instrumental
+produção
+mixagem
+masterização
+grave
+agudo
+ritmo acelerado
+pc music
+funk brasileiro
+pop punk
+indie
+alternativo
+mainstream
+underground
+fandom
+stan
+era
+estética
+capa
+encarte
+turnê
+setlist
+bis
+plateia
+post
+comentário online
+compartilhamento
+bio
+avatar
+username
+hashtag
+viral
+timeline
+direct
+grupo online
+canal
+live
+streaming
+aba
+histórico de navegação
+favorito
+buscador
+spam
+golpe online
+senha forte
+verificação
+privacidade
+bloqueio
+denúncia
+moderação
+caderno de desenho
+apontador
+caneta colorida
+marca-texto
+fichário
+estojo de lápis
+mochila de rodinha
+lancheira
+garrafa de água
+uniforme escolar
+carteirinha
+chamada
+falta justificada
+recuperação
+conselho de classe
+feira de ciências
+gincana
+interclasse
+recreio dirigido
+biblioteca da escola
+sala de informática
+quadra coberta
+laboratório de ciências
+prova oral
+prova escrita
+trabalho em grupo
+seminário
+resumo escolar
+ficha de leitura
+ditado
+caligrafia
+tabuada
+fração
+porcentagem
+geometria
+mapa mental
+linha do tempo
+biografia
+vergonha
+arrependimento
+medo
+compaixão
+empatia
+calmaria
+irritação
+frustração
+decepção
+surpresa
+choque
+apego
+desapego
+autoestima
+insegurança
+extroversão
+introversão
+humor
+astral
+insistir
+desistir
+começar de novo
+apressar
+adiar
+antecipar
+organizar
+enviar
+trocar
+emprestar
+devolver
+pedir
+oferecer
+atrapalhar
+treinar
+testar
+corrigir
+melhorar
+piorar
+caprichado
+bem feito
+mal feito
+simples
+complicado
+direto
+enrolado
+longo
+macio
+neutro
+vibrante
+agitado
+silencioso
+barulhento
+cheiroso
+fedido
+gostoso
+sem graça
+comum
+especial
+genérico
+original
+copiado
+autêntico
+rodoviária
+shopping
+feira
+padaria
+papelaria
+livraria
+sorveteria
+pizzaria
+lanchonete
+restaurante
+cinema de rua
+parque de diversões
+praia deserta
+orla
+margem
+ilha
+montanha
+vale
+floresta
+deserto
+campo
+fazenda
+sítio
+varanda
+terraço
+elevador
+escada
+corredor
+sala de estar
+fone de ouvido
+cabo
+tomada
+interruptor
+lâmpada
+ventilador
+ar-condicionado
+geladeira
+fogão
+micro-ondas
+liquidificador
+panela
+prato
+colher
+garfo
+faca
+copo
+caneca
+garrafa
+toalha
+lençol
+travesseiro
+cobertor
+colchão
+sofá
+estante
+guarda-roupa
+espelho
+relógio de parede
+despertador
+óculos
+boné
+chinelo
+chaveiro
+madrugada
+amanhecer
+entardecer
+anoitecer
+meio-dia
+meia-noite
+fim de semana
+dia útil
+feriado
+recesso
+prazo final
+contagem regressiva
+relógio biológico
+fuso horário
+calendário
+agenda
+compromisso
+horário marcado
+atraso
+adiantamento
+pontualidade
+calma no tempo
+instante
+momento
+época
+fase
+temporada
+geração
+passado
+presente
+futuro
+ontem à noite
+hoje cedo
+amanhã cedo
+semana que vem
+mês passado
+ano que vem
+vizinho de porta
+colega de classe
+colega de trabalho
+melhor amigo
+conhecido
+visita
+anfitrião
+convidado
+líder
+dupla
+trio
+multidão
+ídolo
+cantor
+compositor
+produtor
+diretor
+ator
+escritor
+leitor
+professor particular
+aluno novo
+veterano
+novato
+criança pequena
+adolescente
+filho único
+primo de segundo grau
+padrinho
+madrinha
+jantar
+aperitivo
+marmita
+quentinha
+delivery
+cardápio
+receita
+ingrediente
+alho
+cebola
+tomate
+alface
+cenoura
+batata
+mandioca
+milho
+presunto
+carne moída
+água de coco
+vitamina
+brigadeiro
+lago
+cachoeira
+nascente
+foz
+onda
+maré
+areia
+pedra
+rocha
+montanha alta
+colina
+vale verde
+floresta densa
+mata
+cerrado
+caatinga
+amazônia
+pantanal
+mangue
+árvore frutífera
+folha
+raiz
+tronco
+broto
+flor colorida
+abelha
+borboleta
+peixe de rio
+gato de rua
+cachorro vira-lata
+coelho
+tartaruga
+sol forte
+estrela cadente
+testa
+sobrancelha
+cílios
+bochecha
+queixo
+pescoço
+ombro
+cotovelo
+pulso
+dedo
+unha
+joelho
+tornozelo
+calcanhar
+costas
+peito
+cintura
+quadril
+pele sensível
+suor
+lágrima
+espirro
+bocejo
+soluço
+arrepio
+formigamento
+cócega
+cansaço físico
+dor muscular
+postura
+equilíbrio
+reflexo
+despesa
+receita financeira
+lucro
+prejuízo
+parcela
+à vista
+fiado
+troco certo
+nota de dinheiro
+moeda
+cofrinho
+rendimento
+bolsa de valores
+ação financeira
+criptomoeda
+pix enviado
+comprovante
+extrato
+saldo
+limite do cartão
+fatura
+vencimento
+multa
+desconto à vista
+promoção relâmpago
+preço justo
+grátis
+assinatura
+plano mensal
+vaga
+entrevista de emprego
+contrato
+salário mínimo
+férias do trabalho
+reunião online
+e-mail de trabalho
+relatório semanal
+meta da equipe
+prazo apertado
+entrega
+revisão do chefe
+feedback
+promoção no trabalho
+demissão
+pedido de demissão
+aposentadoria
+autônomo
+freelancer
+fornecedor
+estoque
+suporte
+treinamento
+uniforme de trabalho
+crachá
+escala de trabalho
+plantão
+hora de almoço
+cafezinho
+rascunho
+esboço
+traço
+sombra
+luz na imagem
+contraste
+paleta de cores
+tom pastel
+cor saturada
+composição
+enquadramento
+ângulo
+primeiro plano
+fundo da imagem
+maquiagem artística
+efeito visual
+quadro a quadro
+edição
+corte de vídeo
+roteiro
+sinopse
+gênero artístico
+estilo visual
+referência
+inspiração
+rascunho final
+obra pronta
+coleção
+
+Total: 614
