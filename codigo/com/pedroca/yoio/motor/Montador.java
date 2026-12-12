@@ -247,7 +247,7 @@ public final class Montador{
      Set<String>a=new HashSet<String>(palavras(linha));
      int comum=0;for(String w:palavras(outra))if(a.contains(w))comum++;
      nota-=comum*0.35;}
-    if(!linhas.isEmpty()&&rima(linhas.get(linhas.size()-1),linha))nota+=1.0;
+    if(!linhas.isEmpty()&&rima(linhas.get(linhas.size()-1),linha))nota+=2.5;
     if(nota>melhorNota){melhorNota=nota;melhor=linha;}}
    if(melhor==null)return linhas.isEmpty()?null:juntarLinhas(linhas);
    linhas.add(melhor);}
@@ -272,7 +272,7 @@ public final class Montador{
  public void desserializar(String dados){
   if(dados==null)return;
   for(String linha:dados.split("\n"))aprender(linha);}
- static boolean rima(String a,String b){
+ public static boolean rima(String a,String b){
   List<String>wa=palavras(a),wb=palavras(b);
   if(wa.isEmpty()||wb.isEmpty())return false;
   String x=wa.get(wa.size()-1),y=wb.get(wb.size()-1);
