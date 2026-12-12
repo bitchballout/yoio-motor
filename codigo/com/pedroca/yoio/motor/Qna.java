@@ -17,6 +17,7 @@ public final class Qna{
  private final Map<String,Integer> df=new HashMap<String,Integer>();
  private final List<Double> pesos=new ArrayList<Double>();
  private final Map<String,List<Integer>> indice=new HashMap<String,List<Integer>>();
+ private final Map<String,Integer> porChave=new HashMap<String,Integer>();
 
  /** Ensina um par. Pergunta repetida atualiza a resposta, não duplica. */
  public void ensinar(String pergunta,String resposta){
@@ -24,12 +25,11 @@ public final class Qna{
   String p=pergunta.trim(), r=resposta.trim();
   if(p.length()==0||r.length()==0)return;
   String chave=Normalizador.canonico(p);
-  for(int i=0;i<perguntas.size();i++){
-   if(Normalizador.canonico(perguntas.get(i)).equals(chave)){
-    respostas.set(i,r);return;}}
+  Integer existente=porChave.get(chave);
+  if(existente!=null){respostas.set(existente,r);return;}
   Map<String,Integer> tf=features(p);
   if(tf.isEmpty())return;
-  int novoIdx=perguntas.size();
+  int novoIdx=perguntas.size();porChave.put(chave,novoIdx);
   perguntas.add(p);respostas.add(r);tfs.add(tf);pesos.add(1.0);
   for(String w:tf.keySet()){
    if(w.length()<=2||perguntaGenerica(w))continue;
