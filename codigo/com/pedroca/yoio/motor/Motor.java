@@ -75,6 +75,7 @@ public final class Motor{
    String assunto=contextoLongo.assunto();
    tema=assunto!=null&&assunto.length()>0?assunto:(gostos.isEmpty()?null:gostos.get(0));}
   if(t.contains("poema")||t.contains("verso"))return montarPoema(tema);
+  if(t.contains("historia")||t.contains("conto"))return montarHistoria(tema);
   if(t.contains("texto")||t.contains("frase")){
    int n=10;
    java.util.regex.Matcher m=java.util.regex.Pattern.compile("(\\d+)\\s*palavras").matcher(t);
@@ -100,6 +101,14 @@ public final class Motor{
   String g=montador.gerar(tema,palavras,extrasDoTema(tema));
   return g==null?null:Character.toUpperCase(g.charAt(0))+g.substring(1)+".";}
  /** Monta poema novo sobre o tema, verso a verso; null = corpus fraco. */
+ /** Historia montada: 3 frases novas distintas sobre o tema. */
+ public String montarHistoria(String tema){
+  java.util.List<String>frases=montarVariacoes(tema,12,3);
+  if(frases.isEmpty())return null;
+  StringBuilder sb=new StringBuilder();
+  for(String f:frases){if(sb.length()>0)sb.append(' ');
+   sb.append(Character.toUpperCase(f.charAt(0))).append(f.substring(1)).append('.');}
+  return sb.toString();}
  public java.util.List<String>montarVariacoes(String tema,int palavras,int quantas){
   return montador.gerarVariacoes(tema,palavras,quantas,extrasDoTema(tema));}
  public String montarPoema(String tema){

@@ -261,6 +261,11 @@ public final class TesteMotor{
   System.out.println("poema sem tema:\n"+poemaSemTema);
   checar(poemaSemTema!=null&&poemaSemTema.contains("hyperpop"),
    "poema sem tema usa gosto/assunto da memoria");
+
+  String historia=mo.responderLocal("monta uma historia sobre lore");
+  System.out.println("historia montada: "+historia);
+  checar(historia!=null&&historia.split("\\.").length>=3&&historia.contains("lore"),
+   "monta historia em frases novas sobre o tema");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
