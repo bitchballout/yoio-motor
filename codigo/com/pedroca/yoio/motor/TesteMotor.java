@@ -56,6 +56,33 @@ public final class TesteMotor{
   checar(q2.qna.pesoDe(0)<antes,"feedback negativo derruba peso");
   Qna restaurado=new Qna();restaurado.desserializar(q2.qna.serializar());
   checar(restaurado.tamanho()==2,"QnA persiste e restaura pares");
+  // YIO-2 BM25: trecho curto e direto ganha de texto longo repetido
+  Bm25 bm=new Bm25();
+  bm.adicionar("SOPHIE produtora hyperpop");
+  bm.adicionar("musica musica musica musica musica musica pop pop pop festa festa noite noite");
+  checar(bm.ranquear("SOPHIE hyperpop").get(0)==0,"BM25 ranqueia trecho direto primeiro");
+  checar(bm.nota("assunto inexistente",0)==0,"BM25 sem termo = 0");
+  // YIO-2 expansao de consulta + PRF sem derivar
+  checar(Expansao.expandir("musica da cantora").contains("album"),"expansao adiciona sinonimo");
+  String prf=Expansao.pseudoFeedback("quem foi SOPHIE",
+   Arrays.asList("SOPHIE produtora hyperpop hyperpop","SOPHIE hyperpop noite"));
+  checar(prf.contains("hyperpop"),"PRF colhe termo que co-ocorre");
+  // YIO-2 resumo TextRank+MMR focado, sem repetir frase
+  String texto="O yoio aprende palavras novas todos os dias com a conversa. "
+   +"Ele guarda frases e fatos da pessoa na memoria longa do aparelho. "
+   +"O motor monta respostas com regra memoria e pesquisa quando precisa. "
+   +"O motor monta respostas com regra memoria e pesquisa quando precisa de fato. "
+   +"A SOPHIE produziu hyperpop e mudou o pop eletronico dos anos 2010.";
+  String res=Resumo.resumir(texto,2,"SOPHIE hyperpop");
+  checar(res.contains("SOPHIE"),"resumo focado traz a frase da consulta");
+  checar(res.split("motor monta").length<=2,"MMR nao repete frase quase igual");
+  // YIO-2 avaliacao com numeros
+  Avaliacao.Resultado av=Avaliacao.avaliarQna(q.qna,new String[][]{
+   {"quem foi SOPHIE?","resposta atualizada"},
+   {"quem foi Olivia Rodrigo",null},
+   {"qual o clima amanha",null}});
+  checar(av.acertos==1&&av.recusasCertas==2&&av.chutes==0,"avaliacao mede acerto e recusa certa: "+av.resumo());
+  System.out.println(av.resumo());
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
