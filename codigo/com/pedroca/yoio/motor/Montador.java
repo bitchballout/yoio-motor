@@ -115,6 +115,11 @@ public final class Montador{
    if(c==null||c.size()!=palavras)continue;
    String texto=juntar(c);
    if(ehCopia(texto)||pendurada(c.get(c.size()-1))||novidade(texto)<0.25)continue;
+   if(tema!=null){boolean temTema=false;
+    for(String w:palavras(tema))if(c.contains(w))temTema=true;
+    // Tema via dicionario (lore->historia) tambem conta como tema.
+    if(!temTema)for(String w:c)if(alvo.contains(w))temTema=true;
+    if(!temTema)continue;}
    double nota=pontuar(c,alvo,texto);
    if(nota>melhorNota){melhorNota=nota;melhor=texto;}
    if(tentativa>=40&&melhorNota>8.5)break;} // ja montou bem: nao gasta tempo
@@ -127,7 +132,7 @@ public final class Montador{
   double diversidade=(double)new HashSet<String>(c).size()/c.size();
   double fim=finais.contains(c.get(c.size()-1))?0.5:0;
   int repetidas=c.size()-new HashSet<String>(c).size();
-  return tema*2.0+novidade(texto)*3.0+juncoes(texto)*0.7+diversidade*2.5+fim-repetidas*1.2;}
+  return Math.min(tema,3)*1.5+novidade(texto)*4.0+juncoes(texto)*0.7+diversidade*2.5+fim-repetidas*1.2;}
  /** Frase nao termina em artigo/preposicao: isso e pedaco, nao texto. */
  static boolean pendurada(String w){
   return w.equals("a")||w.equals("o")||w.equals("e")||w.equals("de")
