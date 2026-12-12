@@ -11,3 +11,10 @@ Motor de regras do yoio. Sem IA, sem LLM.
 
 O código do motor vive hoje dentro do app (`yoio-bot`), em `MainActivity.java`.
 Este repositório guarda a documentação e o vocabulário do motor.
+
+## Código
+
+O motor de verdade fica em `codigo/com/pedroca/yoio/motor/`:
+Normalizador, Intencao, ReacaoCurta, Sentimento, Tfidf, Markov,
+Resumo, Corretor, Escolha, Contexto, Dicionario e Motor.
+Teste: compilar com javac e rodar `TesteMotor`.
