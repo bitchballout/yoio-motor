@@ -159,6 +159,10 @@ public final class TesteMotor{
    "SOPHIE era produtora de hyperpop muito famosa no pop eletronico.",
    "SOPHIE morreu em 2021 depois de um acidente em atenas."),1);
   checar(datas.get(0).contains("2021"),"fontes prefere trecho com a data");
+  // comparacao sem criterio inventado
+  checar(Comparacao.extrair("hyperpop ou rock")[0].equals("hyperpop"),"extrai lados da comparacao");
+  checar(Comparacao.comparar("hyperpop","rock").contains("criterio"),"sem peso, pergunta criterio");
+  checar(Comparacao.comparar("hyperpop","rock",Arrays.asList("hyperpop"),null).contains("hyperpop"),"com gosto, escolhe pelo gosto");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
