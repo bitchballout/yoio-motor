@@ -26,3 +26,24 @@ Contexto e Dicionario. No app, a implementação completa vive em
 - Entidade exata: nunca trocar a pessoa nem o assunto.
 - Sem IA/LLM e sem API de resposta pronta.
 - Paródia (!zoar) nunca vira fonte séria nem aprendizado.
+
+## Programação
+
+```java
+package com.pedroca.yoio.temas;
+
+/** site yoio: regra do motor YIO-1, sem IA. */
+public final class CoisasNovasSiteYoio {
+    private final java.util.List<String> memoria =
+        new java.util.ArrayList<String>();
+
+    public String responder(String entrada) {
+        if (entrada == null || entrada.trim().length() == 0)
+            return "site yoio: me fala mais disso";
+        memoria.add(entrada.trim());
+        return "site yoio: entendi, guardei e sigo pelo contexto";
+    }
+
+    public int tamanhoMemoria() { return memoria.size(); }
+}
+```
