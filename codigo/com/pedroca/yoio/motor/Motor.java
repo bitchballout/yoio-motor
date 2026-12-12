@@ -10,12 +10,13 @@ public final class Motor{
  public final MemoriaLonga memoriaLonga=new MemoriaLonga();
  public final MemoriaPersistente memoria=new MemoriaPersistente();
  public final Qna qna=new Qna();
+ public final ContextoLongo contextoLongo=new ContextoLongo();
  public final Correcao correcao=new Correcao();
  public final Estilo estilo=new Estilo();
  public final Ocorridos ocorridos=new Ocorridos();
  private final List<String>gostos=new ArrayList<String>();
  public void aprenderGosto(String gosto){if(gosto!=null&&gosto.trim().length()>0)gostos.add(gosto.trim());}
- public void aprenderFrase(String frase){markov.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);}
+ public void aprenderFrase(String frase){markov.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);memoriaLonga.extrairFato(frase);contextoLongo.observar(frase);}
  /** Par ensinado (conversa/correção/pesquisa confirmada) pro QnA responder depois. */
  public void aprenderPar(String pergunta,String resposta){qna.ensinar(pergunta,resposta);}
  /** Resposta local, ou null quando precisa pesquisar fora. */
@@ -50,6 +51,8 @@ public final class Motor{
   if(t.startsWith("significado de ")){
    String exp=dicionario.explicar(t.substring(15).trim());
    if(exp!=null)return exp;}
+  String doFato=memoriaLonga.responderFato(raw);
+  if(doFato!=null){contextoLongo.observarResposta(doFato);return doFato;}
   String doQna=qna.responder(raw);
   if(doQna!=null)return doQna;
   // Eco de frase aprendida só com semelhança alta: limiar baixo devolvia
@@ -58,8 +61,19 @@ public final class Motor{
   if(parecida!=null)return parecida;
   return null;}
  public String consultaPesquisa(String raw){
-  String follow=contexto.consultaFollowUp(raw);
+  Intencao.Tipo tipo=Intencao.classificar(raw);
+  if(tipo==Intencao.Tipo.PESSOAL)return null;
+  String follow=contextoLongo.expandirFollowUp(raw);
   if(follow!=null)return follow;
-  if(Intencao.classificar(raw)==Intencao.Tipo.CONVERSA
-     &&Normalizador.tokens(raw).size()<2)return null;
-  return raw;}}
+  follow=contexto.consultaFollowUp(raw);
+  if(follow!=null)return follow;
+  if(tipo==Intencao.Tipo.CONVERSA&&Normalizador.tokens(raw).size()<2)return null;
+  return raw;}
+ /** YIO-2: qual fonte responderia, com confianca e motivo (pra estudar escolha). */
+ public Decisao.Escolha decidir(String raw){
+  double correcao=this.correcao.corrigir(raw)!=null?1.0:0;
+  double memoriaNota=memoriaLonga.responderFato(raw)!=null?0.95:0;
+  String t=Normalizador.canonico(raw);
+  double dic=0;
+  if(t.startsWith("significado de ")&&dicionario.explicar(t.substring(15).trim())!=null)dic=0.9;
+  return Decisao.decidir(correcao,memoriaNota,dic,qna.melhorNota(raw));}}

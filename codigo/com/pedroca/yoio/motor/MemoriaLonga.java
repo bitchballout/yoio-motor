@@ -25,7 +25,43 @@ public final class MemoriaLonga{
    String primeira=fatos.keySet().iterator().next(); fatos.remove(primeira);
   }
  }
- public String fato(String chave){ return fatos.get(chave.trim().toLowerCase()); }
+ /**
+  * YIO-2: extrai fato pessoal da conversa por regra ("meu nome e X",
+  * "gosto de Y", "moro em Z", "nao gosto de W") e guarda pra lembrar
+  * depois, sem a pessoa precisar ensinar com comando.
+  */
+ public boolean extrairFato(String frase){
+  if(frase==null)return false;
+  String t=Normalizador.canonico(frase);
+  String[][] regras={
+   {"meu nome e ","nome"},{"me chamo ","nome"},
+   {"moro em ","cidade"},{"sou de ","cidade"},
+   {"meu aniversario e ","aniversario"},
+   {"nao gosto de ","nao_gosta"},{"odeio ","nao_gosta"},
+   {"gosto de ","gosta"},{"amo ","gosta"},{"adoro ","gosta"}};
+  for(String[] r:regras){
+   int i=t.indexOf(r[0]);
+   if(i>=0){
+    String valor=t.substring(i+r[0].length()).trim();
+    if(valor.length()>=2){
+     if(r[1].equals("gosta"))lembrarGosto(valor);
+     lembrarFato(r[1],valor);return true;}}}
+  return false;}
+
+ /** Pergunta sobre a propria pessoa responde da memoria, ou null. */
+ public String responderFato(String pergunta){
+  String t=Normalizador.canonico(pergunta);
+  if(t.contains("meu nome")||t.contains("como me chamo")){
+   String v=fato("nome");return v==null?null:"seu nome e "+v+".";}
+  if(t.contains("onde moro")||t.contains("minha cidade")){
+   String v=fato("cidade");return v==null?null:"voce mora em "+v+".";}
+  if(t.contains("o que eu gosto")||t.contains("do que eu gosto")||t.contains("meus gostos")){
+   if(gostos.isEmpty())return null;
+   return "voce gosta de "+String.join(", ",gostos)+".";}
+  if(t.contains("meu aniversario")){
+   String v=fato("aniversario");return v==null?null:"seu aniversario e "+v+".";}
+  return null;}
+ public String fato(String chave){ return chave==null?null:fatos.get(chave.trim().toLowerCase()); }
  public int total(){ return frases.size()+gostos.size()+fatos.size(); }
  public String resumo(){
   return "Memória longa: "+frases.size()+" frases, "+gostos.size()

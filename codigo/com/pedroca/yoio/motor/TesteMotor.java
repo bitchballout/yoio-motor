@@ -26,6 +26,36 @@ public final class TesteMotor{
   q.aprenderPar("quem foi SOPHIE","resposta atualizada");
   checar(q.qna.tamanho()==2&&"resposta atualizada".equals(q.qna.responder("quem foi SOPHIE")),"pergunta repetida atualiza, nao duplica");
   System.out.println("QnA nota SOPHIE="+q.qna.melhorNota("quem foi SOPHIE?"));
+  // YIO-2 contexto longo: follow-up expande com o assunto quente
+  Motor c=new Motor();
+  c.aprenderFrase("quem foi SOPHIE produtora de hyperpop");
+  checar(c.contextoLongo.assunto().length()>0,"contexto longo guarda assunto");
+  checar(c.consultaPesquisa("continua")!=null&&c.consultaPesquisa("continua").contains(c.contextoLongo.assunto()),"follow-up continua o assunto");
+  checar(c.consultaPesquisa("eu estou pensando em criar uma lore")==null,"frase pessoal nao pesquisa (lore)");
+  checar(Intencao.classificar("eu estou pensando em criar uma lore")==Intencao.Tipo.PESSOAL,"intencao pessoal");
+  // YIO-2 memoria de fato extraido da conversa
+  Motor f=new Motor();
+  f.aprenderFrase("meu nome e Pedro");
+  f.aprenderFrase("gosto de hyperpop");
+  f.aprenderFrase("moro em Sao Paulo");
+  checar(f.responderLocal("qual meu nome")!=null&&f.responderLocal("qual meu nome").contains("pedro"),"lembra o nome");
+  checar(f.responderLocal("o que eu gosto")!=null&&f.responderLocal("o que eu gosto").contains("hyperpop"),"lembra o gosto");
+  checar(f.responderLocal("onde moro")!=null,"lembra a cidade");
+  // YIO-2 decisao por confianca
+  checar(f.decidir("qual meu nome").fonte==Decisao.Fonte.MEMORIA,"decisao escolhe memoria");
+  checar(new Motor().decidir("quem foi alguem desconhecido").fonte==Decisao.Fonte.PESQUISA,"sem fonte confiante, pesquisa");
+  checar(Decisao.decidir(0,0,0.9,0.88).fonte==Decisao.Fonte.PESQUISA,"empate apertado pesquisa, nao chuta");
+  checar(Decisao.decidir(1,0.95,0,0).fonte==Decisao.Fonte.CORRECAO,"correcao ensinada vence");
+  // YIO-2 QnA feedback + persistencia + bigramas
+  Motor q2=new Motor();
+  q2.aprenderPar("quem foi Sophie Charlotte","atriz");
+  q2.aprenderPar("quem foi SOPHIE","produtora");
+  checar("atriz".equals(q2.qna.responder("quem foi Sophie Charlotte")),"bigrama casa nome completo");
+  double antes=q2.qna.pesoDe(0);
+  q2.qna.feedback(false);
+  checar(q2.qna.pesoDe(0)<antes,"feedback negativo derruba peso");
+  Qna restaurado=new Qna();restaurado.desserializar(q2.qna.serializar());
+  checar(restaurado.tamanho()==2,"QnA persiste e restaura pares");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
