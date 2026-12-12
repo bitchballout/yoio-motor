@@ -8,11 +8,17 @@ public final class Motor{
  public final Tfidf tfidf=new Tfidf();
  public final Contexto contexto=new Contexto();
  public final MemoriaPersistente memoria=new MemoriaPersistente();
+ public final Correcao correcao=new Correcao();
+ public final Estilo estilo=new Estilo();
  private final List<String>gostos=new ArrayList<String>();
  public void aprenderGosto(String gosto){if(gosto!=null&&gosto.trim().length()>0)gostos.add(gosto.trim());}
  public void aprenderFrase(String frase){markov.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);}
  /** Resposta local, ou null quando precisa pesquisar fora. */
  public String responderLocal(String raw){
+  estilo.observar(raw);
+  if(correcao.ensinar(raw)) return "corrigido. não erro isso de novo.";
+  String corrigida=correcao.corrigir(raw);
+  if(corrigida!=null) return corrigida;
   String reacao=ReacaoCurta.responder(raw);if(reacao!=null)return reacao;
   Sentimento.Tom tom=Sentimento.ler(raw);
   if(tom!=Sentimento.Tom.NEUTRO)return Sentimento.responder(tom);
