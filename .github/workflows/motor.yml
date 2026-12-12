@@ -1,0 +1,17 @@
+name: motor
+on: [push, pull_request]
+jobs:
+  compilar-e-testar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compilar o motor
+        run: |
+          find codigo -name '*.java' > fontes.txt
+          javac -encoding UTF-8 -d classes @fontes.txt
+      - name: Rodar o teste do motor
+        run: java -cp classes com.pedroca.yoio.motor.TesteMotor
