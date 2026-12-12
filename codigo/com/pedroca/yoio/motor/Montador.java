@@ -97,6 +97,10 @@ public final class Montador{
   Set<String>alvo=new HashSet<String>();
   if(tema!=null)alvo.addAll(palavras(tema));
   if(extras!=null)for(String e:extras)alvo.addAll(palavras(e));
+  if(tema!=null&&!palavras(tema).isEmpty()){
+   boolean conhece=false;
+   for(String w:alvo)if(freq.containsKey(w))conhece=true;
+   if(!conhece)return null;} // tema nunca aprendido: pesquisar antes
   String melhor=null;double melhorNota=-1e9;
   for(int tentativa=0;tentativa<120;tentativa++){
    List<String>c=candidato(alvo,palavras);
@@ -158,7 +162,7 @@ public final class Montador{
   if(inicios.isEmpty())return null;
   List<String[]>doTema=new ArrayList<String[]>();
   for(String[]i:inicios)if(alvo.contains(i[0])||alvo.contains(i[1]))doTema.add(i);
-  List<String[]>fonte=doTema.isEmpty()?inicios:doTema;
+  List<String[]>fonte=(doTema.isEmpty()||rnd.nextDouble()<0.35)?inicios:doTema;
   return fonte.get(rnd.nextInt(fonte.size()));}
 
  private String sortear(Map<String,Integer>cand,List<String>out,
@@ -183,6 +187,15 @@ public final class Montador{
   for(Map.Entry<String,Double>e:pesos.entrySet()){
    r-=e.getValue();if(r<=0)return e.getKey();}
   return null;}
+
+ /** Varias montagens do mesmo pedido: nenhuma igual a outra. */
+ public List<String>gerarVariacoes(String tema,int palavras,int quantas,
+   Collection<String>extras){
+  List<String>out=new ArrayList<String>();
+  for(int t=0;t<quantas*12&&out.size()<quantas;t++){
+   String g=gerar(tema,palavras,extras);
+   if(g!=null&&!out.contains(g))out.add(g);}
+  return out;}
 
  /**
   * Poema montado verso a verso: cada verso e geracao nova sobre o

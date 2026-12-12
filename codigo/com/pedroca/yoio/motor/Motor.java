@@ -99,6 +99,8 @@ public final class Motor{
  public String montarTexto(String tema,int palavras){
   return montador.gerar(tema,palavras,extrasDoTema(tema));}
  /** Monta poema novo sobre o tema, verso a verso; null = corpus fraco. */
+ public java.util.List<String>montarVariacoes(String tema,int palavras,int quantas){
+  return montador.gerarVariacoes(tema,palavras,quantas,extrasDoTema(tema));}
  public String montarPoema(String tema){
   return montador.gerarPoema(tema,4,6,extrasDoTema(tema));}
  public String consultaPesquisa(String raw){

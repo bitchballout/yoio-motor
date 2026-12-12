@@ -219,6 +219,17 @@ public final class TesteMotor{
    "monta a partir da pesquisa sem copiar a fonte");
   checar(Montador.rima("brilha na tela verde","guarda a memoria verde")==false
    &&Montador.rima("brilha na tela verde","a memoria nao se perde")==true,"rima por sufixo detectada");
+
+  java.util.List<String>variacoes=mo.montarVariacoes("lore",10,3);
+  System.out.println("variacoes: "+variacoes);
+  checar(variacoes.size()==3&&new java.util.HashSet<String>(variacoes).size()==3,
+   "mesmo pedido monta diferente a cada vez");
+  checar(mo.montarTexto("fisica quantica",10)==null,
+   "tema nunca aprendido: nao finge, pesquisa antes");
+  String longo=mo.montarTexto("neon",16);
+  System.out.println("longo montou: "+longo);
+  checar(longo!=null&&longo.split(" ").length==16&&!mo.montador.ehCopia(longo),
+   "monta texto longo de 16 palavras sem copiar");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
