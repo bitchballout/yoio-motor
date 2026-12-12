@@ -175,6 +175,50 @@ public final class TesteMotor{
   checar("R$ 1.299,90".equals(Extracao.extrair("quanto custa o celular","O celular custa R$ 1.299,90 hoje.")),"extrai o preco do trecho");
   checar("30 de janeiro de 2021".equals(Extracao.responderCurto("quando SOPHIE morreu",Arrays.asList(
    "SOPHIE era produtora de hyperpop muito famosa no pop eletronico.",trechoSophie))),"responderCurto usa as fontes e recorta");
+
+  // YIO-2 montador: monta palavra sem ser pronta/ensaiada
+  Motor mo=new Motor();
+  String[] corpusMontador={
+   "o verde neon brilha na tela do celular a noite",
+   "a tela guarda a lore secreta do pedroca divo",
+   "o pedroca cria o yoio com memoria e regra",
+   "a memoria do yoio guarda palavra frase e lore",
+   "o neon da noite combina com musica e tela",
+   "a musica hyperpop brilha com neon e memoria",
+   "o yoio monta frase nova com palavra aprendida",
+   "a lore nova nasce da conversa e da memoria",
+   "o divo pedroca escreve lore na tela verde",
+   "a noite verde guarda musica lore e neon"};
+  for(String fraseCorpus:corpusMontador)mo.aprenderFrase(fraseCorpus);
+  String montado=mo.responderLocal("monta um texto de 10 palavras sobre lore");
+  System.out.println("montou: "+montado);
+  checar(montado!=null&&montado.split(" ").length==10,"monta texto de 10 palavras exatas");
+  checar(montado!=null&&montado.contains("lore"),"montagem segue o tema pedido");
+  checar(montado!=null&&!mo.montador.ehCopia(montado),"montagem nao e copia/ensaiada");
+  checar(montado!=null&&mo.montador.juncoes(montado)>=1,"montagem tem juncao nova de pedacos");
+  checar(montado!=null&&mo.montador.novidade(montado)>=0.25,"montagem tem novidade medida");
+  String poema=mo.responderLocal("faz um poema sobre neon");
+  System.out.println("poema montado:\n"+poema);
+  checar(poema!=null&&poema.split("\n").length>=3,"monta poema em versos");
+  checar(poema!=null&&!mo.montador.ehCopia(poema.replace("\n"," ")),"poema nao e frase pronta");
+  Motor fraco=new Motor();
+  fraco.aprenderFrase("o mundo e o planeta terra onde a gente vive");
+  checar(fraco.montarTexto("mundo",10)==null,"corpus fraco: recusa ensaiar, pede aprender/pesquisar");
+  checar(new Motor().montarPoema("neon")==null,"sem corpus nao inventa poema");
+  Motor pesq=new Motor();
+  int cortadas=pesq.aprenderPesquisa(
+   "O hyperpop mistura pop eletronico com exagero digital. "
+   +"A SOPHIE produziu sons metalicos e doces. "
+   +"O pop eletronico guarda memoria de tela e neon. "
+   +"A tela digital mistura neon com som doce. "
+   +"O exagero do hyperpop guarda memoria e brilho.");
+  String daPesquisa=pesq.montarTexto("hyperpop",9);
+  System.out.println("da pesquisa cortada montou: "+daPesquisa);
+  checar(cortadas==5,"pesquisa cortada em frases pro corpus");
+  checar(daPesquisa!=null&&daPesquisa.split(" ").length==9&&!pesq.montador.ehCopia(daPesquisa),
+   "monta a partir da pesquisa sem copiar a fonte");
+  checar(Montador.rima("brilha na tela verde","guarda a memoria verde")==false
+   &&Montador.rima("brilha na tela verde","a memoria nao se perde")==true,"rima por sufixo detectada");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);

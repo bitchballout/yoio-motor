@@ -5,6 +5,7 @@ public final class Motor{
  public final Dicionario dicionario=new Dicionario();
  { DicionarioDados.carregar(dicionario); }
  public final Markov markov=new Markov();
+ public final Montador montador=new Montador();
  public final Tfidf tfidf=new Tfidf();
  public final Contexto contexto=new Contexto();
  public final MemoriaLonga memoriaLonga=new MemoriaLonga();
@@ -17,7 +18,7 @@ public final class Motor{
  public final Ocorridos ocorridos=new Ocorridos();
  private final List<String>gostos=new ArrayList<String>();
  public void aprenderGosto(String gosto){if(gosto!=null&&gosto.trim().length()>0)gostos.add(gosto.trim());}
- public void aprenderFrase(String frase){markov.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);memoriaLonga.extrairFato(frase);contextoLongo.observar(frase);estado.observar(frase);}
+ public void aprenderFrase(String frase){markov.aprender(frase);montador.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);memoriaLonga.extrairFato(frase);contextoLongo.observar(frase);estado.observar(frase);}
  /** Par ensinado (conversa/correção/pesquisa confirmada) pro QnA responder depois. */
  public void aprenderPar(String pergunta,String resposta){qna.ensinar(pergunta,resposta);}
  /** Resposta local, ou null quando precisa pesquisar fora. */
@@ -44,6 +45,7 @@ public final class Motor{
    return Descricoes.descrever(raw.substring(raw.indexOf(' ')+1).trim());
   String corrigida=correcao.corrigir(raw);
   if(corrigida!=null) return corrigida;
+  String montado=montarPedido(raw);if(montado!=null)return montado;
   String reacao=ReacaoCurta.responder(raw);if(reacao!=null)return reacao;
   Sentimento.Tom tom=Sentimento.ler(raw);
   if(tom!=Sentimento.Tom.NEUTRO)return Sentimento.responder(tom);
@@ -61,6 +63,44 @@ public final class Motor{
   String parecida=tfidf.maisParecido(raw,0.65);
   if(parecida!=null)return parecida;
   return null;}
+ /** Pedido de montar (poema/texto/frase): gera, nunca resposta pronta. */
+ public String montarPedido(String raw){
+  String t=Normalizador.canonico(raw);
+  boolean pede=t.startsWith("faz ")||t.startsWith("monta ")||t.startsWith("escreve ")
+   ||t.startsWith("cria ")||t.contains("monta um")||t.contains("faz um");
+  if(!pede)return null;
+  String tema=null;int i=t.indexOf(" sobre ");
+  if(i>=0)tema=t.substring(i+7).trim();
+  if(tema==null||tema.length()==0){
+   String assunto=contextoLongo.assunto();
+   tema=assunto!=null&&assunto.length()>0?assunto:(gostos.isEmpty()?null:gostos.get(0));}
+  if(t.contains("poema")||t.contains("verso"))return montarPoema(tema);
+  if(t.contains("texto")||t.contains("frase")){
+   int n=10;
+   java.util.regex.Matcher m=java.util.regex.Pattern.compile("(\\d+)\\s*palavras").matcher(t);
+   if(m.find())n=Integer.parseInt(m.group(1));
+   if(t.contains("frase")&&!t.contains("palavras"))n=8;
+   return montarTexto(tema,n);}
+  return null;}
+ /** Pesquisa cortando palavras: fonte vira corpus pra montar depois. */
+ public int aprenderPesquisa(String texto){return montador.aprenderTexto(texto);}
+ /** Palavras do dicionario que puxam o tema (significado + categoria). */
+ private java.util.List<String>extrasDoTema(String tema){
+  java.util.List<String>extras=new ArrayList<String>();
+  if(tema==null)return extras;
+  for(String w:Montador.palavras(tema)){
+   Dicionario.Verbete v=dicionario.buscar(w);
+   if(v!=null){extras.add(v.significado);
+    for(String outra:dicionario.palavras()){
+     Dicionario.Verbete o=dicionario.buscar(outra);
+     if(o!=null&&o.categoria!=null&&o.categoria.equals(v.categoria))extras.add(outra);}}}
+  return extras;}
+ /** Monta texto novo de N palavras sobre o tema; null = nao da sem copiar. */
+ public String montarTexto(String tema,int palavras){
+  return montador.gerar(tema,palavras,extrasDoTema(tema));}
+ /** Monta poema novo sobre o tema, verso a verso; null = corpus fraco. */
+ public String montarPoema(String tema){
+  return montador.gerarPoema(tema,4,6,extrasDoTema(tema));}
  public String consultaPesquisa(String raw){
   Intencao.Tipo tipo=Intencao.classificar(raw);
   if(tipo==Intencao.Tipo.PESSOAL)return null;

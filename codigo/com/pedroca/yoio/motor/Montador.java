@@ -1,0 +1,230 @@
+package com.pedroca.yoio.motor;
+import java.util.*;
+/**
+ * YIO-2 montador: monta palavra por palavra a partir do que aprendeu
+ * (conversa, dicionario, pesquisa cortada em frases) — sem IA e sem
+ * resposta pronta. A frase sai de recombinacao: trigramas aprendidos
+ * sao costurados em juncoes novas, guiados pelo tema, com penalidade
+ * de repeticao. Se o unico caminho possivel for copiar uma frase
+ * aprendida, devolve null em vez de ensaiar: copia nao e montar.
+ */
+public final class Montador{
+ private final List<List<String>>corpus=new ArrayList<List<String>>();
+ private final Map<String,Map<String,Integer>>tri=new HashMap<String,Map<String,Integer>>();
+ private final Map<String,Map<String,Integer>>bi=new HashMap<String,Map<String,Integer>>();
+ private final List<String[]>inicios=new ArrayList<String[]>();
+ private final Set<String>finais=new HashSet<String>();
+ private final Map<String,Integer>freq=new HashMap<String,Integer>();
+ private final Random rnd;
+ public Montador(){this(new Random());}
+ public Montador(long semente){this(new Random(semente));}
+ private Montador(Random r){rnd=r;}
+
+ /** Palavras com artigo/preposicao: montar precisa da frase inteira. */
+ static List<String>palavras(String s){
+  List<String>o=new ArrayList<String>();
+  for(String w:Normalizador.canonico(s).split(" "))if(w.length()>0)o.add(w);
+  return o;}
+
+ public void aprender(String frase){
+  List<String>w=palavras(frase);
+  if(w.size()<3)return;
+  if(corpus.contains(w))return;
+  corpus.add(w);
+  inicios.add(new String[]{w.get(0),w.get(1)});
+  finais.add(w.get(w.size()-1));
+  for(String x:w){Integer n=freq.get(x);freq.put(x,n==null?1:n+1);}
+  for(int i=0;i+2<w.size();i++)contar(tri,w.get(i)+" "+w.get(i+1),w.get(i+2));
+  for(int i=0;i+1<w.size();i++)contar(bi,w.get(i),w.get(i+1));}
+
+ /** Pesquisa cortando palavras: texto de fonte vira frases do corpus. */
+ public int aprenderTexto(String texto){
+  if(texto==null)return 0;
+  int antes=corpus.size();
+  for(String parte:texto.split("[.!?;\\n]+"))aprender(parte);
+  return corpus.size()-antes;}
+
+ private static void contar(Map<String,Map<String,Integer>>m,String k,String v){
+  Map<String,Integer>c=m.get(k);
+  if(c==null){c=new HashMap<String,Integer>();m.put(k,c);}
+  Integer n=c.get(v);c.put(v,n==null?1:n+1);}
+
+ public int tamanhoCorpus(){return corpus.size();}
+ public int vocabulario(){return freq.size();}
+
+ /** 1 = frase nova; 0 = copia de frase aprendida (shingles de 3). */
+ public double novidade(String texto){
+  List<String>w=palavras(texto);
+  Set<String>meus=shingles(w);
+  if(meus.isEmpty())return 0;
+  double pior=0;
+  for(List<String>s:corpus){
+   Set<String>dela=shingles(s);
+   int inter=0;for(String x:meus)if(dela.contains(x))inter++;
+   int uniao=meus.size()+dela.size()-inter;
+   if(uniao>0)pior=Math.max(pior,(double)inter/uniao);}
+  return 1.0-pior;}
+
+ /** Copia/ensaiada: igual a uma aprendida ou contida nela. */
+ public boolean ehCopia(String texto){
+  List<String>w=palavras(texto);
+  if(w.isEmpty())return true;
+  String junto=juntar(w);
+  for(List<String>s:corpus){
+   String dela=juntar(s);
+   if(dela.equals(junto)||dela.contains(junto)||junto.contains(dela))return true;}
+  return false;}
+
+ /** Juncoes novas: trigramas da saida que nunca existiram no corpus. */
+ public int juncoes(String texto){
+  List<String>w=palavras(texto);int n=0;
+  for(int i=0;i+2<w.size();i++){
+   Map<String,Integer>c=tri.get(w.get(i)+" "+w.get(i+1));
+   if(c==null||!c.containsKey(w.get(i+2)))n++;}
+  return n;}
+
+ public String gerar(String tema,int palavras){return gerar(tema,palavras,null);}
+
+ /**
+  * Monta texto de exatamente N palavras sobre o tema (tema pode ser
+  * null). Gera muitos candidatos e fica com o melhor por: tema,
+  * novidade, juncoes novas e diversidade. Null se nao der pra montar
+  * sem copiar — ai o certo e pesquisar/aprender mais, nao ensaiar.
+  */
+ public String gerar(String tema,int palavras,Collection<String>extras){
+  // Montar e recombinar fontes: com menos de 3 frases so da recorte.
+  if(palavras<3||corpus.size()<3)return null;
+  Set<String>alvo=new HashSet<String>();
+  if(tema!=null)alvo.addAll(palavras(tema));
+  if(extras!=null)for(String e:extras)alvo.addAll(palavras(e));
+  String melhor=null;double melhorNota=-1e9;
+  for(int tentativa=0;tentativa<120;tentativa++){
+   List<String>c=candidato(alvo,palavras);
+   if(c==null||c.size()!=palavras)continue;
+   String texto=juntar(c);
+   if(ehCopia(texto)||pendurada(c.get(c.size()-1))||novidade(texto)<0.25)continue;
+   double nota=pontuar(c,alvo,texto);
+   if(nota>melhorNota){melhorNota=nota;melhor=texto;}}
+  // Sem juncao nova nao houve montagem, so recorte: recusa.
+  if(melhor==null||juncoes(melhor)==0)return null;
+  return melhor;}
+
+ private double pontuar(List<String>c,Set<String>alvo,String texto){
+  int tema=0;for(String w:c)if(alvo.contains(w))tema++;
+  double diversidade=(double)new HashSet<String>(c).size()/c.size();
+  double fim=finais.contains(c.get(c.size()-1))?0.5:0;
+  int repetidas=c.size()-new HashSet<String>(c).size();
+  return tema*2.0+novidade(texto)*3.0+juncoes(texto)*0.7+diversidade*2.5+fim-repetidas*1.2;}
+ /** Frase nao termina em artigo/preposicao: isso e pedaco, nao texto. */
+ static boolean pendurada(String w){
+  return w.equals("a")||w.equals("o")||w.equals("e")||w.equals("de")
+   ||w.equals("do")||w.equals("da")||w.equals("no")||w.equals("na")
+   ||w.equals("em")||w.equals("com")||w.equals("para")||w.equals("que");}
+
+ private List<String>candidato(Set<String>alvo,int palavras){
+  String[]inicio=escolherInicio(alvo);
+  if(inicio==null)return null;
+  List<String>out=new ArrayList<String>(Arrays.asList(inicio));
+  while(out.size()<palavras){
+   Map<String,Integer>cand=null;
+   // Juncao: as vezes segue o bigrama em vez do trigrama — e ai que
+   // dois pedacos aprendidos se costuram numa frase que nunca existiu.
+   boolean costurar=out.size()>=3&&rnd.nextDouble()<0.45;
+   if(out.size()>=2&&!costurar)cand=tri.get(out.get(out.size()-2)+" "+out.get(out.size()-1));
+   if(cand==null||cand.isEmpty())cand=bi.get(out.get(out.size()-1));
+   if((cand==null||cand.isEmpty())&&out.size()>=2)
+    cand=tri.get(out.get(out.size()-2)+" "+out.get(out.size()-1));
+   if(cand==null||cand.isEmpty()){
+    // Beco sem saida: salta pra palavra do tema/vocabulario que
+    // continua a frase (juncao), em vez de desistir ou copiar.
+    String salto=salto(out,alvo);
+    if(salto==null||out.size()>=palavras-1)return null;
+    out.add(salto);continue;}
+   String prox=sortear(cand,out,alvo,palavras);
+   if(prox==null)return null;
+   out.add(prox);}
+  return out;}
+
+ private String salto(List<String>out,Set<String>alvo){
+  List<String>opcoes=new ArrayList<String>();
+  for(String w:freq.keySet())
+   if(bi.containsKey(w)&&!out.contains(w)&&!pendurada(w))opcoes.add(w);
+  if(opcoes.isEmpty())return null;
+  List<String>doTema=new ArrayList<String>();
+  for(String w:opcoes)if(alvo.contains(w))doTema.add(w);
+  List<String>fonte=doTema.isEmpty()?opcoes:doTema;
+  return fonte.get(rnd.nextInt(fonte.size()));}
+ private String[]escolherInicio(Set<String>alvo){
+  if(inicios.isEmpty())return null;
+  List<String[]>doTema=new ArrayList<String[]>();
+  for(String[]i:inicios)if(alvo.contains(i[0])||alvo.contains(i[1]))doTema.add(i);
+  List<String[]>fonte=doTema.isEmpty()?inicios:doTema;
+  return fonte.get(rnd.nextInt(fonte.size()));}
+
+ private String sortear(Map<String,Integer>cand,List<String>out,
+   Set<String>alvo,int palavras){
+  double total=0;Map<String,Double>pesos=new HashMap<String,Double>();
+  for(Map.Entry<String,Integer>e:cand.entrySet()){
+   String w=e.getKey();
+   double peso=Math.sqrt(e.getValue()); // temperatura: achata o obvio
+   if(alvo.contains(w))peso*=4.0;
+   int usados=0;for(String x:out)if(x.equals(w))usados++;
+   if(usados>0)peso*=Math.pow(0.12,usados); // anti-repeticao
+   if(usados>=1&&!pendurada(w)&&!alvo.contains(w))peso=0; // conteudo nao repete
+   if(usados>=2&&!pendurada(w))peso=0; // tema no maximo 2x
+   if(out.size()>=2){ // trigrama repetido = loop, proibido
+    String novo=out.get(out.size()-2)+" "+out.get(out.size()-1)+" "+w;
+    for(int i=0;i+2<out.size();i++)
+     if((out.get(i)+" "+out.get(i+1)+" "+out.get(i+2)).equals(novo))peso=0;}
+   if(w.equals(out.get(out.size()-1)))peso*=0.01;
+   if(out.size()==palavras-1&&finais.contains(w))peso*=2.5;
+   pesos.put(w,peso);total+=peso;}
+  double r=rnd.nextDouble()*total;
+  for(Map.Entry<String,Double>e:pesos.entrySet()){
+   r-=e.getValue();if(r<=0)return e.getKey();}
+  return null;}
+
+ /**
+  * Poema montado verso a verso: cada verso e geracao nova sobre o
+  * tema, sem repetir verso, preferindo rima de sufixo com o anterior
+  * quando o corpus oferece. Null se nao der pra montar os versos.
+  */
+ public String gerarPoema(String tema,int versos,int palavrasPorVerso,
+   Collection<String>extras){
+  List<String>linhas=new ArrayList<String>();
+  for(int v=0;v<versos;v++){
+   String melhor=null;double melhorNota=-1e9;
+   for(int t=0;t<60;t++){
+    int tam=palavrasPorVerso+(t<30?0:(t%2==0?1:-1));
+    String linha=gerar(tema,Math.max(4,tam),extras);
+    if(linha==null||linhas.contains(linha))continue;
+    double nota=novidade(linha);
+    for(String outra:linhas){ // verso parecido demais com outro: penaliza
+     Set<String>a=new HashSet<String>(palavras(linha));
+     int comum=0;for(String w:palavras(outra))if(a.contains(w))comum++;
+     nota-=comum*0.35;}
+    if(!linhas.isEmpty()&&rima(linhas.get(linhas.size()-1),linha))nota+=1.0;
+    if(nota>melhorNota){melhorNota=nota;melhor=linha;}}
+   if(melhor==null)return linhas.isEmpty()?null:juntarLinhas(linhas);
+   linhas.add(melhor);}
+  return juntarLinhas(linhas);}
+
+ static boolean rima(String a,String b){
+  List<String>wa=palavras(a),wb=palavras(b);
+  if(wa.isEmpty()||wb.isEmpty())return false;
+  String x=wa.get(wa.size()-1),y=wb.get(wb.size()-1);
+  if(x.equals(y)||x.length()<3||y.length()<3)return false;
+  return x.substring(x.length()-2).equals(y.substring(y.length()-2));}
+
+ private static Set<String>shingles(List<String>w){
+  Set<String>s=new HashSet<String>();
+  for(int i=0;i+2<w.size();i++)s.add(w.get(i)+" "+w.get(i+1)+" "+w.get(i+2));
+  return s;}
+ private static String juntar(List<String>w){
+  StringBuilder sb=new StringBuilder();
+  for(String x:w){if(sb.length()>0)sb.append(' ');sb.append(x);}
+  return sb.toString();}
+ private static String juntarLinhas(List<String>linhas){
+  StringBuilder sb=new StringBuilder();
+  for(String l:linhas){if(sb.length()>0)sb.append('\n');sb.append(l);}
+  return sb.toString();}}
