@@ -30,6 +30,7 @@ public final class Motor{
   if(t0.startsWith("como se fala ")||t0.startsWith("diccao de "))
    return Diccao.explicar(raw.substring(raw.indexOf(' ',raw.indexOf(' ')+1)+1).trim());
   if(t0.equals("ocorridos")||t0.equals("relatorio")) return ocorridos.relatorio();
+  if(t0.startsWith("analogia de ")) return Analogia.comparar(raw.substring(12).trim());
   if(t0.equals("memoria")) return memoriaLonga.resumo();
   if(t0.equals("funcoes")||t0.equals("comandos")) return Funcoes.listar();
   if(t0.equals("tecnologia")||t0.contains("qual tecnologia")) return Tecnologia.descrever();
