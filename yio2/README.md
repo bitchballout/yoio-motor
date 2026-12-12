@@ -78,3 +78,31 @@ pergunta o criterio.
 
 Fechamento da rodada até 16:00: **TesteMotor 72/72 asserções**,
 avaliação maior 3 acertos / 4 recusas certas / **0 chutes**.
+
+## Rodada 16:12-16:30 (12/12) — montar sem ser pronta/ensaiada
+
+Pedido do Pedro: ele montando palavras, sem resposta pronta. Novo
+`Montador.java` (regras, sem IA):
+
+- Aprende da conversa (`aprenderFrase`), do QnA e da pesquisa
+  cortada em frases (`Motor.aprenderPesquisa`).
+- Monta palavra por palavra: trigrama com costura por bigrama
+  (juncao nova entre pedacos aprendidos), guiado pelo tema +
+  dicionario (significado/categoria puxam palavras), anti-repeticao,
+  anti-loop, nao termina pendurado em artigo/preposicao.
+- Anti-ensaiada de verdade: saida igual/contida numa frase aprendida
+  e recusada; sem juncao nova nao e montagem; corpus com menos de
+  3 frases ou tema nunca aprendido = null (pesquisar/aprender antes,
+  nao fingir). Novidade medida por shingles.
+- `monta um texto de 10 palavras sobre lore`, `faz um poema sobre
+  neon` (versos, rima de sufixo quando o corpus oferece),
+  variacoes distintas do mesmo pedido, corpus serializavel.
+
+```java
+motor.responderLocal("monta um texto de 10 palavras sobre lore");
+motor.responderLocal("faz um poema sobre neon");
+motor.montador.avaliar("lore",10,30,null);
+// montou=30/30 copias=0 novidadeMedia=0.86 juncoesMedia=4.8
+```
+
+TesteMotor: **90 assercoes** (era 72). Sem APK: YIO-2 segue estudo.
