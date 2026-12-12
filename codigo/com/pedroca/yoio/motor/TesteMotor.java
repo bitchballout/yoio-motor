@@ -197,6 +197,11 @@ public final class TesteMotor{
   checar(montado!=null&&!mo.montador.ehCopia(montado),"montagem nao e copia/ensaiada");
   checar(montado!=null&&mo.montador.juncoes(montado)>=1,"montagem tem juncao nova de pedacos");
   checar(montado!=null&&mo.montador.novidade(montado)>=0.25,"montagem tem novidade medida");
+  checar(mo.montador.fluencia("a lore nova nasce")==1.0
+   &&mo.montador.fluencia("celular lore banana")==0.0,
+   "fluencia mede par vizinho ja visto");
+  checar(montado!=null&&mo.montador.fluencia(montado)>=0.5,
+   "montagem costura par conhecido, nao sorteia palavra");
   String poema=mo.responderLocal("faz um poema sobre neon");
   System.out.println("poema montado:\n"+poema);
   checar(poema!=null&&poema.split("\n").length>=3,"monta poema em versos");

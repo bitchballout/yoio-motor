@@ -95,6 +95,21 @@ public final class Montador{
    if(dela.equals(junto)||dela.contains(junto)||junto.contains(dela))return true;}
   return false;}
 
+ /**
+  * Fluencia: fracao dos pares vizinhos (bigramas) que ele ja viu
+  * andando juntos. Montar bem e costurar pedaco conhecido em ordem
+  * nova — juncao nova de trigrama com bigrama fluente soa frase,
+  * nao sorteio de palavra. 1 = todo par ja existia; 0 = nenhum.
+  */
+ public double fluencia(String texto){
+  List<String>w=palavras(texto);
+  if(w.size()<2)return 0;
+  int vistos=0;
+  for(int i=0;i+1<w.size();i++){
+   Map<String,Integer>c=bi.get(w.get(i));
+   if(c!=null&&c.containsKey(w.get(i+1)))vistos++;}
+  return (double)vistos/(w.size()-1);}
+
  /** Juncoes novas: trigramas da saida que nunca existiram no corpus. */
  public int juncoes(String texto){
   List<String>w=palavras(texto);int n=0;
@@ -147,7 +162,10 @@ public final class Montador{
   double diversidade=(double)new HashSet<String>(c).size()/c.size();
   double fim=finais.contains(c.get(c.size()-1))?0.5:0;
   int repetidas=c.size()-new HashSet<String>(c).size();
-  return Math.min(tema,3)*1.5+novidade(texto)*4.0+juncoes(texto)*0.7+diversidade*2.5+fim-repetidas*1.2;}
+  // Fluencia pesa junto da novidade: novo no conjunto, conhecido
+  // no par vizinho. Sem isso ele costurava "do celular a tela".
+  return Math.min(tema,3)*1.5+novidade(texto)*4.0+juncoes(texto)*0.7
+   +fluencia(texto)*2.0+diversidade*2.5+fim-repetidas*1.2;}
  /** Frase nao termina em artigo/preposicao: isso e pedaco, nao texto. */
  static boolean pendurada(String w){
   return w.equals("a")||w.equals("o")||w.equals("e")||w.equals("de")
@@ -258,14 +276,15 @@ public final class Montador{
 
  /** Avaliacao em massa: quantas montagens, copias, novidade media. */
  public String avaliar(String tema,int palavras,int vezes,Collection<String>extras){
-  int montou=0,copias=0;double nov=0;int junc=0;
+  int montou=0,copias=0;double nov=0,flu=0;int junc=0;
   for(int i=0;i<vezes;i++){
    String g=gerar(tema,palavras,extras);
    if(g==null)continue;
    montou++;if(ehCopia(g))copias++;
-   nov+=novidade(g);junc+=juncoes(g);}
+   nov+=novidade(g);flu+=fluencia(g);junc+=juncoes(g);}
   return "montou="+montou+"/"+vezes+" copias="+copias
    +" novidadeMedia="+(montou==0?"0":String.format(java.util.Locale.US,"%.2f",nov/montou))
+   +" fluenciaMedia="+(montou==0?"0":String.format(java.util.Locale.US,"%.2f",flu/montou))
    +" juncoesMedia="+(montou==0?"0":String.format(java.util.Locale.US,"%.1f",(double)junc/montou));}
  /** Corpus salvo entre aberturas: uma frase aprendida por linha. */
  public String serializar(){

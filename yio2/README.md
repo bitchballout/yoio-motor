@@ -113,3 +113,11 @@ achado pelo CI e corrigido: palavra de funcao ("e" do significado
 do dicionario) nao conta mais como tema. Demo executavel:
 `DemoMontador`. Copias do motor dentro do APK nao sincronizadas de
 proposito: YIO-2 segue estudo, sem APK nesta rodada.
+
+Ultimo ajuste da rodada: `Montador.fluencia` — fracao dos pares
+vizinhos ja vistos andando juntos entra na nota do candidato, pra
+costurar pedaco conhecido em ordem nova (antes saia "do celular a
+tela"). TesteMotor **98 assercoes** (5 rodadas seguidas OK),
+avaliacao 30/30, **0 copias**, novidade media ~0,85 e fluencia
+media ~0,96. Exemplo montado na hora, nao pronto: "A memoria do
+yoio com musica e lore na tela."
