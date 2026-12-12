@@ -280,6 +280,19 @@ public final class TesteMotor{
   System.out.println("com giria montou: "+comGiria);
   checar(comGiria!=null&&!giria.montador.ehCopia(comGiria),
    "monta a partir de conversa com giria");
+
+  Motor html=new Motor();
+  int doHtml=html.aprenderPesquisa(
+   "<html><head><style>.x{color:red}</style></head><body>"
+   +"<p>O hyperpop mistura neon &amp; exagero digital.</p>"
+   +"<p>A musica digital guarda memoria de tela e neon.</p>"
+   +"<script>alert(1)</script>"
+   +"<p>O exagero do hyperpop combina com tela verde.</p>"
+   +"<p>A tela verde mistura musica neon e memoria.</p></body></html>");
+  String montadoHtml=html.montarTexto("hyperpop",9);
+  System.out.println("do html montou: "+montadoHtml);
+  checar(doHtml==4&&montadoHtml!=null&&!montadoHtml.contains("alert"),
+   "pesquisa com html limpa e monta sem lixo");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);

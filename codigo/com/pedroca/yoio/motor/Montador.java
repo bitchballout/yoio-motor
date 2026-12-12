@@ -45,8 +45,14 @@ public final class Montador{
  /** Pesquisa cortando palavras: texto de fonte vira frases do corpus. */
  public int aprenderTexto(String texto){
   if(texto==null)return 0;
+  // Fonte de pesquisa vem suja: tira tag/entidade antes de cortar.
+  String limpo=texto.replaceAll("(?is)<script.*?</script>"," ")
+   .replaceAll("(?is)<style.*?</style>"," ")
+   .replaceAll("<[^>]+>"," ")
+   .replace("&amp;"," e ").replace("&nbsp;"," ")
+   .replaceAll("&[a-z]+;"," ");
   int antes=corpus.size();
-  for(String parte:texto.split("[.!?;\\n]+"))aprender(parte);
+  for(String parte:limpo.split("[.!?;\\n]+"))aprender(parte);
   return corpus.size()-antes;}
 
  private static void contar(Map<String,Map<String,Integer>>m,String k,String v){
