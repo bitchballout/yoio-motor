@@ -12,7 +12,13 @@ public final class Fontes{
   Bm25 bm=new Bm25();
   for(String t:limpos)bm.adicionar(t);
   List<String> out=new ArrayList<String>();
-  for(int i:bm.ranquear(Expansao.expandir(consulta))){
+  TipoResposta.Tipo tipo=TipoResposta.esperado(consulta);
+  List<Integer> ordem=bm.ranquear(Expansao.expandir(consulta));
+  // trecho com pista do tipo esperado (data/numero/lugar) sobe
+  ordem.sort((a,b)->Boolean.compare(
+   TipoResposta.combina(tipo,limpos.get(b)),
+   TipoResposta.combina(tipo,limpos.get(a))));
+  for(int i:ordem){
    if(out.size()>=max)break;
    out.add(limpos.get(i));}
   return out;}

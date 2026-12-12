@@ -150,6 +150,15 @@ public final class TesteMotor{
   checar(Fontes.escolher("quem foi SOPHIE",trechos,2).get(0).contains("SOPHIE"),"fontes ranqueia trecho da consulta");
   checar(Fontes.responder("assunto que nao existe aqui",trechos)==null
    ||!Fontes.responder("assunto que nao existe aqui",trechos).contains("SOPHIE"),"sem trecho relevante nao inventa");
+  // YIO-2 tipo de resposta esperado
+  checar(TipoResposta.esperado("quando ela morreu")==TipoResposta.Tipo.DATA,"quando = data");
+  checar(TipoResposta.esperado("quantos anos ela tinha")==TipoResposta.Tipo.NUMERO,"quantos = numero");
+  checar(TipoResposta.combina(TipoResposta.Tipo.DATA,"morreu em 2021 em atenas"),"trecho com ano combina");
+  checar(!TipoResposta.combina(TipoResposta.Tipo.DATA,"era uma produtora famosa"),"trecho sem data nao combina");
+  List<String> datas=Fontes.escolher("quando SOPHIE morreu",Arrays.asList(
+   "SOPHIE era produtora de hyperpop muito famosa no pop eletronico.",
+   "SOPHIE morreu em 2021 depois de um acidente em atenas."),1);
+  checar(datas.get(0).contains("2021"),"fontes prefere trecho com a data");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
