@@ -28,10 +28,16 @@ public final class Montador{
   for(String w:Normalizador.canonico(s).split(" "))if(w.length()>0)o.add(w);
   return o;}
 
+ public static final int MAX_CORPUS=5000;
  public void aprender(String frase){
   List<String>w=palavras(frase);
   if(w.size()<3)return;
   if(corpus.contains(w))return;
+  if(corpus.size()>=MAX_CORPUS){ // memoria tem limite: sai a mais velha
+   List<List<String>>restantes=new ArrayList<List<String>>(corpus.subList(500,corpus.size()));
+   corpus.clear();shinglesCorpus.clear();indiceShingle.clear();
+   tri.clear();bi.clear();inicios.clear();finais.clear();freq.clear();
+   for(List<String>r:restantes)aprender(juntar(r));}
   corpus.add(w);Set<String>sh=shingles(w);shinglesCorpus.add(sh);
   for(String x:sh){List<Integer>l=indiceShingle.get(x);
    if(l==null){l=new ArrayList<Integer>();indiceShingle.put(x,l);}
