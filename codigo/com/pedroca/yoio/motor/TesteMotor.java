@@ -141,6 +141,15 @@ public final class TesteMotor{
   System.out.println("avaliacao maior: "+r2.resumo());
   checar(r2.chutes==0,"avaliacao maior sem chute: "+r2.resumo());
   checar(r2.acertos>=2,"avaliacao maior acerta parafrase: "+r2.resumo());
+  // YIO-2 dedupe + fontes
+  List<String> trechos=Arrays.asList(
+   "SOPHIE foi produtora de hyperpop e pop eletronico experimental.",
+   "SOPHIE foi produtora de hyperpop e pop eletronico experimental hoje.",
+   "Olivia Rodrigo lancou SOUR com drivers license e traitor.");
+  checar(Dedupe.limpar(trechos).size()==2,"dedupe tira copia quase igual");
+  checar(Fontes.escolher("quem foi SOPHIE",trechos,2).get(0).contains("SOPHIE"),"fontes ranqueia trecho da consulta");
+  checar(Fontes.responder("assunto que nao existe aqui",trechos)==null
+   ||!Fontes.responder("assunto que nao existe aqui",trechos).contains("SOPHIE"),"sem trecho relevante nao inventa");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
