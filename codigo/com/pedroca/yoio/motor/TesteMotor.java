@@ -547,6 +547,39 @@ public final class TesteMotor{
   checar(tp.classificarFrase("eu fui na biblioteca ontem").rota
      !=ClassificadorFrase.Rota.PALAVRA,
    "11.0 palavra da lista nao vai pro Wikcionario");
+  // 11.1 dialetus: 546 expressoes regionais com sentido (MIT)
+  Motor td=new Motor();
+  String tsv="# teste\n"
+   +"gauches\tBaita\tGrande; Imenso\tQue baita problema tu arranjaste!\n"
+   +"paranes\tBaita\tgrande; enorme\tMas que baita susto tu me deu\n"
+   +"baianes\tOxente\tSurpresa; Admiração\tOxente mainha!\n"
+   +"sergipanes\tAmarrar minha égua\tEntrar em uma fria\tOnde eu fui amarrar minha égua?\n";
+  java.io.ByteArrayOutputStream bosD=new java.io.ByteArrayOutputStream();
+  java.util.zip.GZIPOutputStream gzD=new java.util.zip.GZIPOutputStream(bosD);
+  gzD.write(tsv.getBytes("UTF-8"));gzD.close();
+  int nd=td.dialetos.carregar(new java.io.ByteArrayInputStream(bosD.toByteArray()));
+  checar(nd==4&&td.dialetos.totalRegioes()==4
+   &&td.dialetos.conhece("baita")&&td.dialetos.conhece("oxente")
+   &&!td.dialetos.conhece("blorpf"),
+   "11.1 dialetus carrega e conhece giria regional");
+  String expBaita=td.responderLocal("significado de baita");
+  System.out.println("dialeto baita:\n"+expBaita);
+  checar(expBaita!=null&&expBaita.contains("gauches")
+   &&expBaita.contains("paranes")&&expBaita.contains("Grande"),
+   "11.1 significado de baita explica nas regioes");
+  checar(td.classificarFrase("eu acho isso baita legal").rota
+     !=ClassificadorFrase.Rota.PALAVRA,
+   "11.1 giria regional nao vai pro Wikcionario");
+  String cmdD=td.responderLocal("!dialeto oxente");
+  checar(cmdD!=null&&cmdD.contains("Surpresa"),
+   "11.1 comando !dialeto explica a expressao");
+  Dialetos.Entrada naFrase=td.dialetos.buscarNaFrase(
+   "onde eu fui amarrar minha egua nessa historia");
+  checar(naFrase!=null&&naFrase.regiao.equals("sergipanes"),
+   "11.1 acha expressao regional dentro da frase");
+  td.semearDialetos();
+  checar(td.montador.tamanhoCorpus()>0,
+   "11.1 exemplos regionais semeiam o corpus do Markov");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);

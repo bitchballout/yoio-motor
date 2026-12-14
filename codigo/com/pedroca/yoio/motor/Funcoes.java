@@ -6,6 +6,7 @@ public final class Funcoes{
    +"• dados <tema> — IBGE\n• pypi <pacote> — Python\n"
    +"• docs <tema> — documentação MDN\n• npm <pacote> · github <repo>\n"
    +"• significado de <palavra> · como se fala <palavra>\n"
+   +"• !dialeto [expressão] — gíria regional de 20 regiões\n"
    +"• corrige: pergunta = resposta certa\n"
    +"• wifi — painel de rede · socorro — emergência 192\n"
    +"• ocorridos — registro do que aconteceu\n"
