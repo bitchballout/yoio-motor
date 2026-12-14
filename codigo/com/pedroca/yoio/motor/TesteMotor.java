@@ -576,6 +576,43 @@ public final class TesteMotor{
   checar(cmdLeitura!=null&&cmdLeitura.contains("nega")
    &&cmdLeitura.contains("dormi")&&cmdLeitura.contains("rota:"),
    "11.2 comando !leitura mostra sinais e rota");
+  // 11.3 stemming/TF-IDF/n-gram reais, sem IA
+  checar(Radical.mesmoRadical("cantoras","cantando")
+   &&Radical.mesmoRadical("cantou","cantar")
+   &&Radical.mesmoRadical("criacao","criar")
+   &&Radical.mesmoRadical("rapidamente","rapido")
+   &&Radical.mesmoRadical("dormindo","dormir")
+   &&Radical.mesmoRadical("portugues","portuguesa")
+   &&Radical.radical("mais").equals("mais")
+   &&!Radical.mesmoRadical("musica","futebol"),
+   "11.3 stemming junta flexao sem comer excecao");
+  Tfidf tf=new Tfidf();
+  tf.adicionar("as cantoras cantando pop eletronico a noite toda");
+  tf.adicionar("futebol no domingo com a galera do bairro");
+  tf.adicionar("as cantoras cantando pop eletronico a noite toda");
+  checar(tf.tamanho()==2,"11.3 tfidf nao indexa frase repetida");
+  checar(tf.maisParecido("cantora cantou pop",0.2)!=null
+   &&tf.maisParecido("cantora cantou pop",0.2).contains("cantoras"),
+   "11.3 tfidf casa por radical mesmo com flexao diferente");
+  checar(tf.ranking("futebol domingo",1).get(0).contains("futebol"),
+   "11.3 tfidf ranking poe o tema certo primeiro");
+  Markov ng=new Markov(42L);
+  ng.aprender("musica pop eletronica combina com neon");
+  ng.aprender("musica pop eletronica combina com neon");
+  ng.aprender("musica pop combina com noite");
+  checar("neon".equals(ng.provavel("combina","com")),
+   "11.3 n-gram provavel por contagem interpolada");
+  java.util.List<String>ctxNg=Arrays.asList("musica","pop","eletronica");
+  checar(ng.probabilidade(ctxNg,"combina")>ng.probabilidade(ctxNg,"noite")
+   &&ng.probabilidade(ctxNg,"combina")>0,
+   "11.3 4-gram contexto longo pesa mais");
+  double somaDist=0;for(double v:ng.distribuicao(ctxNg).values())somaDist+=v;
+  checar(Math.abs(somaDist-1.0)<0.001,"11.3 distribuicao n-gram soma 1");
+  String cmdRad=tp.responderLocal("!radical cantoras");
+  checar(cmdRad!=null&&cmdRad.contains("cant"),"11.3 comando !radical");
+  tp.aprenderFrase("hyperpop neon noite combina demais");
+  String cmdTf=tp.responderLocal("!tfidf hyperpop neon");
+  checar(cmdTf!=null&&cmdTf.contains("hyperpop"),"11.3 comando !tfidf acha frase guardada");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);

@@ -88,6 +88,21 @@ public final class Motor{
    if(alvo.trim().length()==0)alvo="eu nao dormi nada hoje";
    return Leitura.ler(alvo).descrever()
     +"\nrota: "+classificarFrase(alvo).rota;}
+  if(t0.equals("radical")||t0.startsWith("radical ")){
+   String alvo=raw.replaceFirst("(?i)^!?radical\\s+(de\\s+)?","").trim();
+   if(alvo.length()==0)alvo="cantoras";
+   StringBuilder sb=new StringBuilder("radical (stemming, sem IA):");
+   for(String w:Normalizador.tokens(alvo))
+    sb.append("\n").append(w).append(" -> ").append(Radical.radical(w));
+   return sb.toString();}
+  if(t0.equals("tfidf")||t0.startsWith("tfidf ")){
+   String alvo=raw.replaceFirst("(?i)^!tfidf\\s*","").trim();
+   if(alvo.length()==0)return "manda !tfidf <frase> que eu mostro as frases guardadas mais parecidas (TF-IDF + radical + bigrama, sem IA)";
+   java.util.List<String>top=tfidf.ranking(alvo,3);
+   if(top.isEmpty())return "nenhuma frase guardada parecida com isso ainda";
+   StringBuilder sb=new StringBuilder("mais parecidas (TF-IDF):");
+   for(String f:top)sb.append("\n• ").append(f);
+   return sb.toString();}
   if(t0.equals("tecnologia")||t0.contains("qual tecnologia")) return Tecnologia.descrever();
   if(t0.contains("como voce pensa")||t0.contains("como vc pensa")) return Inteligencia.explicarPensamento(raw);
   if(t0.startsWith("descreve ")||t0.startsWith("descricao de "))

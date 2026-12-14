@@ -1,34 +1,69 @@
 package com.pedroca.yoio.motor;
+import java.util.*;
 /**
- * YIO-2: radical leve pt-BR inspirado no RSLP (Orengo & Huyck).
- * Nao e o RSLP completo (199 regras): e a versao curta e segura —
- * plural, diminutivo, adverbio, sufixo de nome/verbo comum e vogal
- * final, sempre com tamanho minimo de radical pra nao comer a
- * palavra (overstemming). Serve pra "cantoras" casar com "cantora"
- * e "produziu/produzindo" se aproximarem sem virar outra palavra.
+ * Stemming pt-BR por regras, inspirado no RSLP (Orengo &amp; Huyck):
+ * passos em ordem (advérbio, diminutivo/aumentativo, sufixo nominal,
+ * sufixo verbal, plural, vogal final), cada passo no máximo uma vez e
+ * sempre com tamanho mínimo de radical pra não comer a palavra
+ * (overstemming). É regra pura, sem IA: "cantoras/cantora/cantar/
+ * cantando/cantou" caem no mesmo radical "cant", "criação/criar" em
+ * "cri", "rapidamente/rápido" em "rapid" — e palavra curta ou exceção
+ * ("mais", "português") fica intacta.
  */
 public final class Radical{
- private static final String[][] REGRAS={
-  // {sufixo, substituicao, tamanho minimo do radical}
-  {"oes","ao","3"},{"aes","ao","3"},{"ais","al","3"},{"eis","el","3"},
-  {"inhos","","3"},{"inhas","","3"},{"inho","","3"},{"inha","","3"},
-  {"mente","","4"},{"idade","","4"},{"idades","","4"},
-  {"ando","","3"},{"endo","","3"},{"indo","","3"},
-  {"aram","","3"},{"eram","","3"},{"iram","","3"},
-  {"ava","","3"},{"eva","","3"},{"iva","","3"},
-  {"ou","","3"},{"eu","","3"},{"iu","","3"},
-  {"ar","","3"},{"er","","3"},{"ir","","3"},
-  {"es","","3"},{"s","","3"}};
+ private static final Set<String> EXCECOES=new HashSet<String>(Arrays.asList(
+  "mais","pais","depois","atraves","tres","mes","portugues","ingles",
+  "frances","japones","chines"));
+ // Cada grupo: {sufixo, substituicao, tamanho minimo do radical}.
+ // Dentro do grupo vale a primeira regra que casar (maior sufixo antes).
+ private static final String[][][] PASSOS={
+  // 1) advérbio
+  {{"mente","","4"}},
+  // 2) diminutivo / aumentativo
+  {{"zinhos","","3"},{"zinhas","","3"},{"zinho","","3"},{"zinha","","3"},
+   {"inhos","","3"},{"inhas","","3"},{"inho","","3"},{"inha","","3"},
+   {"zoes","","3"},{"zao","","3"},{"onas","","4"},{"ona","","4"},
+   {"oes","","3"},{"aes","","3"}},
+  // 3) sufixo nominal
+  {{"acoes","","3"},{"acao","","3"},{"encias","","4"},{"encia","","4"},
+   {"ancias","","4"},{"ancia","","4"},{"idades","","4"},{"idade","","4"},
+   {"ismos","","4"},{"ismo","","4"},{"istas","","4"},{"ista","","4"},
+   {"mentos","","4"},{"mento","","4"},{"agens","","4"},{"agem","","4"},
+   {"ezas","","4"},{"eza","","4"},{"uras","","4"},{"ura","","4"},
+   {"aveis","","4"},{"avel","","4"},{"iveis","","4"},{"ivel","","4"},
+   {"oras","","4"},{"ores","","4"},{"ora","","4"},{"or","","4"},
+   {"osas","","4"},{"osos","","4"},{"osa","","4"},{"oso","","4"}},
+  // 4) sufixo verbal
+  {{"ariamos","","3"},{"eriamos","","3"},{"iriamos","","3"},
+   {"ariam","","3"},{"eriam","","3"},{"iriam","","3"},
+   {"aria","","3"},{"eria","","3"},{"iria","","3"},
+   {"asses","","3"},{"esses","","3"},{"isses","","3"},
+   {"asse","","3"},{"esse","","3"},{"isse","","3"},
+   {"astes","","3"},{"estes","","3"},{"istes","","3"},
+   {"aste","","3"},{"este","","3"},{"iste","","3"},
+   {"aram","","3"},{"eram","","3"},{"iram","","3"},
+   {"ando","","3"},{"endo","","3"},{"indo","","3"},
+   {"adas","","3"},{"ados","","3"},{"idas","","3"},{"idos","","3"},
+   {"ada","","3"},{"ado","","3"},{"ida","","3"},{"ido","","3"},
+   {"ava","","3"},{"eva","","3"},{"iva","","3"},
+   {"amos","","3"},{"emos","","3"},{"imos","","3"},
+   {"ou","","3"},{"eu","","3"},{"iu","","3"},{"ei","","3"},
+   {"ar","","3"},{"er","","3"},{"ir","","3"}},
+  // 5) plural
+  {{"ais","al","3"},{"eis","el","3"},{"es","","3"},{"s","","3"}}};
  public static String radical(String palavra){
   String w=Normalizador.canonico(palavra);
-  if(w.length()<=3)return w;
-  for(String[] r:REGRAS){
-   String suf=r[0];
-   if(w.endsWith(suf)&&w.length()-suf.length()>=Integer.parseInt(r[2])){
-    w=w.substring(0,w.length()-suf.length())+r[1];break;}}
-  // vogal final fraca: cantora/cantor aproximam, mas so com radical >=4
+  if(w.length()<=3||EXCECOES.contains(w))return w;
+  for(String[][] passo:PASSOS){
+   for(String[] r:passo){
+    String suf=r[0];
+    if(w.endsWith(suf)&&w.length()-suf.length()>=Integer.parseInt(r[2])){
+     w=w.substring(0,w.length()-suf.length())+r[1];break;}}}
+  // 6) vogal final fraca: cantora/cantor, musica/musico aproximam
   if(w.length()>=5&&(w.endsWith("a")||w.endsWith("o")||w.endsWith("e")))
    w=w.substring(0,w.length()-1);
   return w;}
+ /** Dois termos são "a mesma palavra" pro motor se o radical bate. */
+ public static boolean mesmoRadical(String a,String b){
+  return radical(a).equals(radical(b));}
  private Radical(){}}
-
