@@ -289,7 +289,41 @@ public final class Motor{
   follow=contexto.consultaFollowUp(raw);
   if(follow!=null)return follow;
   if(tipo==Intencao.Tipo.CONVERSA&&Normalizador.tokens(raw).size()<2)return null;
+  // 10.6: frase pessoal/conversa ou palavra desconhecida nao vira
+  // pesquisa web generica — conversa monta, palavra vai ao Wikcionario.
+  ClassificadorFrase.Resultado rota=classificarFrase(raw);
+  // So bloqueia com sinal de conversa: frase-tema sem verbo pessoal
+  // ("musica da cantora") continua sendo consulta de pesquisa.
+  if(rota.rota!=ClassificadorFrase.Rota.PESQUISAR&&rota.pontosConversa>0)
+   return null;
   return raw;}
+ /** 10.6: identifica a frase — pesquisar, conversar ou palavra
+  * desconhecida (Wikcionário primeiro, Markov depois). Conhecida =
+  * dicionário privado ou vocabulário aprendido do Montador. */
+ public ClassificadorFrase.Resultado classificarFrase(String raw){
+  return ClassificadorFrase.classificar(raw,new ClassificadorFrase.Conhece(){
+   public boolean conhece(String palavra){
+    return dicionario.buscar(palavra)!=null||montador.conhece(palavra);}});}
+ /** Sentido pesquisado no Wikcionário vira aprendizado: entra no
+  * dicionário privado e no corpus, pro Markov usar depois. */
+ public void aprenderSentido(String palavra,String definicao){
+  if(palavra==null||definicao==null)return;
+  String p=palavra.trim(),d=definicao.trim();
+  if(p.length()==0||d.length()==0)return;
+  dicionario.ensinar(p,d,"wikcionario","");
+  montador.aprender(p+" "+d);
+  markov.aprender(p+" "+d);}
+ /** Depois de aprender o sentido, Markov gera texto com a palavra. */
+ public String montarComPalavra(String palavra){
+  if(palavra==null||palavra.trim().length()==0)return null;
+  semearDicionario(); // corpus do dicionario sustenta a montagem
+  String g=montarTexto(palavra.trim(),12);
+  if(g==null)g=montarTexto(palavra.trim(),10);
+  if(g==null){
+   java.util.List<String>v=montarVariacoes(palavra.trim(),10,1);
+   if(!v.isEmpty())g=Character.toUpperCase(v.get(0).charAt(0))
+    +v.get(0).substring(1)+".";}
+  return g;}
  /** Consulta pronta pra pesquisa: follow-up resolvido + expansao. */
  public String consultaExpandida(String raw){
   String base=consultaPesquisa(raw);

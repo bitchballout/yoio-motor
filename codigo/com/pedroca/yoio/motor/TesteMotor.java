@@ -359,6 +359,39 @@ public final class TesteMotor{
   checar("SOPHIE".equals(restauradoCtx.estado.entidade()),"10.5 entidade persiste");
   checar("quando SOPHIE morreu".equals(restauradoCtx.consultaPesquisa("quando ela morreu")),
    "10.5 pronome resolve apos reabrir");
+  // 10.6 classificador: pesquisar ou nao, palavra desconhecida
+  Motor cls=new Motor();
+  checar(cls.classificarFrase("quem foi a SOPHIE").rota
+   ==ClassificadorFrase.Rota.PESQUISAR,"10.6 quem foi pesquisa");
+  checar(cls.classificarFrase("quando ela morreu?").rota
+   ==ClassificadorFrase.Rota.PESQUISAR,"10.6 quando morreu pesquisa");
+  checar(cls.classificarFrase("SOPHIE lancou album novo").rota
+   ==ClassificadorFrase.Rota.PESQUISAR,"10.6 entidade+fato pesquisa");
+  checar(cls.classificarFrase("to pensando em criar uma lore").rota
+   ==ClassificadorFrase.Rota.CONVERSAR,"10.6 pessoal nao pesquisa");
+  checar(cls.classificarFrase("to cagando").rota
+   ==ClassificadorFrase.Rota.CONVERSAR,"10.6 casual nao pesquisa nem dicionario");
+  checar(cls.classificarFrase("voce acha que hyperpop e bom").rota
+   ==ClassificadorFrase.Rota.CONVERSAR,"10.6 opiniao conversa monta");
+  checar(cls.classificarFrase("oi").rota
+   ==ClassificadorFrase.Rota.CONVERSAR,"10.6 saudacao conversa");
+  ClassificadorFrase.Resultado desc=cls.classificarFrase("comprei um xablau ontem");
+  System.out.println("10.6 desconhecida: "+desc);
+  checar(desc.rota==ClassificadorFrase.Rota.PALAVRA
+   &&"xablau".equals(desc.palavra),"10.6 palavra desconhecida vai ao Wikcionario");
+  checar(cls.consultaPesquisa("comprei um xablau ontem")==null,
+   "10.6 palavra desconhecida nao vira pesquisa web generica");
+  checar(cls.consultaPesquisa("to pensando em criar uma lore")==null,
+   "10.6 pessoal nao vira consulta");
+  // aprendeu o sentido: palavra deixa de ser desconhecida e o
+  // Markov gera texto com ela
+  cls.aprenderSentido("xablau","coisa estranha que ninguem sabe explicar direito");
+  checar(cls.classificarFrase("comprei um xablau ontem").rota
+   !=ClassificadorFrase.Rota.PALAVRA,"10.6 palavra aprendida nao pesquisa de novo");
+  String montada=cls.montarComPalavra("xablau");
+  System.out.println("10.6 markov com palavra nova: "+montada);
+  checar(montada!=null&&Normalizador.canonico(montada).contains("xablau"),
+   "10.6 Markov gera texto com a palavra aprendida");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);

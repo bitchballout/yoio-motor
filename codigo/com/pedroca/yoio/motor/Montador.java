@@ -93,6 +93,9 @@ public final class Montador{
 
  public int tamanhoCorpus(){return corpus.size();}
  public int vocabulario(){return freq.size();}
+ /** Palavra já vista no corpus (conversa/pesquisa cortada)? */
+ public boolean conhece(String palavra){
+  return palavra!=null&&freq.containsKey(Normalizador.canonico(palavra));}
 
  /** 1 = frase nova; 0 = copia de frase aprendida (shingles de 3). */
  public double novidade(String texto){return novidade(palavras(texto));}
