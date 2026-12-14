@@ -547,39 +547,35 @@ public final class TesteMotor{
   checar(tp.classificarFrase("eu fui na biblioteca ontem").rota
      !=ClassificadorFrase.Rota.PALAVRA,
    "11.0 palavra da lista nao vai pro Wikcionario");
-  // 11.1 dialetus: 546 expressoes regionais com sentido (MIT)
-  Motor td=new Motor();
-  String tsv="# teste\n"
-   +"gauches\tBaita\tGrande; Imenso\tQue baita problema tu arranjaste!\n"
-   +"paranes\tBaita\tgrande; enorme\tMas que baita susto tu me deu\n"
-   +"baianes\tOxente\tSurpresa; Admiração\tOxente mainha!\n"
-   +"sergipanes\tAmarrar minha égua\tEntrar em uma fria\tOnde eu fui amarrar minha égua?\n";
-  java.io.ByteArrayOutputStream bosD=new java.io.ByteArrayOutputStream();
-  java.util.zip.GZIPOutputStream gzD=new java.util.zip.GZIPOutputStream(bosD);
-  gzD.write(tsv.getBytes("UTF-8"));gzD.close();
-  int nd=td.dialetos.carregar(new java.io.ByteArrayInputStream(bosD.toByteArray()));
-  checar(nd==4&&td.dialetos.totalRegioes()==4
-   &&td.dialetos.conhece("baita")&&td.dialetos.conhece("oxente")
-   &&!td.dialetos.conhece("blorpf"),
-   "11.1 dialetus carrega e conhece giria regional");
-  String expBaita=td.responderLocal("significado de baita");
-  System.out.println("dialeto baita:\n"+expBaita);
-  checar(expBaita!=null&&expBaita.contains("gauches")
-   &&expBaita.contains("paranes")&&expBaita.contains("Grande"),
-   "11.1 significado de baita explica nas regioes");
-  checar(td.classificarFrase("eu acho isso baita legal").rota
-     !=ClassificadorFrase.Rota.PALAVRA,
-   "11.1 giria regional nao vai pro Wikcionario");
-  String cmdD=td.responderLocal("!dialeto oxente");
-  checar(cmdD!=null&&cmdD.contains("Surpresa"),
-   "11.1 comando !dialeto explica a expressao");
-  Dialetos.Entrada naFrase=td.dialetos.buscarNaFrase(
-   "onde eu fui amarrar minha egua nessa historia");
-  checar(naFrase!=null&&naFrase.regiao.equals("sergipanes"),
-   "11.1 acha expressao regional dentro da frase");
-  td.semearDialetos();
-  checar(td.montador.tamanhoCorpus()>0,
-   "11.1 exemplos regionais semeiam o corpus do Markov");
+  String cmdRegional="!regional baita";
+  checar(tp.responderLocal(cmdRegional)==null,
+   "11.2 comando regional removido do motor");
+  // 11.2 Leitura: letra alongada, flexao ortografica, entidade,
+  // negacao com escopo, tempo, numero e rotas que nao pesquisam a toa
+  checar(Leitura.desalongar("dormiiiii").equals("dormi")
+   &&Leitura.desalongar("muitooo").equals("muito"),
+   "11.2 leitura desalongar letra repetida");
+  checar(tp.classificarFrase("me machuquei").rota!=ClassificadorFrase.Rota.PALAVRA
+   &&tp.classificarFrase("dormiiiii muitooo").rota!=ClassificadorFrase.Rota.PALAVRA
+   &&tp.classificarFrase("cheguei em casa").rota!=ClassificadorFrase.Rota.PALAVRA,
+   "11.2 flexao machuquei/cheguei e alongamento nao vao ao Wikcionario");
+  Leitura.Resultado leitura=Leitura.ler("eu nao dormi nada hoje, tenho vinte e tres anos");
+  checar(leitura.negadas.contains("dormi")&&leitura.tempos.contains("hoje")
+   &&leitura.numeros.contains(23.0),
+   "11.2 leitura negacao com escopo, tempo e numero por extenso");
+  checar(Leitura.entidades("quem foi a SOPHIE e a Olivia Rodrigo?").size()>=2,
+   "11.2 leitura acha entidades nomeadas");
+  checar(tp.classificarFrase("qual seu nome").rota==ClassificadorFrase.Rota.CONVERSAR
+   &&tp.classificarFrase("quantos anos voce tem").rota==ClassificadorFrase.Rota.CONVERSAR
+   &&tp.classificarFrase("que horas sao").rota==ClassificadorFrase.Rota.CONVERSAR,
+   "11.2 pergunta sobre o yoio e hora nao pesquisa web");
+  checar(tp.classificarFrase("faz um poema sobre a noite").rota==ClassificadorFrase.Rota.CONVERSAR
+   &&tp.classificarFrase("nao dormi nada hj oq eu faco").rota==ClassificadorFrase.Rota.CONVERSAR,
+   "11.2 pedido criativo e conselho pessoal conversam, nao pesquisam");
+  String cmdLeitura=tp.responderLocal("!leitura eu nao dormi nada hoje");
+  checar(cmdLeitura!=null&&cmdLeitura.contains("nega")
+   &&cmdLeitura.contains("dormi")&&cmdLeitura.contains("rota:"),
+   "11.2 comando !leitura mostra sinais e rota");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);

@@ -3,7 +3,7 @@ import java.text.Normalizer;import java.util.*;
 /** Normalização pt-BR: acento, gíria, abreviação e repetição de letra. */
 public final class Normalizador{
  private static final Map<String,String> GIRIA=new HashMap<String,String>();
- static{String[][]g={{"vc","voce"},{"pq","porque"},{"tbm","tambem"},{"hj","hoje"},{"msg","mensagem"},{"amg","amigo"},{"cmg","comigo"},{"glr","galera"},{"ss","sim"},{"nn","nao"},{"clr","claro"},{"aq","aqui"},{"pft","perfeito"},{"pls","por favor"},{"pprt","papo reto"},{"sla","sei la"},{"dnv","de novo"},{"qria","queria"},{"vms","vamos"},{"mds","meu deus"},{"affs","aff"},{"to","estou"},{"ta","esta"},{"pra","para"},{"pro","para o"}};
+ static{String[][]g={{"vc","voce"},{"pq","porque"},{"tbm","tambem"},{"hj","hoje"},{"msg","mensagem"},{"amg","amigo"},{"cmg","comigo"},{"glr","galera"},{"ss","sim"},{"nn","nao"},{"clr","claro"},{"aq","aqui"},{"pft","perfeito"},{"pls","por favor"},{"pprt","papo reto"},{"sla","sei la"},{"dnv","de novo"},{"qria","queria"},{"vms","vamos"},{"mds","meu deus"},{"affs","aff"},{"to","estou"},{"ta","esta"},{"pra","para"},{"pro","para o"},{"oq","o que"},{"oque","o que"},{"agr","agora"},{"dps","depois"},{"obg","obrigado"},{"vlw","valeu"},{"flw","falou"},{"tmj","tamo junto"},{"sdd","saudade"},{"pfv","por favor"},{"dms","demais"},{"mt","muito"},{"mto","muito"},{"td","tudo"},{"ngm","ninguem"},{"algm","alguem"},{"qnd","quando"},{"ond","onde"},{"msm","mesmo"},{"tb","tambem"},{"neh","ne"},{"tah","esta"},{"toh","estou"},{"vo","vou"},{"qro","quero"},{"intao","entao"},{"amnh","amanha"},{"hj","hoje"},{"cmg","comigo"},{"cntg","contigo"}};
   for(String[]p:g)GIRIA.put(p[0],p[1]);}
  private static final java.util.regex.Pattern P_MARCA=java.util.regex.Pattern.compile("\\p{M}");
  private static final java.util.regex.Pattern P_FORA=java.util.regex.Pattern.compile("[^a-z0-9 ]");
@@ -14,7 +14,7 @@ public final class Normalizador{
   String t=P_ESPACO.matcher(P_FORA.matcher(semAcento(s).toLowerCase(Locale.US)).replaceAll(" ")).replaceAll(" ").trim();
   StringBuilder out=new StringBuilder();
   for(String w:t.split(" ")){if(w.length()==0)continue;
-   if(w.length()>2)w=P_REPETE.matcher(w).replaceAll("$1$1");
+   if(w.length()>2)w=P_REPETE.matcher(w).replaceAll("$1"); // dormiiiii->dormi, disse fica
    if(GIRIA.containsKey(w))w=GIRIA.get(w);
    if(out.length()>0)out.append(' ');out.append(w);}
   return out.toString();}

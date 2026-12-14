@@ -98,7 +98,9 @@ public final class ClassificadorFrase{
   "quiz","teste","treino","jogo","nivel","ponto","pontos","versao","atualizacao","download",
   "sono","cansaco","fome","sede","vontade","preguica","descanso","almoco","janta",
   "lanche","banho","cama","cobertor","travesseiro","soneca","cochilo","madrugada",
-  "brasil","brasileiro","portugues","ingles","pais","idioma","mundo","terra","ceu","mar","rio"));
+  "brasil","brasileiro","portugues","ingles","pais","idioma","mundo","terra","ceu","mar","rio",
+  "matematica","historia","geografia","ciencias","fisica","quimica","biologia","redacao",
+  "horas","hora","ajuda","ajudar","estudar","prova","licao","dever","exercicio","conta","contar"));
 
  // Flexões irregulares/comuns que o corte de sufixo não resolve:
  // durmo (dormir), tinha (ter), disse (dizer), veio (vir)...
@@ -127,15 +129,19 @@ public final class ClassificadorFrase{
  static boolean conhecida(String w,Conhece conhece){
   if(w==null||w.length()<4)return true;
   if(COMUNS.contains(w)||FLEXOES.contains(w))return true;
-  if(conhece!=null&&conhece.conhece(w))return true;
+  String des=Leitura.desalongar(w);
+  if(COMUNS.contains(des)||FLEXOES.contains(des))return true;
+  if(conhece!=null&&(conhece.conhece(w)||conhece.conhece(des)))return true;
   // flexão: compre-i/compr-ando -> comprar; cas-as -> casa
   for(String suf:SUFIXOS){
    if(w.length()>suf.length()+2&&w.endsWith(suf)){
     String base=w.substring(0,w.length()-suf.length());
-    for(String fim:new String[]{"ar","er","ir","a","e","o",""}){
-     String cand=base+fim;
-     if(COMUNS.contains(cand))return true;
-     if(conhece!=null&&conhece.conhece(cand))return true;}}}
+    // machuquei->machuc+ar, cheguei->cheg+ar, dormii->dormi
+    for(String variante:Leitura.variantes(base))
+     for(String fim:new String[]{"ar","er","ir","a","e","o",""}){
+      String cand=variante+fim;
+      if(COMUNS.contains(cand)||FLEXOES.contains(cand))return true;
+      if(conhece!=null&&conhece.conhece(cand))return true;}}}
   return false;}
 
  private static boolean contem(String t,String...palavras){
@@ -144,7 +150,7 @@ public final class ClassificadorFrase{
   return false;}
 
  public static Resultado classificar(String raw,Conhece conhece){
-  String t=Normalizador.canonico(raw);
+  String t=Leitura.desalongarFrase(Normalizador.canonico(raw));
   List<String>tokens=new ArrayList<String>();
   for(String w:t.split(" "))if(w.length()>0)tokens.add(w);
   int pesquisa=0,conversa=0;
@@ -186,9 +192,20 @@ public final class ClassificadorFrase{
    conversa+=4;motivo.append("frase pessoal; ");}
   boolean opiniao=Motor.ehOpiniao(raw);
   if(opiniao){conversa+=5;motivo.append("opiniao monta; ");}
-  boolean sobreYoio=contem(t,"voce","yoio")&&contem(t,"nome","bot","regra","regras","cerebro","memoria",
-     "dicionario","vocabulario","idade","humano","ia","aprendeu","pesquisa","sente","sentimento");
+  boolean sobreYoio=(contem(t,"voce","yoio")&&contem(t,"nome","bot","regra","regras","cerebro","memoria",
+     "dicionario","vocabulario","idade","humano","ia","aprendeu","pesquisa","sente","sentimento"))
+     ||t.matches(".*\\b(qual (e )?(o )?seu nome|seu nome|seu modelo|sua idade|quantos anos voce|voce e (uma )?ia|quem e voce)\\b.*");
   if(sobreYoio){conversa+=4;motivo.append("sobre o proprio yoio; ");}
+  boolean criativo=t.matches("^(faz|fazer|monta|montar|escreve|escrever|cria|criar|conta|contar|inventa|inventar)\\b.*")
+     &&contem(t,"poema","historia","texto","frase","musica","lore","conto","verso","rima");
+  if(criativo){conversa+=5;motivo.append("pedido criativo monta; ");}
+  boolean conselho=t.matches(".*\\b(o que|como) eu (faco|posso|consigo|devo)\\b.*")
+     ||t.matches(".*\\b(me ajuda|preciso de ajuda|o que fazer)\\b.*");
+  if(conselho){conversa+=5;motivo.append("conselho pratico pessoal; ");}
+  if(contem(t,"que horas","horas sao","que dia e hoje","data de hoje")){
+   conversa+=5;motivo.append("hora/data local; ");}
+  if(t.matches("^(nao|nunca|nem)\\b.*")&&contem(t,"dormi","comi","gosto","quero","consigo","sei","fui")){
+   conversa+=4;motivo.append("negacao pessoal; ");}
   boolean comandoLocal=t.matches("^(quiz|teste|treino|treinar|proxima|continuar|ajuda|comandos|senha|chance|dado|moeda|sorteio|ship|status)\\b.*")
      ||(raw!=null&&raw.trim().startsWith("!"));
   if(comandoLocal){conversa+=5;motivo.append("comando local; ");}
@@ -209,7 +226,7 @@ public final class ClassificadorFrase{
    if(palavra==null||w.length()>palavra.length())palavra=w;
 
   // ---- decisão ----
-  if(opiniao||sobreYoio||comandoLocal)palavra=null;
+  if(opiniao||sobreYoio||comandoLocal||criativo||conselho)palavra=null;
   Rota rota;String palavraRota=null;
   if(pesquisa>=4&&pesquisa>conversa){
    rota=Rota.PESQUISAR;}

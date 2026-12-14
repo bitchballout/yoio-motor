@@ -3,9 +3,11 @@ package com.pedroca.yoio.motor;
 public final class Tecnologia{
  public static String descrever(){
   return "Tecnologia do yoio: Android nativo em Java, motor YIO-2 de regras "
-   +"(sem IA), dicionário próprio, memória local, subprocesso de pesquisa, "
-   +"APIs sem chave, offline com pacote de conhecimento e cache, "
-   +"login por username com link mágico opcional.";
+   +"(sem IA): leitura de frase (letra alongada, flexão, entidade, negação, "
+   +"tempo e número), classificador pesquisar/conversar/palavra, tabu de "
+   +"blocos tipo Scratch, Markov e Markovify locais, dicionário de 261.956 "
+   +"palavras, memória local, pesquisa lida por dentro com fonte, APIs sem "
+   +"chave, offline com cache e login por username com link mágico opcional.";
  }
  private Tecnologia(){}
 }

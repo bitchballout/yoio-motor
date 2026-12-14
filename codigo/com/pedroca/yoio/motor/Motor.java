@@ -17,7 +17,6 @@ public final class Motor{
  public final Correcao correcao=new Correcao();
  public final Blocos blocos=new Blocos();
  public final PalavrasPtBr palavrasPtBr=new PalavrasPtBr();
- public final Dialetos dialetos=new Dialetos();
  public final Estilo estilo=new Estilo();
  public final Ocorridos ocorridos=new Ocorridos();
  private final List<String>gostos=new ArrayList<String>();
@@ -84,6 +83,11 @@ public final class Motor{
    ||t0.contains("como voce entendeu")||t0.contains("como vc entendeu"))
    return analisarBlocos(raw);
   if(t0.equals("funcoes")||t0.equals("comandos")) return Funcoes.listar();
+  if(t0.startsWith("!leitura")||t0.startsWith("leitura ")){
+   String alvo=raw.replaceFirst("(?i)^!?leitura\\s*","");
+   if(alvo.trim().length()==0)alvo="eu nao dormi nada hoje";
+   return Leitura.ler(alvo).descrever()
+    +"\nrota: "+classificarFrase(alvo).rota;}
   if(t0.equals("tecnologia")||t0.contains("qual tecnologia")) return Tecnologia.descrever();
   if(t0.contains("como voce pensa")||t0.contains("como vc pensa")) return Inteligencia.explicarPensamento(raw);
   if(t0.startsWith("descreve ")||t0.startsWith("descricao de "))
@@ -98,21 +102,7 @@ public final class Motor{
   String t=Normalizador.canonico(raw);
   if(t.startsWith("significado de ")){
    String exp=dicionario.explicar(t.substring(15).trim());
-   if(exp!=null)return exp;
-   // 11.1: giria regional explica do dialetus, sem Wikcionario
-   exp=dialetos.explicar(t.substring(15).trim());
    if(exp!=null)return exp;}
-  if(raw!=null&&raw.trim().toLowerCase(Locale.US).startsWith("!dialeto")){
-   String alvo=t.startsWith("dialeto ")?t.substring(8).trim():"";
-   if(alvo.length()>0){
-    String exp=dialetos.explicar(alvo);
-    if(exp!=null)return exp;
-    return "não achei \""+alvo+"\" nos dialetos regionais que eu conheço ("
-     +dialetos.total()+" expressões de "+dialetos.totalRegioes()+" regiões).";}
-   Dialetos.Entrada e=dialetos.aleatoria(new java.util.Random());
-   if(e==null)return null;
-   return "dialeto regional 🗣️ "+dialetos.explicar(e.expressao)
-    +"\nmanda !dialeto <expressão> ou significado de <expressão>.";}
   String doFato=memoriaLonga.responderFato(raw);
   if(doFato!=null){contextoLongo.observarResposta(doFato);return doFato;}
   String doQna=qna.responder(raw);
@@ -265,14 +255,6 @@ public final class Motor{
    if(v.significado!=null&&v.significado.length()>0){
     montador.aprender(palavra+" "+v.significado);
     markov.aprender(palavra+" "+v.significado);}}}
- /** 11.1: exemplos dos dialetos regionais viram corpus, pro
-  * Markov montar com giria de verdade do Brasil inteiro. */
- public void semearDialetos(){
-  for(Dialetos.Entrada e:dialetos.entradas()){
-   if(e.exemplo.length()>0){montador.aprender(e.exemplo);
-    markov.aprender(e.exemplo);}
-   if(e.significados.length()>0)
-    montador.aprender(e.expressao+" "+e.significados);}}
  // Palavras de avaliacao que ele conhece: a nota da opiniao sai de
  // quanto elas andam junto do tema no corpus/dicionario/gostos.
  private static final java.util.Set<String>POSITIVAS=new java.util.HashSet<String>(
@@ -375,7 +357,7 @@ public final class Motor{
   return ClassificadorFrase.classificar(raw,new ClassificadorFrase.Conhece(){
    public boolean conhece(String palavra){
     return dicionario.buscar(palavra)!=null||montador.conhece(palavra)
-     ||palavrasPtBr.conhece(palavra)||dialetos.conhece(palavra);}});}
+     ||palavrasPtBr.conhece(palavra);}});}
  /** Sentido pesquisado no Wikcionário vira aprendizado: entra no
   * dicionário privado e no corpus, pro Markov usar depois. */
  public void aprenderSentido(String palavra,String definicao){
