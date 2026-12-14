@@ -18,25 +18,36 @@ import java.util.*;
  * ou é flexão de uma conhecida (comprei/comprando -> comprar).
  * Nome próprio com maiúscula no meio da frase não é palavra
  * desconhecida: é entidade, e entidade puxa pesquisa.
+ *
+ * 11.5: erro de digitação não é palavra nova. Antes de declarar
+ * desconhecida, tenta corrigir contra o dicionário (Levenshtein +
+ * Jaro-Winkler na Trie): "vc jgoa muito" e "kawaiiznho" viram
+ * conversa conhecida, sem Wikcionário à toa. Correção só vale se
+ * a forma corrigida for conhecida de verdade.
  */
 public final class ClassificadorFrase{
  public enum Rota{PESQUISAR,CONVERSAR,PALAVRA}
  /** Quem sabe dizer se uma palavra canônica já é conhecida. */
  public interface Conhece{boolean conhece(String palavraCanonica);}
+ /** Quem tenta corrigir erro de digitação (null = sem correção). */
+ public interface Corrige{String corrigir(String palavraCanonica);}
  public static final class Resultado{
   public final Rota rota;public final double confianca;
   public final String motivo;public final String palavra;
   public final List<String>desconhecidas;
+  /** Correções de digitação aplicadas: "jgoa->joga". */
+  public final List<String>corrigidas;
   public final int pontosPesquisa,pontosConversa;
   /** Segundo voto (Naive Bayes): posterior pesquisar/conversar. */
   public final double bayesPesquisa,bayesConversa;
   Resultado(Rota r,double c,String m,String p,List<String>d,int pp,int pc){
-   this(r,c,m,p,d,pp,pc,0,0);}
+   this(r,c,m,p,d,pp,pc,0,0,null);}
   Resultado(Rota r,double c,String m,String p,List<String>d,int pp,int pc,
-    double bp,double bc){
+    double bp,double bc,List<String>corr){
    rota=r;confianca=c;motivo=m;palavra=p;desconhecidas=d;
    pontosPesquisa=pp;pontosConversa=pc;
-   bayesPesquisa=bp;bayesConversa=bc;}
+   bayesPesquisa=bp;bayesConversa=bc;
+   corrigidas=corr==null?new ArrayList<String>():corr;}
   public String toString(){
    return rota+"("+confianca+"): "+motivo
     +(palavra!=null?" palavra="+palavra:"")
@@ -156,6 +167,8 @@ public final class ClassificadorFrase{
   return false;}
 
  public static Resultado classificar(String raw,Conhece conhece){
+  return classificar(raw,conhece,null);}
+ public static Resultado classificar(String raw,Conhece conhece,Corrige corrige){
   String t=Leitura.desalongarFrase(Normalizador.canonico(raw));
   List<String>tokens=new ArrayList<String>();
   for(String w:t.split(" "))if(w.length()>0)tokens.add(w);
@@ -219,13 +232,25 @@ public final class ClassificadorFrase{
 
   // ---- palavras desconhecidas ----
   List<String>desconhecidas=new ArrayList<String>();
+  List<String>corrigidas=new ArrayList<String>();
   for(String w:tokens){
    if(w.length()<4)continue;
    if(w.matches("[0-9]+"))continue;
    if(conhecida(w,conhece))continue;
    // nome próprio não é palavra pra dicionário: é entidade
    if(nomesProprios.contains(w))continue;
+   // 11.5: erro de digitação corrigido pra palavra conhecida
+   // não é palavra nova ("jgoa"->"joga", "kawaiiznho"->"kawaiizinho")
+   if(corrige!=null){
+    String c=corrige.corrigir(w);
+    if(c!=null&&!c.equals(w)&&conhecida(c,conhece)){
+     String registro=w+"->"+c;
+     if(!corrigidas.contains(registro))corrigidas.add(registro);
+     continue;}}
    if(!desconhecidas.contains(w))desconhecidas.add(w);}
+  if(!corrigidas.isEmpty())
+   motivo.append("digitacao corrigida: ")
+    .append(String.join(", ",corrigidas)).append("; ");
   // palavra mais longa = a que mais provavelmente ele não entendeu
   String palavra=null;
   for(String w:desconhecidas)
@@ -278,5 +303,5 @@ public final class ClassificadorFrase{
   if(motivo.length()==0)motivo.append("sem sinal forte: conversa");
   return new Resultado(rota,Math.min(1.0,confianca),
    motivo.toString().trim(),palavraRota,desconhecidas,pesquisa,conversa,
-   bayesPesquisa,bayesConversa);}
+   bayesPesquisa,bayesConversa,corrigidas);}
  private ClassificadorFrase(){}}

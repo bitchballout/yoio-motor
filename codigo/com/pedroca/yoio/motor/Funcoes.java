@@ -10,6 +10,8 @@ public final class Funcoes{
    +"• !radical <palavra> — stemming pt-BR · !tfidf <frase> — frases parecidas\n"
    +"• !bayes <frase> — rota por Naive Bayes · !hmm <frase> — classes por HMM/Viterbi\n"
    +"• !bm25 <frase> — frases guardadas mais relevantes\n"
+   +"• !corrige <palavra> — corretor Levenshtein/Jaro-Winkler · !prefixo <inicio> — completar na Trie\n"
+   +"• !resumo <texto> — frases centrais e palavras-chave (TextRank)\n"
    +"• corrige: pergunta = resposta certa\n"
    +"• wifi — painel de rede · socorro — emergência 192\n"
    +"• ocorridos — registro do que aconteceu\n"

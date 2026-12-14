@@ -139,6 +139,35 @@ public final class Motor{
      .append(" (").append(String.format(Locale.US,"%.2f",bm25.nota(alvo,idx)))
      .append(")");}
    return sb.toString();}
+  if(t0.equals("corrige")||t0.startsWith("corrige ")){
+   String alvo=raw.replaceFirst("(?i)^!corrige\\s*","").trim();
+   if(alvo.length()==0)alvo="kawaiiznho";
+   StringBuilder sb=new StringBuilder("corretor (Levenshtein + Jaro-Winkler na Trie, sem IA):");
+   for(String w:Normalizador.tokens(alvo)){
+    String c=corrigirPalavra(w);
+    sb.append("\n").append(w).append(" -> ").append(c);
+    if(!c.equals(w))sb.append(" (distancia ").append(Corretor.distancia(w,c))
+     .append(", semelhanca ")
+     .append(Math.round(Corretor.jaroWinkler(w,c)*100)).append("%)");
+    else sb.append(" (sem correcao segura)");}
+   return sb.toString();}
+  if(t0.equals("prefixo")||t0.startsWith("prefixo ")){
+   String alvo=raw.replaceFirst("(?i)^!prefixo\\s*","").trim();
+   if(alvo.length()==0)alvo="kawa";
+   if(palavrasPtBr.tamanho()==0)
+    return "dicionario ainda carregando, tenta de novo ja ja";
+   java.util.List<String>completa=palavrasPtBr.prefixo(alvo,12);
+   if(completa.isEmpty())
+    return "nenhuma palavra do dicionario comeca com \""+alvo+"\"";
+   return "prefixo na Trie ("+palavrasPtBr.tamanho()+" palavras, "
+    +palavrasPtBr.nos()+" nos):\n"+String.join(", ",completa);}
+  if(t0.equals("resumo")||t0.startsWith("resumo ")){
+   String alvo=raw.replaceFirst("(?i)^!resumo\\s*","").trim();
+   if(alvo.length()<80)
+    return "manda !resumo <texto grande> que eu extraio as frases centrais (TextRank + MMR, sem IA)";
+   java.util.List<String>chaves=Resumo.palavrasChave(alvo,5);
+   return "resumo (TextRank + MMR, sem IA):\n"+Resumo.resumir(alvo,2)
+    +(chaves.isEmpty()?"":"\npalavras-chave: "+String.join(", ",chaves));}
   if(t0.equals("tecnologia")||t0.contains("qual tecnologia")) return Tecnologia.descrever();
   if(t0.contains("como voce pensa")||t0.contains("como vc pensa")) return Inteligencia.explicarPensamento(raw);
   if(t0.startsWith("descreve ")||t0.startsWith("descricao de "))
@@ -427,7 +456,21 @@ public final class Motor{
   return ClassificadorFrase.classificar(raw,new ClassificadorFrase.Conhece(){
    public boolean conhece(String palavra){
     return dicionario.buscar(palavra)!=null||montador.conhece(palavra)
-     ||palavrasPtBr.conhece(palavra);}});}
+     ||palavrasPtBr.conhece(palavra);}},
+   new ClassificadorFrase.Corrige(){
+    public String corrigir(String palavra){return corrigirPalavra(palavra);}});}
+ /** 11.5: correção de digitação — Trie do dicionário gigante
+  * primeiro, dicionário privado/gíria depois. Sem correção
+  * segura, devolve a palavra como veio. */
+ public String corrigirPalavra(String palavra){
+  String p=Normalizador.canonico(palavra);
+  if(p.length()==0)return p;
+  String daTrie=palavrasPtBr.corrigir(p);
+  if(!daTrie.equals(p))return daTrie;
+  java.util.Set<String>vocab=new java.util.HashSet<String>(dicionario.palavras());
+  vocab.addAll(java.util.Arrays.asList("kawaiizinho","kawaiizinha","fofinho",
+   "fofinha","hyperpop","kawaii","lore","vibe","crush","yoio"));
+  return Corretor.corrigir(p,vocab);}
  /** Sentido pesquisado no Wikcionário vira aprendizado: entra no
   * dicionário privado e no corpus, pro Markov usar depois. */
  public void aprenderSentido(String palavra,String definicao){

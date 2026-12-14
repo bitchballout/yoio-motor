@@ -678,6 +678,83 @@ public final class TesteMotor{
   checar(tp.analisarBlocos("eu vi um blorpf ontem").contains("hmm/viterbi:")
    &&tp.analisarBlocos("eu vi um blorpf ontem").contains("[objeto blorpf]"),
    "11.4 tabu usa hmm pra bloco desconhecido");
+  // 11.5 Trie + corretor Levenshtein/Jaro-Winkler + TextRank, sem IA
+  Trie trieTeste=new Trie();
+  for(String w:new String[]{"casa","casamento","casarao","joga","jogando","musica"})
+   trieTeste.inserir(w);
+  checar(trieTeste.contem("casamento")&&!trieTeste.contem("casament")
+   &&trieTeste.tamanho()==6,"11.5 trie contem palavra inteira, nao prefixo solto");
+  checar(trieTeste.prefixo("casa",10).size()==3
+   &&trieTeste.prefixo("casa",10).get(0).equals("casa"),
+   "11.5 trie completa prefixo em ordem");
+  checar(trieTeste.nos()<40,"11.5 trie compartilha prefixo (menos nos que letras)");
+  checar(trieTeste.candidatas("jgoa",1).contains("joga"),
+   "11.5 trie acha candidata com troca de letras vizinhas");
+  checar(Corretor.jaroWinkler("kawaiizinho","kawaiiznho")>0.9
+   &&Corretor.jaroWinkler("kawaiizinho","kawaiiznho")
+    >Corretor.jaroWinkler("kawaiizinho","xawaiizinho"),
+   "11.5 jaro-winkler pesa comeco igual");
+  checar(Corretor.corrigir("bola",Arrays.asList("bala","bolo")).equals("bolo")
+   &&Corretor.corrigir("caza",Arrays.asList("capa","casa")).equals("caza"),
+   "11.5 corretor desempata por jaro-winkler, empate real nao corrige");
+  checar(Corretor.corrigir("blorpf",Arrays.asList("casa","musica")).equals("blorpf"),
+   "11.5 corretor nao inventa correcao pra palavra nova");
+  checar(Radical.mesmoRadical("lindissimo","lindo")
+   &&Radical.mesmoRadical("esperanca","esperar")
+   &&Radical.mesmoRadical("importante","importancia")
+   &&Radical.mesmoRadical("cantarao","cantar")
+   &&Radical.mesmoRadical("botoes","botao")
+   &&Radical.mesmoRadical("coracoes","coracao")
+   &&Radical.radical("lapis").equals("lapis")
+   &&Radical.radical("onibus").equals("onibus"),
+   "11.5 stemming superlativo/anca/ante/futuro/oes sem comer excecao");
+  String textoRank="O hyperpop mistura pop eletronico com neon e noite. "
+   +"A cantora de hyperpop cantou a noite toda no show. "
+   +"Futebol no domingo junta a galera do bairro inteiro. "
+   +"O neon do palco combinava com a musica eletronica da cantora.";
+  checar(Resumo.palavrasChave(textoRank,5).contains("hyperpop"),
+   "11.5 textrank de palavras extrai palavra-chave");
+  String resumoRank=Resumo.resumir(textoRank,2,"hyperpop neon");
+  checar(resumoRank.contains("hyperpop")&&!resumoRank.contains("Futebol"),
+   "11.5 textrank+mmr resume no tema e corta frase fora dele");
+  checar("kawaiizinho".equals(tp.corrigirPalavra("kawaiiznho")),
+   "11.5 motor corrige kawaiiznho pra kawaiizinho");
+  ClassificadorFrase.Resultado rotaDigitada=
+   tp.classificarFrase("eu sou kawaiiznho fofinho");
+  checar(rotaDigitada.rota==ClassificadorFrase.Rota.CONVERSAR
+   &&rotaDigitada.corrigidas.contains("kawaiiznho->kawaiizinho"),
+   "11.5 erro de digitacao nao vira palavra desconhecida");
+  String cmdCorrige=tp.responderLocal("!corrige kawaiiznho");
+  checar(cmdCorrige!=null&&cmdCorrige.contains("kawaiizinho"),
+   "11.5 comando !corrige mostra a correcao");
+  String cmdResumo=tp.responderLocal("!resumo "+textoRank+" "+textoRank);
+  checar(cmdResumo!=null&&cmdResumo.contains("palavras-chave"),
+   "11.5 comando !resumo com palavras-chave");
+  // asset real do dicionario gigante na Trie (se estiver no caminho)
+  java.io.File assetPalavras=null;
+  for(String caminho:new String[]{"assets/palavras-ptbr.txt.gz",
+    "yoio-native/assets/palavras-ptbr.txt.gz",
+    System.getProperty("user.home")
+     +"/workspace/android-build/yoio-native/assets/palavras-ptbr.txt.gz",
+    (System.getenv("HOME")==null?"":System.getenv("HOME"))
+     +"/workspace/android-build/yoio-native/assets/palavras-ptbr.txt.gz"}){
+   java.io.File arq=new java.io.File(caminho);
+   if(arq.exists()){assetPalavras=arq;break;}}
+  if(assetPalavras!=null){
+   int carregadas=tp.palavrasPtBr.carregar(
+    new java.io.FileInputStream(assetPalavras));
+   checar(carregadas==261956&&tp.palavrasPtBr.conhece("biblioteca"),
+    "11.5 trie carrega as 261956 palavras do asset real");
+   checar("joga".equals(tp.palavrasPtBr.corrigir("jgoa")),
+    "11.5 corretor na trie real: jgoa vira joga");
+   checar(tp.classificarFrase("vc jgoa muito").rota
+     !=ClassificadorFrase.Rota.PALAVRA,
+    "11.5 vc jgoa muito nao vai pro wikcionario");
+   String cmdPrefixo=tp.responderLocal("!prefixo casa");
+   checar(cmdPrefixo!=null&&cmdPrefixo.contains("casa"),
+    "11.5 comando !prefixo completa na trie real");
+   System.out.println("trie real: palavras="+carregadas
+    +" nos="+tp.palavrasPtBr.nos());}
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
