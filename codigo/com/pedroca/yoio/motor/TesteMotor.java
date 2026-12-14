@@ -613,6 +613,71 @@ public final class TesteMotor{
   tp.aprenderFrase("hyperpop neon noite combina demais");
   String cmdTf=tp.responderLocal("!tfidf hyperpop neon");
   checar(cmdTf!=null&&cmdTf.contains("hyperpop"),"11.3 comando !tfidf acha frase guardada");
+  // 11.4 Naive Bayes / HMM+Viterbi / BM25 reais, sem IA
+  NaiveBayes nb=new NaiveBayes();
+  nb.treinar("pesquisar","quem ganhou o jogo ontem");
+  nb.treinar("pesquisar","quando o album novo foi lancado");
+  nb.treinar("conversar","eu dormi nada hoje to cansado");
+  nb.treinar("conversar","eu gosto dessa musica nova");
+  java.util.Map<String,Double>postNb=nb.probabilidades("quem ganhou o campeonato");
+  double somaNb=0;for(double v:postNb.values())somaNb+=v;
+  checar("pesquisar".equals(nb.classificar("quem ganhou o campeonato"))
+   &&Math.abs(somaNb-1.0)<0.001&&nb.confianca("quem ganhou o campeonato")>0.5,
+   "11.4 naive bayes classifica e posterior soma 1");
+  checar("conversar".equals(NaiveBayes.rotas().classificar("eu to cansado hoje"))
+   &&"pesquisar".equals(NaiveBayes.rotas().classificar("quem ganhou o jogo ontem")),
+   "11.4 bayes das rotas separa fato de conversa");
+  checar(!NaiveBayes.rotas().explicar("quem ganhou o jogo ontem",4).isEmpty(),
+   "11.4 bayes explica quais palavras empurraram");
+  checar(tp.classificarFrase("preco do dolar").rota
+     ==ClassificadorFrase.Rota.PESQUISAR
+   &&tp.classificarFrase("resultado do campeonato").rota
+     ==ClassificadorFrase.Rota.PESQUISAR
+   &&tp.classificarFrase("comprei um blorpf ontem").rota
+     ==ClassificadorFrase.Rota.PALAVRA,
+   "11.4 bayes: fato com palavra nova pesquisa, desconhecida conversa aprende");
+  Hmm hmmTeste=new Hmm();
+  String tagsK=hmmTeste.etiquetar("eu sou kawaiizinho fofinho").descrever();
+  checar(tagsK.contains("[sujeito eu]")&&tagsK.contains("[verbo sou]")
+   &&tagsK.contains("[qualidade kawaiizinho]")
+   &&tagsK.contains("[qualidade fofinho]"),
+   "11.4 hmm/viterbi etiqueta sujeito verbo qualidade qualidade");
+  String tagsNova=hmmTeste.etiquetar("eu vi um blorpf ontem").descrever();
+  checar(tagsNova.contains("[objeto blorpf]")&&tagsNova.contains("[tempo ontem]"),
+   "11.4 hmm da classe pra palavra nova pelo contexto");
+  String tagsInf=hmmTeste.etiquetar("eu nao quero dormir agora").descrever();
+  checar(tagsInf.contains("[negacao nao]")&&tagsInf.contains("[verbo dormir]"),
+   "11.4 hmm verbo + infinitivo nao vira qualidade");
+  int antesHmm=hmmTeste.frasesTreinadas();
+  hmmTeste.aprenderEtiquetada("eu/SUJEITO amo/VERBO hyperpop/OBJETO");
+  checar(hmmTeste.frasesTreinadas()==antesHmm+1
+   &&hmmTeste.etiquetar("eu amo hyperpop").descrever().contains("[objeto hyperpop]"),
+   "11.4 hmm aprende de frase etiquetada nova");
+  Bm25 bmTeste=new Bm25();
+  bmTeste.adicionar("as cantoras cantando pop eletronico a noite toda");
+  bmTeste.adicionar("futebol no domingo com a galera do bairro");
+  bmTeste.adicionar("as cantoras cantando pop eletronico a noite toda");
+  bmTeste.adicionar("pop pop pop pop pop pop pop pop pop pop futebol");
+  checar(bmTeste.tamanho()==3,"11.4 bm25 nao indexa documento repetido");
+  checar(bmTeste.ranking("cantora cantou pop",1).get(0).contains("cantoras")
+   &&bmTeste.ranking("futebol domingo",1).get(0).contains("domingo"),
+   "11.4 bm25 casa por radical e ranqueia o tema certo primeiro");
+  checar(bmTeste.maisRelevante("cantora cantou pop",0.3)!=null
+   &&bmTeste.maisRelevante("xablau zorblax",0.3)==null,
+   "11.4 bm25 relevancia com limiar nao inventa documento");
+  String cmdBayes=tp.responderLocal("!bayes quem ganhou o jogo ontem");
+  checar(cmdBayes!=null&&cmdBayes.contains("pesquisar:")
+   &&cmdBayes.contains("rota final: PESQUISAR"),
+   "11.4 comando !bayes mostra posterior e rota");
+  String cmdHmm=tp.responderLocal("!hmm eu sou kawaiizinho fofinho");
+  checar(cmdHmm!=null&&cmdHmm.contains("[qualidade kawaiizinho]"),
+   "11.4 comando !hmm mostra etiquetas viterbi");
+  String cmdBm=tp.responderLocal("!bm25 hyperpop neon");
+  checar(cmdBm!=null&&cmdBm.contains("hyperpop"),
+   "11.4 comando !bm25 acha frase guardada");
+  checar(tp.analisarBlocos("eu vi um blorpf ontem").contains("hmm/viterbi:")
+   &&tp.analisarBlocos("eu vi um blorpf ontem").contains("[objeto blorpf]"),
+   "11.4 tabu usa hmm pra bloco desconhecido");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);

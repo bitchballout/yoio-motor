@@ -28,9 +28,15 @@ public final class ClassificadorFrase{
   public final String motivo;public final String palavra;
   public final List<String>desconhecidas;
   public final int pontosPesquisa,pontosConversa;
+  /** Segundo voto (Naive Bayes): posterior pesquisar/conversar. */
+  public final double bayesPesquisa,bayesConversa;
   Resultado(Rota r,double c,String m,String p,List<String>d,int pp,int pc){
+   this(r,c,m,p,d,pp,pc,0,0);}
+  Resultado(Rota r,double c,String m,String p,List<String>d,int pp,int pc,
+    double bp,double bc){
    rota=r;confianca=c;motivo=m;palavra=p;desconhecidas=d;
-   pontosPesquisa=pp;pontosConversa=pc;}
+   pontosPesquisa=pp;pontosConversa=pc;
+   bayesPesquisa=bp;bayesConversa=bc;}
   public String toString(){
    return rota+"("+confianca+"): "+motivo
     +(palavra!=null?" palavra="+palavra:"")
@@ -240,10 +246,37 @@ public final class ClassificadorFrase{
    motivo.append("palavra desconhecida: ").append(palavra).append("; ");}
   else rota=Rota.CONVERSAR;
 
+  // ---- segundo voto: Naive Bayes desempata placar apertado ----
+  // Sinais com peso mandam quando sao fortes; quando pesquisa e
+  // conversa ficam a ate 2 pontos, o posterior do Bayes (treinado
+  // em exemplos de frase) decide se passar de 0.80. Palavra
+  // desconhecida e rotas protegidas (opiniao/yoio/comando/criativo/
+  // conselho) nunca sao viradas pelo Bayes.
+  Map<String,Double>bayes=NaiveBayes.rotas().probabilidades(t);
+  double bayesPesquisa=bayes.containsKey("pesquisar")
+   ?bayes.get("pesquisar"):0;
+  double bayesConversa=bayes.containsKey("conversar")
+   ?bayes.get("conversar"):0;
+  boolean protegido=opiniao||sobreYoio||comandoLocal||criativo||conselho;
+  // frase factual com palavra que ele ainda nao conhece ("preco do
+  // dolar", "resultado do campeonato") e pesquisa, nao Wikcionario:
+  // sinal factual + Bayes muito confiante viram a rota
+  if(!protegido&&rota==Rota.PALAVRA&&pesquisa>=2&&conversa==0
+   &&bayesPesquisa>=0.90){
+   rota=Rota.PESQUISAR;palavraRota=null;
+   motivo.append("bayes: fato com palavra nova pesquisa; ");}
+  else if(!protegido&&palavra==null&&Math.abs(pesquisa-conversa)<=2){
+   if(rota==Rota.CONVERSAR&&pesquisa>=2&&bayesPesquisa>=0.80){
+    rota=Rota.PESQUISAR;
+    motivo.append("bayes desempatou pra pesquisa; ");}
+   else if(rota==Rota.PESQUISAR&&conversa>=2&&bayesConversa>=0.80){
+    rota=Rota.CONVERSAR;
+    motivo.append("bayes desempatou pra conversa; ");}}
   int total=Math.max(1,pesquisa+conversa);
   double confianca=rota==Rota.PESQUISAR?(double)pesquisa/total
    :rota==Rota.PALAVRA?0.75:(double)Math.max(conversa,1)/total;
   if(motivo.length()==0)motivo.append("sem sinal forte: conversa");
   return new Resultado(rota,Math.min(1.0,confianca),
-   motivo.toString().trim(),palavraRota,desconhecidas,pesquisa,conversa);}
+   motivo.toString().trim(),palavraRota,desconhecidas,pesquisa,conversa,
+   bayesPesquisa,bayesConversa);}
  private ClassificadorFrase(){}}

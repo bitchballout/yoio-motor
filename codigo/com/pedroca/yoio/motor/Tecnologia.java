@@ -5,7 +5,9 @@ public final class Tecnologia{
   return "Tecnologia do yoio: Android nativo em Java, motor YIO-2 de regras "
    +"(sem IA): leitura de frase (letra alongada, flexão, entidade, negação, "
    +"tempo e número), classificador pesquisar/conversar/palavra, tabu de "
-   +"blocos tipo Scratch, TF-IDF com radical (stemming) e bigrama, "
+   +"blocos tipo Scratch etiquetados por HMM+Viterbi, Naive Bayes "
+   +"desempatando a rota pesquisar/conversar, BM25 e TF-IDF com radical "
+   +"(stemming) e bigrama, "
    +"Markov n-gram interpolado (4/3/2/1) e Markovify locais, dicionário de 261.956 "
    +"palavras, memória local, pesquisa lida por dentro com fonte, APIs sem "
    +"chave, offline com cache e login por username com link mágico opcional.";

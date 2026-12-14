@@ -207,7 +207,8 @@ public final class Blocos{
     ||b==Classe.QUALIDADE;
    case VERBO:return b==Classe.OBJETO||b==Classe.ENTIDADE
     ||b==Classe.QUALIDADE||b==Classe.TEMPO||b==Classe.LUGAR
-    ||b==Classe.LIGACAO||b==Classe.SUJEITO||b==Classe.NEGACAO;
+    ||b==Classe.LIGACAO||b==Classe.SUJEITO||b==Classe.NEGACAO
+    ||b==Classe.VERBO; // quero dormir, vou criar: verbo + infinitivo
    case OBJETO:return b==Classe.QUALIDADE||b==Classe.LIGACAO
     ||b==Classe.TEMPO||b==Classe.LUGAR||b==Classe.VERBO;
    case QUALIDADE:return b==Classe.LIGACAO||b==Classe.TEMPO

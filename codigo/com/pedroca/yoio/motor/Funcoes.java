@@ -8,6 +8,8 @@ public final class Funcoes{
    +"• significado de <palavra> · como se fala <palavra>\n"
    +"• !leitura <frase> — entidade, negação, tempo, número e rota\n"
    +"• !radical <palavra> — stemming pt-BR · !tfidf <frase> — frases parecidas\n"
+   +"• !bayes <frase> — rota por Naive Bayes · !hmm <frase> — classes por HMM/Viterbi\n"
+   +"• !bm25 <frase> — frases guardadas mais relevantes\n"
    +"• corrige: pergunta = resposta certa\n"
    +"• wifi — painel de rede · socorro — emergência 192\n"
    +"• ocorridos — registro do que aconteceu\n"

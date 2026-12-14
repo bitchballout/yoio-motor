@@ -8,6 +8,8 @@ public final class Motor{
  public final Montador montador=new Montador();
 
  public final Tfidf tfidf=new Tfidf();
+ public final Bm25 bm25=new Bm25();
+ public final Hmm hmm=new Hmm();
  public final Contexto contexto=new Contexto();
  public final MemoriaLonga memoriaLonga=new MemoriaLonga();
  public final MemoriaPersistente memoria=new MemoriaPersistente();
@@ -32,7 +34,8 @@ public final class Motor{
   String cf=Normalizador.canonico(frase);
   if(!cf.startsWith("meu nome")&&!cf.startsWith("me chamo")
    &&!cf.startsWith("moro em")&&!cf.startsWith("gosto de")
-   &&!cf.startsWith("nao gosto de"))montador.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);memoriaLonga.extrairFato(frase);contextoLongo.observar(frase);estado.observar(frase);blocos.aprender(frase,dicionario);}
+   &&!cf.startsWith("nao gosto de"))montador.aprender(frase);tfidf.adicionar(frase);bm25.adicionar(frase);
+  hmm.aprender(blocos.analisar(frase,"conversa",null,null,dicionario,null).palavras);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);memoriaLonga.extrairFato(frase);contextoLongo.observar(frase);estado.observar(frase);blocos.aprender(frase,dicionario);}
  /** Par ensinado (conversa/correção/pesquisa confirmada) pro QnA responder depois. */
  public void aprenderPar(String pergunta,String resposta){
   qna.ensinar(pergunta,resposta);montador.aprender(resposta);
@@ -103,6 +106,39 @@ public final class Motor{
    StringBuilder sb=new StringBuilder("mais parecidas (TF-IDF):");
    for(String f:top)sb.append("\n• ").append(f);
    return sb.toString();}
+  if(t0.equals("bayes")||t0.startsWith("bayes ")){
+   String alvo=raw.replaceFirst("(?i)^!bayes\\s*","").trim();
+   if(alvo.length()==0)alvo="quem ganhou o jogo ontem";
+   NaiveBayes nb=NaiveBayes.rotas();
+   java.util.Map<String,Double>post=nb.probabilidades(alvo);
+   StringBuilder sb=new StringBuilder("naive bayes (sem IA):");
+   for(java.util.Map.Entry<String,Double>e:post.entrySet())
+    sb.append("\n").append(e.getKey()).append(": ")
+     .append(Math.round(e.getValue()*100)).append("%");
+   java.util.List<String>porque=nb.explicar(alvo,4);
+   if(!porque.isEmpty())sb.append("\nempurraram: ")
+    .append(String.join(", ",porque));
+   sb.append("\nrota final: ").append(classificarFrase(alvo).rota);
+   return sb.toString();}
+  if(t0.equals("hmm")||t0.startsWith("hmm ")){
+   String alvo=raw.replaceFirst("(?i)^!hmm\\s*","").trim();
+   if(alvo.length()==0)alvo="eu sou kawaiizinho fofinho";
+   Hmm.Etiquetas et=hmm.etiquetar(alvo);
+   return "hmm + viterbi (sem IA):\n"+et.descrever()
+    +"\nlog da sequencia: "+String.format(Locale.US,"%.2f",et.logProbabilidade)
+    +" · treinado em "+hmm.frasesTreinadas()+" frases";}
+  if(t0.equals("bm25")||t0.startsWith("bm25 ")){
+   String alvo=raw.replaceFirst("(?i)^!bm25\\s*","").trim();
+   if(alvo.length()==0)return "manda !bm25 <frase> que eu mostro as frases guardadas mais relevantes (BM25, sem IA)";
+   java.util.List<Integer>ordem=bm25.ranquear(alvo);
+   if(ordem.isEmpty())return "nenhuma frase guardada relevante pra isso ainda";
+   StringBuilder sb=new StringBuilder("mais relevantes (BM25):");
+   for(int i=0;i<ordem.size()&&i<3;i++){
+    int idx=ordem.get(i);
+    sb.append("\n• ").append(bm25.ranking(alvo,3).get(i))
+     .append(" (").append(String.format(Locale.US,"%.2f",bm25.nota(alvo,idx)))
+     .append(")");}
+   return sb.toString();}
   if(t0.equals("tecnologia")||t0.contains("qual tecnologia")) return Tecnologia.descrever();
   if(t0.contains("como voce pensa")||t0.contains("como vc pensa")) return Inteligencia.explicarPensamento(raw);
   if(t0.startsWith("descreve ")||t0.startsWith("descricao de "))
@@ -133,6 +169,13 @@ public final class Motor{
   // frase solta da conversa como se fosse resposta, que é o erro chato.
   String parecida=tfidf.maisParecido(raw,0.65);
   if(parecida!=null)return parecida;
+  // BM25 com radical/bigrama pega o que o cosseno deixou passar
+  // (flexao diferente, frase curta e direta). Limiar alto pra nao
+  // devolver frase solta como resposta.
+  String relevante=bm25.maisRelevante(raw,0.45);
+  if(relevante!=null
+   &&!Normalizador.canonico(relevante).equals(Normalizador.canonico(raw)))
+   return relevante;
   return null;}
  /** Pedido de montar (poema/texto/frase): gera, nunca resposta pronta. */
  public String montarPedido(String raw){
@@ -186,8 +229,20 @@ public final class Motor{
   String intencao=ehOpiniao(frase)?"opiniao"
    :Intencao.classificar(frase).name().toLowerCase(Locale.US);
   String rota=classificarFrase(frase).rota.name().toLowerCase(Locale.US);
-  return blocos.analisar(frase,intencao,rota,memoriaBlocos,
-   dicionario,null).descrever();}
+  Blocos.Quadro quadro=blocos.analisar(frase,intencao,rota,
+   memoriaBlocos,dicionario,null);
+  // HMM/Viterbi olha a frase inteira: bloco desconhecido ganha a
+  // classe que o contexto torna mais provavel
+  Hmm.Etiquetas etiquetas=hmm.etiquetar(frase);
+  if(etiquetas.blocos.size()==quadro.palavras.size())
+   for(int i=0;i<quadro.palavras.size();i++){
+    Blocos.Bloco b=quadro.palavras.get(i);
+    Blocos.Classe tag=etiquetas.blocos.get(i).classe;
+    if(b.classe==Blocos.Classe.DESCONHECIDA
+     &&tag!=Blocos.Classe.DESCONHECIDA)
+     quadro.palavras.set(i,new Blocos.Bloco(b.palavra,tag,"hmm"));}
+  return quadro.descrever()
+   +"\nhmm/viterbi: "+etiquetas.descrever();}
  /** 10.8 gerar encaixando blocos palavra/classe/intencao/memoria. */
  public String montarComBlocos(String tema,String intencao){
   String temaFinal=tema;
