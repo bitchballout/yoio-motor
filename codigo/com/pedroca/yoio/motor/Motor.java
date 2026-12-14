@@ -15,6 +15,7 @@ public final class Motor{
  public final ContextoLongo contextoLongo=new ContextoLongo();
  public final EstadoDialogo estado=new EstadoDialogo();
  public final Correcao correcao=new Correcao();
+ public final Blocos blocos=new Blocos();
  public final Estilo estilo=new Estilo();
  public final Ocorridos ocorridos=new Ocorridos();
  private final List<String>gostos=new ArrayList<String>();
@@ -30,7 +31,7 @@ public final class Motor{
   String cf=Normalizador.canonico(frase);
   if(!cf.startsWith("meu nome")&&!cf.startsWith("me chamo")
    &&!cf.startsWith("moro em")&&!cf.startsWith("gosto de")
-   &&!cf.startsWith("nao gosto de"))montador.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);memoriaLonga.extrairFato(frase);contextoLongo.observar(frase);estado.observar(frase);}
+   &&!cf.startsWith("nao gosto de"))montador.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);memoriaLonga.extrairFato(frase);contextoLongo.observar(frase);estado.observar(frase);blocos.aprender(frase,dicionario);}
  /** Par ensinado (conversa/correção/pesquisa confirmada) pro QnA responder depois. */
  public void aprenderPar(String pergunta,String resposta){
   qna.ensinar(pergunta,resposta);montador.aprender(resposta);
@@ -46,19 +47,20 @@ public final class Motor{
  public void definirEntidade(String entidade){estado.definirEntidade(entidade);}
  /** Contexto+slot+fatos viram texto unico pra persistir no app. */
  public String serializarContexto(){
-  return contextoLongo.serializar()+estado.serializar()+memoriaLonga.serializar();}
+  return contextoLongo.serializar()+estado.serializar()+memoriaLonga.serializar()+blocos.serializar();}
  public void desserializarContexto(String dados){
   if(dados==null||dados.length()==0)return;
   contextoLongo.desserializar(dados);
   estado.desserializar(dados);
   memoriaLonga.desserializar(dados);
+  blocos.desserializar(dados);
   for(String g:memoriaLonga.gostos())aprenderGosto(g);}
  public void esquecerGostos(){
   gostos.clear();memoriaLonga.esquecer("gostos");memoriaLonga.esquecer("nao_gostos");}
  /** Esquece conversa/fatos/pares; dicionario e corpus de montagem ficam. */
  public void esquecerContextoMemoria(){
   qna.limpar();contextoLongo.limpar();estado.limpar();
-  contexto.limpar();memoriaLonga.limpar();gostos.clear();}
+  contexto.limpar();memoriaLonga.limpar();gostos.clear();blocos.limparAprendido();}
  /** Resposta local, ou null quando precisa pesquisar fora. */
  public String responderLocal(String raw){
   estilo.observar(raw);
@@ -76,6 +78,9 @@ public final class Motor{
   if(t0.equals("ocorridos")||t0.equals("relatorio")) return ocorridos.relatorio();
   if(t0.startsWith("analogia de ")) return Analogia.comparar(raw.substring(12).trim());
   if(t0.equals("memoria")) return memoriaLonga.resumo();
+  if(t0.contains("blocos")||t0.contains("tabu")
+   ||t0.contains("como voce entendeu")||t0.contains("como vc entendeu"))
+   return analisarBlocos(raw);
   if(t0.equals("funcoes")||t0.equals("comandos")) return Funcoes.listar();
   if(t0.equals("tecnologia")||t0.contains("qual tecnologia")) return Tecnologia.descrever();
   if(t0.contains("como voce pensa")||t0.contains("como vc pensa")) return Inteligencia.explicarPensamento(raw);
@@ -99,7 +104,10 @@ public final class Motor{
   // Opiniao/conversa sem fonte confiante: monta com Markov/Montador
   // do corpus/dicionario/memoria em vez de null. Fato nao entra aqui:
   // quem/quando/onde/quantos continua null = pesquisar, sem inventar.
-  if(ehOpiniao(raw)){String opiniao=montarOpiniao(raw);if(opiniao!=null)return opiniao;}
+  if(ehOpiniao(raw)){String opiniao=montarOpiniao(raw);
+   if(opiniao!=null)return opiniao;
+   String porBlocos=montarComBlocos(temaOpiniao(raw),"opiniao");
+   if(porBlocos!=null)return porBlocos;}
   // Eco de frase aprendida só com semelhança alta: limiar baixo devolvia
   // frase solta da conversa como se fosse resposta, que é o erro chato.
   String parecida=tfidf.maisParecido(raw,0.65);
@@ -130,7 +138,46 @@ public final class Motor{
    return montarTexto(tema,n);}
   return null;}
  /** Pesquisa cortando palavras: fonte vira corpus pra montar depois. */
- public int aprenderPesquisa(String texto){return montador.aprenderTexto(texto);}
+ public int aprenderPesquisa(String texto){
+  blocos.aprenderTexto(texto,dicionario);
+  return montador.aprenderTexto(texto);}
+ /** 10.8 tabu de blocos: mostra como ele entendeu a frase —
+  * bloco de intencao, bloco de memoria e cada palavra com sua
+  * classe encaixando (ou nao) na seguinte, tipo Scratch. */
+ public String analisarBlocos(String raw){
+  String frase=raw==null?"":raw.trim();
+  String t=Normalizador.canonico(frase);
+  for(String prefixo:new String[]{"!blocos ","blocos ","tabu ",
+   "mostra os blocos ","como voce entendeu ","como vc entendeu "})
+   if(t.startsWith(prefixo)){frase=frase.substring(prefixo.length()).trim();break;}
+  if(Normalizador.canonico(frase).equals("blocos")
+   ||Normalizador.canonico(frase).equals("tabu")
+   ||frase.length()==0){
+   java.util.List<String>turnos=contextoLongo.turnos();
+   frase=turnos.isEmpty()?"eu dormi nada hoje":turnos.get(turnos.size()-1)
+    .replaceFirst("^[ub]:","").trim();}
+  java.util.List<String>memoriaBlocos=new ArrayList<String>();
+  String assunto=contextoLongo.assunto();
+  if(assunto!=null&&assunto.length()>0)memoriaBlocos.add("tema: "+assunto);
+  if(estado.entidade()!=null)memoriaBlocos.add("entidade: "+estado.entidade());
+  if(!memoriaLonga.gostos().isEmpty())
+   memoriaBlocos.add("gosto: "+memoriaLonga.gostos().get(0));
+  String intencao=ehOpiniao(frase)?"opiniao"
+   :Intencao.classificar(frase).name().toLowerCase(Locale.US);
+  String rota=classificarFrase(frase).rota.name().toLowerCase(Locale.US);
+  return blocos.analisar(frase,intencao,rota,memoriaBlocos,
+   dicionario,null).descrever();}
+ /** 10.8 gerar encaixando blocos palavra/classe/intencao/memoria. */
+ public String montarComBlocos(String tema,String intencao){
+  String temaFinal=tema;
+  if(temaFinal==null||temaFinal.trim().length()==0){
+   String assunto=contextoLongo.assunto();
+   temaFinal=assunto!=null&&assunto.length()>0?assunto
+    :(gostos.isEmpty()?null:gostos.get(0));}
+  java.util.List<String>todosGostos=new ArrayList<String>(gostos);
+  todosGostos.addAll(memoriaLonga.gostos());
+  double nota=temaFinal==null?0:notaOpiniao(temaFinal);
+  return blocos.gerar(temaFinal,intencao,todosGostos,nota);}
  /** Palavras do dicionario que puxam o tema (significado + categoria). */
  private java.util.List<String>extrasDoTema(String tema){
   java.util.List<String>extras=new ArrayList<String>();

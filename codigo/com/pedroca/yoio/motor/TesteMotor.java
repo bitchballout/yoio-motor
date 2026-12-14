@@ -473,6 +473,50 @@ public final class TesteMotor{
   checar(combinado!=null&&combinado.tamanhoCorpus()>mkf.tamanhoCorpus()
    &&combinado.makeSentence(50,0.7,15,4,16)!=null,
    "10.7 Markovify combina modelos locais");
+  // 10.8 tabu de blocos tipo Scratch: palavra/classe/intencao/memoria
+  Motor tb=new Motor();
+  tb.aprenderFrase("eu dormi nada hoje e acordei cansado");
+  tb.aprenderFrase("a musica nova tocou a noite inteira");
+  tb.aprenderGosto("hyperpop");
+  String quadro=tb.analisarBlocos("eu dormi nada hoje");
+  System.out.println("10.8 quadro:\n"+quadro);
+  checar(quadro.contains("[sujeito eu]")&&quadro.contains("[verbo dormi]")
+   &&quadro.contains("[objeto nada]")&&quadro.contains("[tempo hoje]")
+   &&quadro.contains("encaixes: 3/3"),
+   "10.8 blocos classificam e encaixam a frase");
+  checar(quadro.contains("[intencao")&&quadro.contains("[memoria"),
+   "10.8 bloco de intencao e de memoria no tabu");
+  checar(Blocos.encaixa(Blocos.Classe.SUJEITO,Blocos.Classe.VERBO)
+   &&Blocos.encaixa(Blocos.Classe.VERBO,Blocos.Classe.OBJETO)
+   &&!Blocos.encaixa(Blocos.Classe.SUJEITO,Blocos.Classe.SUJEITO)
+   &&!Blocos.encaixa(Blocos.Classe.TEMPO,Blocos.Classe.TEMPO),
+   "10.8 encaixe so entre classes compativeis");
+  checar(tb.blocos.classificar("SOPHIE",tb.dicionario,false)
+     ==Blocos.Classe.ENTIDADE
+   &&tb.blocos.classificar("quem",tb.dicionario,true)
+     ==Blocos.Classe.PERGUNTA
+   &&tb.blocos.classificar("blorpf",tb.dicionario,false)
+     ==Blocos.Classe.DESCONHECIDA,
+   "10.8 entidade, pergunta e desconhecida tem bloco proprio");
+  String gerada=tb.montarComBlocos("musica","conversa");
+  System.out.println("10.8 gerada por blocos: "+gerada);
+  checar(gerada!=null&&gerada.length()>8&&gerada.endsWith(".")
+   &&Normalizador.canonico(gerada).contains("musica"),
+   "10.8 gera frase encaixando blocos com o tema");
+  String opiniaoBlocos=tb.montarComBlocos("hyperpop","opiniao");
+  System.out.println("10.8 opiniao por blocos: "+opiniaoBlocos);
+  checar(opiniaoBlocos!=null
+   &&(opiniaoBlocos.contains("bom")||opiniaoBlocos.contains("ruim")),
+   "10.8 opiniao por blocos diz bom ou ruim");
+  // tabu aprende e persiste junto do contexto
+  Motor tb2=new Motor();
+  tb2.desserializarContexto(tb.serializarContexto());
+  checar(tb2.blocos.tamanhoTabu()>=tb.blocos.tamanhoTabu()-2
+   &&tb2.montarComBlocos("musica","conversa")!=null,
+   "10.8 tabu persiste e volta montando");
+  checar(tb.responderLocal("mostra os blocos")!=null
+   &&tb.responderLocal("mostra os blocos").contains("tabu"),
+   "10.8 pedir os blocos mostra o tabuleiro");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
