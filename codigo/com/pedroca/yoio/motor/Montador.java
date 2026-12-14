@@ -92,6 +92,11 @@ public final class Montador{
   Integer n=c.get(v);c.put(v,n==null?1:n+1);}
 
  public int tamanhoCorpus(){return corpus.size();}
+ /** Frases do corpus (cópia) p/ Markovify local montar do mesmo material. */
+ public List<String>frasesCorpus(){
+  List<String>out=new ArrayList<String>();
+  for(List<String>w:corpus)out.add(juntar(w));
+  return out;}
  public int vocabulario(){return freq.size();}
  /** Palavra já vista no corpus (conversa/pesquisa cortada)? */
  public boolean conhece(String palavra){

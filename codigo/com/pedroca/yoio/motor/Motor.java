@@ -313,6 +313,23 @@ public final class Motor{
   dicionario.ensinar(p,d,"wikcionario","");
   montador.aprender(p+" "+d);
   markov.aprender(p+" "+d);}
+ private Markovify markovifyCache=null;private int markovifyCorpus=-1;
+ /** 10.7 Markovify estilo local (sem API): cadeia state_size=2 do
+  * corpus do Montador, make_sentence com rejeição por overlap.
+  * Com tema, tenta começar pela palavra do tema. */
+ public String montarMarkovify(String tema){
+  semearDicionario();
+  int n=montador.tamanhoCorpus();
+  if(markovifyCache==null||markovifyCorpus!=n){
+   Markovify mk=new Markovify(2);
+   for(String frase:montador.frasesCorpus())mk.aprender(frase);
+   markovifyCache=mk;markovifyCorpus=n;}
+  String g=null;
+  if(tema!=null&&tema.trim().length()>0)
+   g=markovifyCache.makeSentenceWithStart(tema.trim().split(" ")[0],30);
+  if(g==null)g=markovifyCache.makeSentence(40,0.5,8,5,16);
+  if(g==null)g=markovifyCache.makeShortSentence(140);
+  return g;}
  /** Depois de aprender o sentido, Markov gera texto com a palavra. */
  public String montarComPalavra(String palavra){
   if(palavra==null||palavra.trim().length()==0)return null;

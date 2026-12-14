@@ -2,6 +2,8 @@ package com.pedroca.yoio.motor;
 import java.util.*;
 /**
  * 10.6: inteligência de regra pra identificar a frase ANTES de agir.
+ * 10.7: flexão comum é conhecida — "eu dormi nada" é conversa,
+ * não vai ao Wikcionário pesquisar dormi/nada.
  * Três rotas, decididas por sinais com peso (sem IA, sem LLM):
  *
  *  PESQUISAR — pergunta/fato/notícia/entidade: vai pra pesquisa web.
@@ -45,7 +47,8 @@ public final class ClassificadorFrase{
   "aqui","ali","la","ai","agora","hoje","ontem","amanha","sempre","nunca","ja","ainda","tambem",
   "muito","muita","muitos","muitas","pouco","pouca","mais","menos","bem","mal","so","apenas",
   "sim","nao","talvez","quase","logo","cedo","tarde","noite","dia","manha","vez","vezes",
-  "tudo","nada","algo","alguem","ninguem","cada","outro","outra","outros","outras","mesmo","mesma",
+  "tudo","nada","todo","toda","todos","todas","inteiro","inteira","qualquer",
+  "nenhum","nenhuma","algum","alguma","tanto","tanta","tantos","tantas","algo","alguem","ninguem","cada","outro","outra","outros","outras","mesmo","mesma",
   "coisa","coisas","treco","negocio","tipo","jeito","forma","parte","lado","frente","tras","cima","baixo",
   "dentro","fora","perto","longe","junto","sozinho","sozinha","serio","verdade","mentira",
   // ser/estar/ter/ir e verbos do dia a dia (infinitivo; flexão resolve)
@@ -58,6 +61,8 @@ public final class ClassificadorFrase{
   "ler","jogar","brincar","comer","beber","dormir","acordar","trabalhar","estudar","morar","viver",
   "comprar","vender","pagar","ganhar","perder","abrir","fechar","ligar","desligar","usar","mexer",
   "ajudar","cuidar","esperar","procurar","achar","encontrar","buscar","pesquisar","mandar","enviar",
+  "subir","descer","seguir","servir","vestir","repetir","preferir","oferecer",
+  "agradecer","sonhar","descansar","cochilar","bocejar","acordar","levantar","deitar",
   "cagar","mijar","peidar","vomitar","tossir","espirrar","bocejar","roncar","chorar","rir","sorrir","gritar","cantar","dancar","correr","andar","sentar","levantar","cair",
   "machucar","doer","curar","sarar","quebrar","consertar","arrumar","baguncar","limpar","sujar",
   "mudar","trocar","virar","crescer","nascer","morrer","existir","acontecer","parecer","funcionar",
@@ -90,17 +95,37 @@ public final class ClassificadorFrase{
   "yoio","bot","regra","regras","cerebro","memoria","dicionario","vocabulario","markov","motor",
   "pesquisa","pergunta","resposta","palavra","frase","texto","historia","poema","comando","ajuda",
   "quiz","teste","treino","jogo","nivel","ponto","pontos","versao","atualizacao","download",
+  "sono","cansaco","fome","sede","vontade","preguica","descanso","almoco","janta",
+  "lanche","banho","cama","cobertor","travesseiro","soneca","cochilo","madrugada",
   "brasil","brasileiro","portugues","ingles","pais","idioma","mundo","terra","ceu","mar","rio"));
 
+ // Flexões irregulares/comuns que o corte de sufixo não resolve:
+ // durmo (dormir), tinha (ter), disse (dizer), veio (vir)...
+ private static final Set<String>FLEXOES=new HashSet<String>(Arrays.asList(
+  "durmo","durma","durmam","tinha","tinham","tive","teve","tiveram","disse","disseram",
+  "veio","vieram","vinha","vinham","dava","davam","dei","deu","deram","soube","souberam",
+  "quis","quiseram","pude","puderam","trouxe","trouxeram","fiz","fez","fizeram","fui",
+  "foi","foram","era","eram","sou","sao","estou","esta","estao","tava","tavam","vou",
+  "vai","vao","sei","vejo","ouco","digo","faco","peco","consigo","sigo","quero","posso",
+  "ponho","pus","pos","punha","mantenho","venho","tenho","tens","tem","temos","haja",
+  "houve","dormi","comi","bebi","vivi","sai","cai","ri","vi","li","ouvi","pedi","senti"));
  private static final String[]SUFIXOS={
-  "ando","endo","indo","ado","ido","ada","ida","ados","idas","ou","ei","amos","aram","ava","avam",
-  "ia","iam","ar","er","ir","a","e","o","as","es","am","em","ou","eu","iu","ando","mente",
-  "inho","inha","inhos","inhas","ao","oes","ais","eis","os","s"};
+  // gerúndio/particípio
+  "ando","endo","indo","ado","ido","ada","ida","ados","idas","adas","idas",
+  // passado: dormi/comi/falei, dormiu/comeu/falou, dormimos, dormiram...
+  "i","ei","ou","eu","iu","amos","emos","imos","aram","eram","iram","aste","este","iste",
+  "astes","estes","istes","ava","avam","ia","iam",
+  // subjuntivo/condicional/futuro: dormisse, falasse, dormiria, falarei
+  "asse","esse","isse","assem","essem","issem","aria","eria","iria","ariam","eriam","iriam",
+  "arei","erei","irei","ara","era","ira","ar","er","ir",
+  // presente e plural/diminutivo/advérbio
+  "a","e","o","as","es","is","am","em","ais","eis","mente","inho","inha","inhos","inhas",
+  "ao","oes","oso","osa","osos","osas","avel","ivel","os","s"};
 
  /** Conhecida direto, por flexão ou por radical curto. */
  static boolean conhecida(String w,Conhece conhece){
   if(w==null||w.length()<4)return true;
-  if(COMUNS.contains(w))return true;
+  if(COMUNS.contains(w)||FLEXOES.contains(w))return true;
   if(conhece!=null&&conhece.conhece(w))return true;
   // flexão: compre-i/compr-ando -> comprar; cas-as -> casa
   for(String suf:SUFIXOS){
@@ -153,7 +178,7 @@ public final class ClassificadorFrase{
   // ---- sinais de conversa (não pesquisar) ----
   if(t.matches("^(oi|ola|opa|bom dia|boa tarde|boa noite|valeu|obrigado|obrigada|tchau|beleza|serio|nossa|eita|affs|mds|kkk+|ata|aham|entendi|sim|nao|ok|blz)( .{0,20})?$")){
    conversa+=5;motivo.append("saudacao/reacao; ");}
-  if(t.matches("^(eu|to|estou|tava|vou|quero|preciso|penso|pensando|acho|sinto|fiquei|comprei|fui|vi|ouvi|sonhei|acordei)\\b.*")
+  if(t.matches("^(eu|to|estou|tava|vou|quero|preciso|penso|pensando|acho|sinto|fiquei|comprei|fui|vi|ouvi|sonhei|acordei|dormi|comi|bebi|trabalhei|estudei|joguei)\\b.*")
      ||contem(t,"pensando em","meu nome","me chamo","gosto de","nao gosto","odeio","meu aniversario",
         "moro em","tenho anos","minha favorita","meu favorito","to cansado","to feliz","to triste",
         "to cagando","me machuquei","quero criar","vou criar","sonhei")){

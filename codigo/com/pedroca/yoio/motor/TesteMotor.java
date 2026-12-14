@@ -392,6 +392,87 @@ public final class TesteMotor{
   System.out.println("10.6 markov com palavra nova: "+montada);
   checar(montada!=null&&Normalizador.canonico(montada).contains("xablau"),
    "10.6 Markov gera texto com a palavra aprendida");
+  // 10.7 flexao comum conhecida: "eu dormi nada" conversa natural,
+  // nao pesquisa dormi/nada no Wikcionario
+  String[]conversas={"eu dormi nada","nao dormi nada hoje","dormi mal essa noite",
+   "eu comi nada hoje","tava dormindo agora","dormiu bem?","eu tinha sono",
+   "disse que vinha hoje","veio cansado pra casa","to com muito sono",
+   "acordei cedo e trabalhei o dia todo","ela dormiria ate tarde",
+   "se eu dormisse mais eu ficava bem","amanha eu dormirei cedo"};
+  for(String frase:conversas){
+   ClassificadorFrase.Resultado r=cls.classificarFrase(frase);
+   System.out.println("10.7 conversa: "+frase+" -> "+r);
+   checar(r.rota==ClassificadorFrase.Rota.CONVERSAR
+    &&r.desconhecidas.isEmpty(),"10.7 conversa sem dicionario: "+frase);}
+  // palavra de verdade desconhecida continua indo ao Wikcionario
+  checar(cls.classificarFrase("comprei um blorpf ontem").rota
+   ==ClassificadorFrase.Rota.PALAVRA,"10.7 desconhecida real ainda aprende");
+  // 10.7 autonomia: falar sozinho sem spam + monologo !sozinho
+  long agora=100000000L;
+  checar(Autonomia.podeAgendar(true,agora,0,"eu dormi nada",false),
+   "10.7 follow-up agenda apos conversa");
+  checar(!Autonomia.podeAgendar(true,agora,agora-1000,"eu dormi nada",false),
+   "10.7 cooldown anti-spam");
+  checar(!Autonomia.podeAgendar(true,agora,0,"!senha",false)
+   &&!Autonomia.podeAgendar(true,agora,0,"to com dor",false)
+   &&!Autonomia.podeAgendar(false,agora,0,"eu dormi nada",false),
+   "10.7 nao fala sozinho apos comando/dor/desligado");
+  checar(Autonomia.podeEnviar(true,agora,0,5,5,true,true,false,false)
+   &&!Autonomia.podeEnviar(true,agora,0,5,6,true,true,false,false)
+   &&!Autonomia.podeEnviar(true,agora,0,5,5,true,true,false,true),
+   "10.7 silencio de verdade ou cancela");
+  checar(Boolean.TRUE.equals(Autonomia.interpretarSozinho("!sozinho liga",false))
+   &&Boolean.FALSE.equals(Autonomia.interpretarSozinho("!sozinho desliga",true))
+   &&Boolean.TRUE.equals(Autonomia.interpretarSozinho("!sozinho",false))
+   &&Boolean.FALSE.equals(Autonomia.interpretarSozinho("para de falar sozinho",true))
+   &&Autonomia.interpretarSozinho("eu dormi nada",false)==null
+   &&Autonomia.ehStatusSozinho("!sozinho status"),
+   "10.7 comando !sozinho liga/desliga");
+  checar(Autonomia.cicloDePesquisa(1)&&!Autonomia.cicloDePesquisa(2)
+   &&Autonomia.cicloDePesquisa(4)
+   &&Autonomia.podeMonologar(true,true,true,false,0)
+   &&!Autonomia.podeMonologar(true,true,true,false,Autonomia.MONOLOGO_MAX_SESSAO),
+   "10.7 monologo pesquisa em ciclo e tem teto");
+  checar(Autonomia.limpar("  uma frase   montada pelo markov  ",null)
+     .equals("uma frase montada pelo markov")
+   &&Autonomia.limpar("oi",null)==null,
+   "10.7 texto autonomo limpo e curto");
+  checar(!Autonomia.natural("dormi flexao de dormir que adormeceu que caiu no sono")
+   &&!Autonomia.natural("Nada | dormi flexão de dormir")
+   &&!Autonomia.natural("\u201cdormi\u201d: Flexão de dormir.")
+   &&Autonomia.natural("dormi nada essa noite e acordei cansado pra caramba")
+   &&Autonomia.limpar("nada se ve pouco se fala bastante se sente sentidos atribuidos",null)==null,
+   "10.7 Markov visivel natural, sem verbete cru");
+  // 10.7 Markovify estilo local, sem API morta
+  Markovify mkf=new Markovify(2,42L);
+  String[]corpusMk={"eu dormi nada essa noite e acordei cansado",
+   "eu dormi cedo essa noite e acordei bem disposto",
+   "a musica nova tocou a noite inteira na minha cabeca",
+   "a musica velha tocou cedo e eu lembrei de tudo",
+   "o sonho estranho voltou quando eu fechei os olhos",
+   "o sonho bom ficou guardado na memoria da noite",
+   "minha cabeca nao para de pensar nessa lore nova",
+   "minha memoria guarda a lore velha com carinho"};
+  for(String fraseCorpus:corpusMk)mkf.aprender(fraseCorpus);
+  String fraseMk=mkf.makeSentence(50,0.7,15,4,16);
+  System.out.println("10.7 markovify: "+fraseMk);
+  checar(fraseMk!=null&&Autonomia.natural(fraseMk)
+   &&mkf.aceita(Montador.palavras(fraseMk),0.7,15),
+   "10.7 Markovify local gera sem copiar");
+  String comInicio=mkf.makeSentenceWithStart("musica",50);
+  System.out.println("10.7 markovify inicio: "+comInicio);
+  checar(comInicio!=null
+   &&Normalizador.canonico(comInicio).contains("musica"),
+   "10.7 Markovify comeca pela palavra dada");
+  Markovify outro=new Markovify(2,7L);
+  outro.aprender("o gato dormiu no sofa a tarde inteira");
+  outro.aprender("o gato acordou cedo e pediu comida");
+  outro.aprender("a tarde inteira passou devagar na sala");
+  Markovify combinado=Markovify.combinar(
+   java.util.Arrays.asList(mkf,outro),new double[]{1.0,1.0});
+  checar(combinado!=null&&combinado.tamanhoCorpus()>mkf.tamanhoCorpus()
+   &&combinado.makeSentence(50,0.7,15,4,16)!=null,
+   "10.7 Markovify combina modelos locais");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
