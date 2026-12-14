@@ -3,21 +3,49 @@ import java.util.*;
 /**
  * Memória que não esquece: serializa o aprendido para guardar
  * entre aberturas do app (SharedPreferences no Android).
+ * 10.5: teto de frases/gostos e dedupe canonico (mesma frase com
+ * acento/caixa diferente nao duplica), serializacao limitada aos
+ * itens mais novos pra preferencia nao inchar sem fim.
  */
 public final class MemoriaPersistente{
+ public static final int MAX_FRASES=2000;
+ public static final int MAX_GOSTOS=500;
+ public static final int MAX_CHARS=250000;
  private final List<String> frases=new ArrayList<String>();
+ private final Set<String> frasesChaves=new HashSet<String>();
  private final List<String> gostos=new ArrayList<String>();
  private final Map<String,String> ensinados=new LinkedHashMap<String,String>();
- public void lembrarFrase(String f){ if(f!=null&&f.trim().length()>2&&!frases.contains(f.trim())) frases.add(f.trim()); }
- public void lembrarGosto(String g){ if(g!=null&&g.trim().length()>0&&!gostos.contains(g.trim())) gostos.add(g.trim()); }
+ public void lembrarFrase(String f){
+  if(f==null||f.trim().length()<=2)return;
+  String t=f.trim(), chave=Normalizador.canonico(t);
+  if(chave.length()==0||frasesChaves.contains(chave))return;
+  frases.add(t);frasesChaves.add(chave);
+  while(frases.size()>MAX_FRASES){
+   String velha=frases.remove(0);
+   frasesChaves.remove(Normalizador.canonico(velha));}}
+ public void lembrarGosto(String g){
+  if(g==null||g.trim().length()==0)return;
+  String t=g.trim(), chave=Normalizador.canonico(t);
+  for(String x:gostos)if(Normalizador.canonico(x).equals(chave))return;
+  gostos.add(t);
+  while(gostos.size()>MAX_GOSTOS)gostos.remove(0);}
  public void ensinar(String palavra,String significado){ ensinados.put(palavra,significado); }
+ public void limpar(){frases.clear();frasesChaves.clear();gostos.clear();ensinados.clear();}
  public List<String> frases(){ return frases; }
  public List<String> gostos(){ return gostos; }
  public Map<String,String> ensinados(){ return ensinados; }
  public String serializar(){
+  // mais novos primeiro no corte; ordem cronologica no texto final
+  List<String> linhas=new ArrayList<String>();
+  int total=0;
+  for(int i=frases.size()-1;i>=0;i--){
+   String linha="F\t"+limpar(frases.get(i))+"\n";
+   if(total+linha.length()>MAX_CHARS)break;
+   linhas.add(linha);total+=linha.length();}
+  Collections.reverse(linhas);
   StringBuilder sb=new StringBuilder();
-  for(String f:frases) sb.append("F\t").append(limpar(f)).append("\n");
-  for(String g:gostos) sb.append("G\t").append(limpar(g)).append("\n");
+  for(String linha:linhas)sb.append(linha);
+  for(String g:gostos)sb.append("G\t").append(limpar(g)).append("\n");
   for(Map.Entry<String,String>e:ensinados.entrySet())
    sb.append("E\t").append(limpar(e.getKey())).append("\t").append(limpar(e.getValue())).append("\n");
   return sb.toString();}

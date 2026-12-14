@@ -37,9 +37,30 @@ public final class Qna{
    if(lista==null){lista=new ArrayList<Integer>();indice.put(w,lista);}
    lista.add(novoIdx);}
   for(String w:tf.keySet()){
-   Integer n=df.get(w);df.put(w,n==null?1:n+1);}}
+   Integer n=df.get(w);df.put(w,n==null?1:n+1);}
+  podarSePreciso();}
 
  public int tamanho(){return perguntas.size();}
+ public static final int MAX_PARES=1000;
+ /** Apaga todos os pares (esquece tudo). */
+ public void limpar(){
+  perguntas.clear();respostas.clear();tfs.clear();df.clear();
+  pesos.clear();indice.clear();porChave.clear();ultimoIdx=-1;}
+ /** Teto de pares: sai o bloco mais velho e os indices renascem. */
+ private void podarSePreciso(){
+  if(perguntas.size()<=MAX_PARES)return;
+  int tirar=perguntas.size()-MAX_PARES+100;
+  for(int i=0;i<tirar;i++){
+   perguntas.remove(0);respostas.remove(0);tfs.remove(0);pesos.remove(0);}
+  df.clear();indice.clear();porChave.clear();ultimoIdx=-1;
+  for(int i=0;i<perguntas.size();i++){
+   porChave.put(Normalizador.canonico(perguntas.get(i)),i);
+   for(String w:tfs.get(i).keySet()){
+    Integer n=df.get(w);df.put(w,n==null?1:n+1);
+    if(w.length()<=2||perguntaGenerica(w))continue;
+    List<Integer> lista=indice.get(w);
+    if(lista==null){lista=new ArrayList<Integer>();indice.put(w,lista);}
+    lista.add(i);}}}
 
  private double idf(String w){
   Integer n=df.get(w);
@@ -137,6 +158,20 @@ public final class Qna{
    sb.append(perguntas.get(i).replace("\t"," ").replace("\n"," "))
      .append("\t").append(respostas.get(i).replace("\t"," ").replace("\n"," "))
      .append("\t").append(pesos.get(i)).append("\n");
+  return sb.toString();}
+ /** Serializa so os pares mais novos, com teto de pares e chars. */
+ public String serializarLimite(int maxPares,int maxChars){
+  List<String> linhas=new ArrayList<String>();
+  int total=0;
+  for(int i=perguntas.size()-1;i>=0&&linhas.size()<maxPares;i--){
+   String linha=perguntas.get(i).replace("\t"," ").replace("\n"," ")
+    +"\t"+respostas.get(i).replace("\t"," ").replace("\n"," ")
+    +"\t"+pesos.get(i)+"\n";
+   if(total+linha.length()>maxChars)continue;
+   linhas.add(linha);total+=linha.length();}
+  Collections.reverse(linhas);
+  StringBuilder sb=new StringBuilder();
+  for(String linha:linhas)sb.append(linha);
   return sb.toString();}
  public void desserializar(String dados){
   if(dados==null)return;

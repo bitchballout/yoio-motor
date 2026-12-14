@@ -18,7 +18,12 @@ public final class Motor{
  public final Estilo estilo=new Estilo();
  public final Ocorridos ocorridos=new Ocorridos();
  private final List<String>gostos=new ArrayList<String>();
- public void aprenderGosto(String gosto){if(gosto!=null&&gosto.trim().length()>0)gostos.add(gosto.trim());}
+ public void aprenderGosto(String gosto){
+  if(gosto==null||gosto.trim().length()==0)return;
+  String g=gosto.trim(), chave=Normalizador.canonico(g);
+  for(String x:gostos)if(Normalizador.canonico(x).equals(chave))return;
+  gostos.add(g);while(gostos.size()>200)gostos.remove(0);}
+ public List<String> gostos(){return new ArrayList<String>(gostos);}
  public void aprenderFrase(String frase){markov.aprender(frase);
   // Fato pessoal e memoria, nao material de montagem ("meu nome e X"
   // viraria verso torto): corpus do montador so recebe conversa/pesquisa.
@@ -27,7 +32,33 @@ public final class Motor{
    &&!cf.startsWith("moro em")&&!cf.startsWith("gosto de")
    &&!cf.startsWith("nao gosto de"))montador.aprender(frase);tfidf.adicionar(frase);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);memoriaLonga.extrairFato(frase);contextoLongo.observar(frase);estado.observar(frase);}
  /** Par ensinado (conversa/correção/pesquisa confirmada) pro QnA responder depois. */
- public void aprenderPar(String pergunta,String resposta){qna.ensinar(pergunta,resposta);montador.aprender(resposta);}
+ public void aprenderPar(String pergunta,String resposta){
+  qna.ensinar(pergunta,resposta);montador.aprender(resposta);
+  String tema=estado.entidade()!=null?estado.entidade():contextoLongo.assunto();
+  if(tema!=null&&tema.length()>0)contexto.lembrar(tema,resposta);}
+ /** Resposta do bot entra no contexto (peso menor) e aquece o tema. */
+ public void aprenderResposta(String resposta){
+  if(resposta==null||resposta.trim().length()==0)return;
+  contextoLongo.observarResposta(resposta);
+  String quente=contextoLongo.assunto();
+  if(quente.length()>0)estado.definirTema(quente);}
+ /** Entidade vinda do app (topico exato da pesquisa/nome minusculo). */
+ public void definirEntidade(String entidade){estado.definirEntidade(entidade);}
+ /** Contexto+slot+fatos viram texto unico pra persistir no app. */
+ public String serializarContexto(){
+  return contextoLongo.serializar()+estado.serializar()+memoriaLonga.serializar();}
+ public void desserializarContexto(String dados){
+  if(dados==null||dados.length()==0)return;
+  contextoLongo.desserializar(dados);
+  estado.desserializar(dados);
+  memoriaLonga.desserializar(dados);
+  for(String g:memoriaLonga.gostos())aprenderGosto(g);}
+ public void esquecerGostos(){
+  gostos.clear();memoriaLonga.esquecer("gostos");memoriaLonga.esquecer("nao_gostos");}
+ /** Esquece conversa/fatos/pares; dicionario e corpus de montagem ficam. */
+ public void esquecerContextoMemoria(){
+  qna.limpar();contextoLongo.limpar();estado.limpar();
+  contexto.limpar();memoriaLonga.limpar();gostos.clear();}
  /** Resposta local, ou null quando precisa pesquisar fora. */
  public String responderLocal(String raw){
   estilo.observar(raw);
@@ -245,6 +276,14 @@ public final class Motor{
   String resolvida=estado.resolverPronome(raw);
   if(!resolvida.equals(raw)&&!Normalizador.canonico(resolvida).equals(Normalizador.canonico(raw)))
    return resolvida;
+  // Sem entidade no slot, pronome ainda pode apontar pro tema quente
+  String tPron=Normalizador.canonico(raw);
+  if(tPron.matches(".*\\b(ela|ele|dela|dele|isso|disso|nisso)\\b.*")
+     &&contextoLongo.assunto().length()>0){
+   String tema=java.util.regex.Matcher.quoteReplacement(contextoLongo.assunto());
+   String trocada=tPron.replaceAll("\\b(dela|dele|disso|nisso)\\b","de "+tema)
+    .replaceAll("\\b(ela|ele|isso)\\b",tema);
+   if(!trocada.equals(tPron))return trocada;}
   String follow=contextoLongo.expandirFollowUp(raw);
   if(follow!=null)return follow;
   follow=contexto.consultaFollowUp(raw);

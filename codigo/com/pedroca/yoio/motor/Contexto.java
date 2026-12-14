@@ -10,5 +10,6 @@ public final class Contexto{
   if(t.matches("mais|continua|continua isso|porque|por que|explica melhor|e ele|e ela|e isso")
      &&ultimoAssunto.length()>2)return ultimoAssunto+" "+t;
   return null;}
+ public void limpar(){ultimoAssunto="";ultimaResposta="";}
  public String ultimoAssunto(){return ultimoAssunto;}
  public String ultimaResposta(){return ultimaResposta;}}

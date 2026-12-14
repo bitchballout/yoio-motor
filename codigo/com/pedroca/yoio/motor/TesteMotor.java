@@ -337,6 +337,28 @@ public final class TesteMotor{
   System.out.println("opiniao hyperpop montada: "+opHyper);
   checar(opHyper!=null&&Normalizador.canonico(opHyper).contains("bom"),
    "tema aprendido bom monta opiniao bom");
+  // 10.5 contexto/memoria: pronome, fatos em lista, persistencia
+  Motor ctx=new Motor();
+  ctx.aprenderFrase("quem foi a SOPHIE");
+  checar("quando SOPHIE morreu".equals(ctx.consultaPesquisa("quando ela morreu?")),
+   "10.5 pronome ela resolve pra SOPHIE");
+  checar(ctx.consultaPesquisa("qual o album dela").contains("de SOPHIE"),
+   "10.5 dela vira de SOPHIE");
+  Motor fatos=new Motor();
+  fatos.aprenderFrase("meu nome e Pedro e gosto de hyperpop");
+  fatos.aprenderFrase("gosto de pizza");
+  fatos.aprenderFrase("nao gosto de jilo");
+  fatos.aprenderFrase("tenho 14 anos");
+  fatos.aprenderFrase("minha comida favorita e pizza");
+  checar("pedro".equals(fatos.memoriaLonga.fato("nome")),"10.5 nome limpo");
+  checar(fatos.memoriaLonga.gostos().size()==2,"10.5 gostos em lista");
+  checar(fatos.memoriaLonga.naoGostos().size()==1,"10.5 nao-gostos em lista");
+  checar("14".equals(fatos.memoriaLonga.fato("idade")),"10.5 idade");
+  Motor restauradoCtx=new Motor();
+  restauradoCtx.desserializarContexto(ctx.serializarContexto());
+  checar("SOPHIE".equals(restauradoCtx.estado.entidade()),"10.5 entidade persiste");
+  checar("quando SOPHIE morreu".equals(restauradoCtx.consultaPesquisa("quando ela morreu")),
+   "10.5 pronome resolve apos reabrir");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
