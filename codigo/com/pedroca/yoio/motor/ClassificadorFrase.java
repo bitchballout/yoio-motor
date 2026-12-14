@@ -91,6 +91,7 @@ public final class ClassificadorFrase{
   "eita","uai","oxe","aff","affs","mds","kkk","kkkk","haha","ata","aham","entendi","entendeu",
   "sla","sei","la","tipo","assim","ne","ta","to","tava","vou","vai","vamos","bora","partiu",
   "divo","diva","mana","amg","vei","cara","mano","galera","pessoal","papo","reto","aura","farmar",
+  "fofo","fofa","fofinho","fofinha","kawaii","kawaiizinho","kawaiizinha","lindo","linda","gracinha","cute",
   "lore","vibe","crush","ship","chance","sorte","azar","senha","conta","nome","idade","aniversario",
   "yoio","bot","regra","regras","cerebro","memoria","dicionario","vocabulario","markov","motor",
   "pesquisa","pergunta","resposta","palavra","frase","texto","historia","poema","comando","ajuda",

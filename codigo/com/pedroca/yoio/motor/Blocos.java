@@ -71,7 +71,9 @@ public final class Blocos{
   "nova","velho","velha","estranho","estranha","enorme","bonito",
   "bonita","divo","diva","dificil","facil","certo","errado","melhor",
   "pior","grande","pequeno","pequena","forte","fraco","louco","louca",
-  "disposto","disposta","acordado","acordada","sozinho","sozinha");
+  "disposto","disposta","acordado","acordada","sozinho","sozinha",
+  "fofo","fofa","fofinho","fofinha","kawaii","kawaiizinho","kawaiizinha",
+  "lindo","linda","gracinha","cuti","cute","querido","querida");
  private static final Set<String>VERBOS=conj("dormi","dormiu","durmo",
   "dorme","dormir","comi","comeu","como","come","comer","quero","quer",
   "queria","vou","vai","fui","foi","era","sou","estou","estava","to",
@@ -131,6 +133,21 @@ public final class Blocos{
  public int tamanhoTabu(){
   int n=0;for(Map<String,Integer>p:pool.values())n+=p.size();return n;}
  // ---------- classe de cada bloco ----------
+ /** Diminutivo de qualidade conhecida: fofinho<-fofo,
+  * bonitinha<-bonita, kawaiizinho<-kawaii. So vira qualidade se a
+  * base for qualidade conhecida (carrinho continua objeto). */
+ static boolean ehDiminutivoDeQualidade(String w){
+  if(w==null)return false;
+  for(String sufixo:new String[]{"zinho","zinha","inho","inha"}){
+   if(w.endsWith(sufixo)&&w.length()>sufixo.length()+2){
+    String base=w.substring(0,w.length()-sufixo.length());
+    if(QUALIDADES.contains(base)||QUALIDADES.contains(base+"o")
+     ||QUALIDADES.contains(base+"a")||QUALIDADES.contains(base+"e"))
+     return true;}}
+  return false;}
+ static boolean ehQualidade(String w){
+  return w!=null&&(QUALIDADES.contains(w)
+   ||ehDiminutivoDeQualidade(w));}
  /** Classe da palavra: dicionario manda, depois lexicos, depois
   * forma da palavra (sufixo), depois o que ele ja viu encaixar. */
  public Classe classificar(String original,Dicionario dic,
@@ -151,7 +168,8 @@ public final class Blocos{
   if(SUJEITOS.contains(w))return Classe.SUJEITO;
   if(NEGACOES.contains(w))return Classe.NEGACAO;
   if(VERBOS.contains(w))return Classe.VERBO;
-  if(QUALIDADES.contains(w))return Classe.QUALIDADE;
+  if(QUALIDADES.contains(w)||ehDiminutivoDeQualidade(w))
+   return Classe.QUALIDADE;
   if(TEMPOS.contains(w))return Classe.TEMPO;
   if(LUGARES.contains(w))return Classe.LUGAR;
   if(LIGACOES.contains(w))return Classe.LIGACAO;
@@ -193,7 +211,8 @@ public final class Blocos{
    case OBJETO:return b==Classe.QUALIDADE||b==Classe.LIGACAO
     ||b==Classe.TEMPO||b==Classe.LUGAR||b==Classe.VERBO;
    case QUALIDADE:return b==Classe.LIGACAO||b==Classe.TEMPO
-    ||b==Classe.OBJETO||b==Classe.LUGAR;
+    ||b==Classe.OBJETO||b==Classe.LUGAR||b==Classe.QUALIDADE
+    ||b==Classe.VERBO;
    case LIGACAO:return b==Classe.SUJEITO||b==Classe.ENTIDADE
     ||b==Classe.OBJETO||b==Classe.VERBO||b==Classe.QUALIDADE
     ||b==Classe.LUGAR||b==Classe.TEMPO||b==Classe.PERGUNTA;
@@ -297,7 +316,8 @@ public final class Blocos{
   for(int tentativa=0;tentativa<12;tentativa++){
    Set<String>usadas=new HashSet<String>();
    List<Bloco>pecas=new ArrayList<Bloco>();
-   String objeto=objetoTema;
+   String qualidadeTema=ehQualidade(objetoTema)?objetoTema:null;
+   String objeto=qualidadeTema==null?objetoTema:null;
    if(objeto==null&&gostos!=null&&!gostos.isEmpty()
     &&random.nextBoolean())
     objeto=Normalizador.canonico(
@@ -309,7 +329,7 @@ public final class Blocos{
    if(objeto2!=null)usadas.add(objeto2);
    String[]par=parVerbo(objeto,usadas);
    usadas.add(par[0]);usadas.add(par[1]);
-   int padrao=opiniao?4:random.nextInt(4);
+   int padrao=qualidadeTema!=null?5:(opiniao?4:random.nextInt(4));
    if(padrao==0){ // [sujeito][verbo][objeto][tempo]
     boolean eu=random.nextBoolean();
     pecas.add(new Bloco(eu?"eu":"ela",Classe.SUJEITO,"tabu"));
@@ -341,6 +361,13 @@ public final class Blocos{
      String[]par2=parVerbo(objeto2,usadas);
      pecas.add(new Bloco("mas",Classe.LIGACAO,"tabu"));
      pecas.add(new Bloco(par2[0],Classe.VERBO,"tabu"));
+     pecas.add(new Bloco(objeto2,Classe.OBJETO,"tabu"));}
+   }else if(padrao==5){ // tema qualidade: [objeto][qualidade][combina][com][objeto2]
+    pecas.add(new Bloco(objeto,Classe.OBJETO,"tabu"));
+    pecas.add(new Bloco(qualidadeTema,Classe.QUALIDADE,"memoria"));
+    pecas.add(new Bloco("combina",Classe.VERBO,"tabu"));
+    if(objeto2!=null){
+     pecas.add(new Bloco("com",Classe.LIGACAO,"tabu"));
      pecas.add(new Bloco(objeto2,Classe.OBJETO,"tabu"));}
    }else{ // opiniao: [tema][e][bom/ruim] porque [verbo][objeto2]
     pecas.add(new Bloco(objeto,Classe.OBJETO,"memoria"));

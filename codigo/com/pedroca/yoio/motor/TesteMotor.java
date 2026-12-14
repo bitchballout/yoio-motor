@@ -517,6 +517,20 @@ public final class TesteMotor{
   checar(tb.responderLocal("mostra os blocos")!=null
    &&tb.responderLocal("mostra os blocos").contains("tabu"),
    "10.8 pedir os blocos mostra o tabuleiro");
+  // frase do Pedro: qualidade empilhada nao e desconhecida
+  Motor tk=new Motor();
+  String quadroK=tk.analisarBlocos("!blocos eu sou kawaiizinho fofinho");
+  System.out.println("blocos kawaii:\n"+quadroK);
+  checar(quadroK.contains("[sujeito eu]")&&quadroK.contains("[verbo sou]")
+   &&quadroK.contains("[qualidade kawaiizinho]")
+   &&quadroK.contains("[qualidade fofinho]")
+   &&quadroK.contains("encaixes: 3/3"),
+   "kawaiizinho fofinho sao qualidades encaixadas");
+  tk.aprenderFrase("eu sou kawaiizinho fofinho");
+  String geradaK=tk.montarComBlocos("kawaiizinho","conversa");
+  System.out.println("montada kawaii: "+geradaK);
+  checar(geradaK!=null&&geradaK.contains("kawaiizinho combina com"),
+   "monta com qualidade como qualidade, nao objeto");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
