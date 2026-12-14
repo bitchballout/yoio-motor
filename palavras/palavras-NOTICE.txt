@@ -1,0 +1,14 @@
+Lista de palavras pt-BR do yoio (assets/palavras-ptbr.txt.gz)
+
+Fonte: pythonprobr/palavras — https://github.com/pythonprobr/palavras
+arquivo palavras.txt, derivado da lista de palavras do corretor
+ortografico do LibreOffice (pt_BR).
+
+Modificacoes feitas pro yoio: filtro pra forma canonica (minuscula,
+sem acento), somente letras a-z, de 4 a 18 letras, sem repetidas
+(261.956 palavras), ordenadas e comprimidas com front-coding+gzip.
+O script que gera o arquivo e tools/gerar-palavras.py no yoio-bot.
+
+Licenca: esta lista (e suas modificacoes) continua sob a Mozilla
+Public License 2.0 (MPL-2.0), texto completo em
+palavras-LICENSE-MPL-2.0.txt. O restante do yoio e MIT.

@@ -16,6 +16,7 @@ public final class Motor{
  public final EstadoDialogo estado=new EstadoDialogo();
  public final Correcao correcao=new Correcao();
  public final Blocos blocos=new Blocos();
+ public final PalavrasPtBr palavrasPtBr=new PalavrasPtBr();
  public final Estilo estilo=new Estilo();
  public final Ocorridos ocorridos=new Ocorridos();
  private final List<String>gostos=new ArrayList<String>();
@@ -350,7 +351,8 @@ public final class Motor{
  public ClassificadorFrase.Resultado classificarFrase(String raw){
   return ClassificadorFrase.classificar(raw,new ClassificadorFrase.Conhece(){
    public boolean conhece(String palavra){
-    return dicionario.buscar(palavra)!=null||montador.conhece(palavra);}});}
+    return dicionario.buscar(palavra)!=null||montador.conhece(palavra)
+     ||palavrasPtBr.conhece(palavra);}});}
  /** Sentido pesquisado no Wikcionário vira aprendizado: entra no
   * dicionário privado e no corpus, pro Markov usar depois. */
  public void aprenderSentido(String palavra,String definicao){

@@ -2,7 +2,7 @@ package com.pedroca.yoio.motor;
 import java.util.*;
 /** Teste rápido do motor, sem Android: java ...TesteMotor */
 public final class TesteMotor{
- public static void main(String[]args){
+ public static void main(String[]args)throws Exception{
   Motor m=new Motor();
   m.dicionario.ensinar("lore","história e contexto de um universo","internet","a lore desse álbum é enorme");
   m.aprenderGosto("hyperpop");
@@ -531,6 +531,22 @@ public final class TesteMotor{
   System.out.println("montada kawaii: "+geradaK);
   checar(geradaK!=null&&geradaK.contains("kawaiizinho combina com"),
    "monta com qualidade como qualidade, nao objeto");
+  // 11.0 lista pt-BR: palavra comum existe, inventada nao
+  Motor tp=new Motor();
+  StringBuilder lista=new StringBuilder("# teste\n");
+  String[] amostra={"abacaxi","biblioteca","computador","dicionario","elefante"};
+  String ant="";
+  for(String w:amostra){int i=0;while(i<ant.length()&&i<w.length()&&ant.charAt(i)==w.charAt(i))i++;
+   lista.append(i).append(w.substring(i)).append("\n");ant=w;}
+  java.io.ByteArrayOutputStream bos=new java.io.ByteArrayOutputStream();
+  java.util.zip.GZIPOutputStream gz=new java.util.zip.GZIPOutputStream(bos);
+  gz.write(lista.toString().getBytes("UTF-8"));gz.close();
+  int n=tp.palavrasPtBr.carregar(new java.io.ByteArrayInputStream(bos.toByteArray()));
+  checar(n==5&&tp.palavrasPtBr.conhece("biblioteca")&&!tp.palavrasPtBr.conhece("blorpf"),
+   "11.0 lista pt-BR carrega front-coded e conhece palavra comum");
+  checar(tp.classificarFrase("eu fui na biblioteca ontem").rota
+     !=ClassificadorFrase.Rota.PALAVRA,
+   "11.0 palavra da lista nao vai pro Wikcionario");
   System.out.println("OK");}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
