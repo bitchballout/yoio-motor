@@ -29,12 +29,26 @@ public final class Giria{
    {"spoiler","revelação antecipada"},{"meme","imagem engraçada que se espalha"},
    {"trend","tendência"},{"edit","montagem de vídeo/foto"},{"fancam","vídeo focado em alguém"},
    {"67","número meme nosso"},{"euem","resposta seca de estranhamento"},
+   {"concordo","palavra de concordar: acho que sim, tu tá certo"},
+   {"concordar","dizer que sim, que a outra pessoa tá certa"},
+   {"ta","tá: concordância curta, tipo ok/fechou"},
+   {"ta bom","concordo, combinado, pode deixar"},
+   {"ta certo","concordo, isso mesmo"},
+   {"fechou","concordância: combinado, tá feito"},
+   {"combinado","concordância: acertado entre a gente"},
+   {"discordo","o contrário de concordo: não acho que sim"},
    {"tô cagando","não tô nem aí"},{"to cagando","não tô nem aí"},
    {"me machuquei","se feriu, precisa de cuidado"},{"socorro","pedido de ajuda urgente"}
   };
   for(String[] p:pares) M.put(p[0],p[1]);
  }
  public static String significado(String palavra){
+  // cru primeiro: o canonico transforma "ta" em "esta" e o tá de
+  // concordar sumia; "tá"/"tá bom" casam aqui antes da troca
+  String cru=Leitura.desalongarFrase(Normalizador.semAcento(palavra)
+   .toLowerCase(java.util.Locale.US).replaceAll("[^a-z0-9 ]"," ")
+   .replaceAll("\\s+"," ").trim());
+  if(M.containsKey(cru))return M.get(cru);
   return M.get(Normalizador.canonico(palavra));
  }
  public static int total(){ return M.size(); }

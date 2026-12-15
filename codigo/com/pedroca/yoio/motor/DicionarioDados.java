@@ -41,6 +41,11 @@ public final class DicionarioDados{
    {"opiniao","jeito de olhar um assunto com memoria","conversa"},
    {"bom","que combina ajuda e guarda sentido","conversa"},
    {"ruim","que quebra sentido e confunde conversa","conversa"},
-   {"conversa","palavra trocada que guarda memoria e assunto","conversa"}};
+   {"conversa","palavra trocada que guarda memoria e assunto","conversa"},
+   {"concordo","palavra de concordar: acho que sim, tu ta certo","conversa"},
+   {"concordar","dizer que sim, que a outra pessoa ta certa","conversa"},
+   {"concordancia","quando os dois acham que sim, acordo na conversa","conversa"},
+   {"ta bom","concordo, combinado, pode deixar","conversa"},
+   {"discordo","o contrario de concordo: nao acho que sim","conversa"}};
   for(String[]p:palavras)d.ensinar(p[0],p[1],p[2],"");}
  private DicionarioDados(){}}

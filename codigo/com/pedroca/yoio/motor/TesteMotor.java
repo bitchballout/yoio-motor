@@ -782,6 +782,56 @@ public final class TesteMotor{
   // dificil (minimax) nunca perde: testa todas as sequencias do usuario
   checar(velhaDificilNuncaPerde(new int[9]),
    "11.6 velha dificil minimax nunca perde em nenhuma sequencia");
+  // 11.7 palavra de concordar: concordo / tá
+  checar(Concordancia.classificar("concordo")==Concordancia.Tipo.CONCORDO,
+   "11.7 concordo e concordancia");
+  checar(Concordancia.classificar("eu concordo contigo")==Concordancia.Tipo.CONCORDO,
+   "11.7 eu concordo contigo e concordancia");
+  checar(Concordancia.classificar("super concordo demais")==Concordancia.Tipo.CONCORDO,
+   "11.7 super concordo demais e concordancia forte");
+  checar(Concordancia.classificar("concordooo")==Concordancia.Tipo.CONCORDO,
+   "11.7 concordooo alongado e concordancia");
+  checar(Concordancia.classificar("tá")==Concordancia.Tipo.TA,
+   "11.7 ta sozinho e concordancia");
+  checar(Concordancia.classificar("ta bom")==Concordancia.Tipo.TA
+   &&Concordancia.classificar("tá certo")==Concordancia.Tipo.TA
+   &&Concordancia.classificar("taaa")==Concordancia.Tipo.TA,
+   "11.7 ta bom/ta certo/taaa sao concordancia");
+  checar(Concordancia.classificar("não concordo")==Concordancia.Tipo.DISCORDO
+   &&Concordancia.classificar("discordo")==Concordancia.Tipo.DISCORDO,
+   "11.7 nao concordo/discordo nunca vira sim");
+  checar(Concordancia.classificar("tá chovendo")==Concordancia.Tipo.NEUTRO
+   &&Concordancia.classificar("tá cansado")==Concordancia.Tipo.NEUTRO
+   &&Concordancia.classificar("tá bom esse filme")==Concordancia.Tipo.NEUTRO,
+   "11.7 ta de esta (chovendo/cansado) nao e concordancia");
+  checar(Concordancia.classificar("você concorda?")==Concordancia.Tipo.PERGUNTA
+   &&Concordancia.responder("você concorda?").contains("concordo"),
+   "11.7 voce concorda? ele responde usando a palavra");
+  checar(Concordancia.responder("significado de concordo")==null,
+   "11.7 significado de concordo e dicionario, nao concordancia");
+  Motor mc=new Motor();
+  String respConcordo=mc.responderLocal("concordo");
+  checar(respConcordo!=null&&respConcordo.length()>0,
+   "11.7 motor responde concordo local, sem pesquisar");
+  String respTa=mc.responderLocal("tá");
+  checar(respTa!=null&&(respTa.contains("tá")||respTa.contains("concordo")),
+   "11.7 motor responde ta usando a palavra de concordar");
+  checar(mc.responderLocal("concordo que hyperpop é bom").contains("hyperpop"),
+   "11.7 concordo que X devolve o assunto junto");
+  checar(mc.classificarFrase("concordo").rota==ClassificadorFrase.Rota.CONVERSAR
+   &&mc.classificarFrase("eu concordo contigo").rota==ClassificadorFrase.Rota.CONVERSAR
+   &&mc.classificarFrase("não concordo").rota==ClassificadorFrase.Rota.CONVERSAR,
+   "11.7 classificador manda concordancia pra conversa");
+  checar(mc.dicionario.explicar("concordo")!=null
+   &&mc.dicionario.explicar("concordo").contains("concordar"),
+   "11.7 dicionario sabe o significado de concordo");
+  checar(Giria.significado("tá")!=null
+   &&Giria.significado("tá bom")!=null
+   &&Giria.significado("concordo")!=null,
+   "11.7 giria sabe ta/ta bom/concordo sem virar esta");
+  System.out.println("concordo -> "+respConcordo+" | tá -> "+respTa
+   +" | você concorda? -> "+Concordancia.responder("você concorda?")
+   +" | não concordo -> "+Concordancia.responder("não concordo"));
   // asset real do dicionario gigante na Trie (se estiver no caminho)
   java.io.File assetPalavras=null;
   for(String caminho:new String[]{"assets/palavras-ptbr.txt.gz",

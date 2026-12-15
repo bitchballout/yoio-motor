@@ -114,6 +114,9 @@ public final class ClassificadorFrase{
   "pesquisa","pergunta","resposta","palavra","frase","texto","historia","poema","comando","ajuda",
   "quiz","teste","treino","jogo","nivel","ponto","pontos","versao","atualizacao","download",
   "sono","cansaco","fome","sede","vontade","preguica","descanso","almoco","janta",
+  "concordo","concordar","concorda","concordamos","concordancia","discordo","discordar",
+  "comigo","contigo","consigo","mim","ti",
+  "fechou","combinado","combinada",
   "lanche","banho","cama","cobertor","travesseiro","soneca","cochilo","madrugada",
   "brasil","brasileiro","portugues","ingles","pais","idioma","mundo","terra","ceu","mar","rio",
   "matematica","historia","geografia","ciencias","fisica","quimica","biologia","redacao",
@@ -204,6 +207,11 @@ public final class ClassificadorFrase{
   // ---- sinais de conversa (não pesquisar) ----
   if(t.matches("^(oi|ola|opa|bom dia|boa tarde|boa noite|valeu|obrigado|obrigada|tchau|beleza|serio|nossa|eita|affs|mds|kkk+|ata|aham|entendi|sim|nao|ok|blz)( .{0,20})?$")){
    conversa+=5;motivo.append("saudacao/reacao; ");}
+  // 11.7: concordar ("concordo", "ta bom" -> canonico "esta bom")
+  // e conversa local, nunca pesquisa nem palavra desconhecida
+  if(contem(t,"concordo","concordamos","discordo")
+   ||t.matches("^(esta|ta) (bom|certo|combinado|fechado)( .{0,20})?$")){
+   conversa+=5;motivo.append("concordancia; ");}
   if(t.matches("^(eu|to|estou|tava|vou|quero|preciso|penso|pensando|acho|sinto|fiquei|comprei|fui|vi|ouvi|sonhei|acordei|dormi|comi|bebi|trabalhei|estudei|joguei)\\b.*")
      ||contem(t,"pensando em","meu nome","me chamo","gosto de","nao gosto","odeio","meu aniversario",
         "moro em","tenho anos","minha favorita","meu favorito","to cansado","to feliz","to triste",

@@ -12,6 +12,7 @@ public final class Funcoes{
    +"• !bm25 <frase> — frases guardadas mais relevantes\n"
    +"• !corrige <palavra> — corretor Levenshtein/Jaro-Winkler · !prefixo <inicio> — completar na Trie\n"
    +"• !resumo <texto> — frases centrais e palavras-chave (TextRank)\n"
+   +"• concordo / tá / tá bom — palavra de concordar, ele entende e usa de volta\n"
    +"• corrige: pergunta = resposta certa\n"
    +"• wifi — painel de rede · socorro — emergência 192\n"
    +"• ocorridos — registro do que aconteceu\n"

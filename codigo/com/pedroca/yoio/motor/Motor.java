@@ -175,6 +175,8 @@ public final class Motor{
   String corrigida=correcao.corrigir(raw);
   if(corrigida!=null) return corrigida;
   String montado=montarPedido(raw);if(montado!=null)return montado;
+  String concordancia=Concordancia.responder(raw);
+  if(concordancia!=null)return concordancia;
   String reacao=ReacaoCurta.responder(raw);if(reacao!=null)return reacao;
   Sentimento.Tom tom=Sentimento.ler(raw);
   if(tom!=Sentimento.Tom.NEUTRO)return Sentimento.responder(tom);
