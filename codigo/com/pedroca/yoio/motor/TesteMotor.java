@@ -730,6 +730,58 @@ public final class TesteMotor{
   String cmdResumo=tp.responderLocal("!resumo "+textoRank+" "+textoRank);
   checar(cmdResumo!=null&&cmdResumo.contains("palavras-chave"),
    "11.5 comando !resumo com palavras-chave");
+
+  // 11.6 jogo da velha
+  JogoDaVelha velha=new JogoDaVelha(new java.util.Random(42));
+  velha.novoJogo(JogoDaVelha.Dificuldade.NORMAL);
+  checar(velha.ativo()&&velha.desenhar().contains("5"),
+   "11.6 velha comeca com tabuleiro numerado");
+  checar(velha.jogarUsuario(5)==JogoDaVelha.Resultado.CONTINUA
+   &&velha.tabuleiro()[4]==JogoDaVelha.X
+   &&velha.ultimaJogadaYoio()>=0,
+   "11.6 velha usuario joga no centro e yoio responde");
+  int casaYoio=velha.ultimaJogadaYoio()+1;
+  checar(velha.jogarUsuario(casaYoio)==JogoDaVelha.Resultado.OCUPADA,
+   "11.6 velha casa ocupada nao joga");
+  checar(velha.jogarUsuario(0)==JogoDaVelha.Resultado.INVALIDA
+   &&velha.jogarUsuario(10)==JogoDaVelha.Resultado.INVALIDA,
+   "11.6 velha casa fora de 1 a 9 e invalida");
+  // normal bloqueia ameaca imediata (X X _ na primeira linha)
+  JogoDaVelha bloqueio=new JogoDaVelha(new java.util.Random(7));
+  bloqueio.restaurar("XX.O.....;NORMAL;1");
+  bloqueio.jogarUsuario(9);
+  checar(bloqueio.tabuleiro()[2]==JogoDaVelha.O,
+   "11.6 velha normal bloqueia a linha do usuario");
+  // normal fecha a propria linha quando da
+  JogoDaVelha fecha=new JogoDaVelha(new java.util.Random(7));
+  fecha.restaurar("OO.X..X..;NORMAL;1");
+  checar(fecha.jogarUsuario(9)==JogoDaVelha.Resultado.YOIO_VENCEU
+   &&fecha.tabuleiro()[2]==JogoDaVelha.O,
+   "11.6 velha normal fecha a linha e ganha");
+  // usuario ganha
+  JogoDaVelha ganha=new JogoDaVelha(new java.util.Random(7));
+  ganha.restaurar("XX.OO....;FACIL;1");
+  checar(ganha.jogarUsuario(3)==JogoDaVelha.Resultado.USUARIO_VENCEU
+   &&!ganha.ativo(),
+   "11.6 velha usuario fecha a linha e ganha");
+  // empate
+  JogoDaVelha empate=new JogoDaVelha(new java.util.Random(7));
+  empate.restaurar("XOXXOOOX.;NORMAL;1");
+  checar(empate.jogarUsuario(9)==JogoDaVelha.Resultado.EMPATE,
+   "11.6 velha tabuleiro cheio sem linha e empate");
+  // serializar/restaurar mantem o jogo
+  JogoDaVelha salvo=new JogoDaVelha(new java.util.Random(1));
+  salvo.novoJogo(JogoDaVelha.Dificuldade.DIFICIL);
+  salvo.jogarUsuario(1);
+  JogoDaVelha velhaRestaurada=new JogoDaVelha(new java.util.Random(1));
+  checar(velhaRestaurada.restaurar(salvo.serializar())
+   &&velhaRestaurada.ativo()
+   &&velhaRestaurada.dificuldade()==JogoDaVelha.Dificuldade.DIFICIL
+   &&java.util.Arrays.equals(velhaRestaurada.tabuleiro(),salvo.tabuleiro()),
+   "11.6 velha serializa e restaura tabuleiro e nivel");
+  // dificil (minimax) nunca perde: testa todas as sequencias do usuario
+  checar(velhaDificilNuncaPerde(new int[9]),
+   "11.6 velha dificil minimax nunca perde em nenhuma sequencia");
   // asset real do dicionario gigante na Trie (se estiver no caminho)
   java.io.File assetPalavras=null;
   for(String caminho:new String[]{"assets/palavras-ptbr.txt.gz",
@@ -756,6 +808,24 @@ public final class TesteMotor{
    System.out.println("trie real: palavras="+carregadas
     +" nos="+tp.palavrasPtBr.nos());}
   System.out.println("OK");}
+
+ static boolean velhaDificilNuncaPerde(int[] t){
+  // vez do usuario (X): tenta toda casa livre; yoio responde no minimax
+  for(int i=0;i<9;i++){
+   if(t[i]!=JogoDaVelha.VAZIO) continue;
+   t[i]=JogoDaVelha.X;
+   if(JogoDaVelha.vencedor(t)==JogoDaVelha.X){ t[i]=JogoDaVelha.VAZIO; return false; }
+   if(!JogoDaVelha.cheio(t)){
+    int jogada=JogoDaVelha.melhorJogadaMinimax(t);
+    t[jogada]=JogoDaVelha.O;
+    boolean ok=JogoDaVelha.vencedor(t)==JogoDaVelha.O
+     ||JogoDaVelha.cheio(t)||velhaDificilNuncaPerde(t);
+    t[jogada]=JogoDaVelha.VAZIO;
+    if(!ok){ t[i]=JogoDaVelha.VAZIO; return false; }
+   }
+   t[i]=JogoDaVelha.VAZIO;
+  }
+  return true;}
  static void checar(boolean ok,String nome){
   if(!ok)throw new AssertionError("FALHOU: "+nome);
   System.out.println("passou: "+nome);}}
