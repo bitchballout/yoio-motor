@@ -832,6 +832,72 @@ public final class TesteMotor{
   System.out.println("concordo -> "+respConcordo+" | tá -> "+respTa
    +" | você concorda? -> "+Concordancia.responder("você concorda?")
    +" | não concordo -> "+Concordancia.responder("não concordo"));
+
+  // 12.0 corretor visivel: chip "vc quis dizer...?" sem travar
+  CorrecaoVisivel.Resultado chipJoga=CorrecaoVisivel.montar(
+   "vc jgoa muito",Arrays.asList("jgoa->joga"));
+  checar(chipJoga.tem()&&"vc quis dizer joga?".equals(chipJoga.chip())
+   &&"vc joga muito".equals(chipJoga.fraseCorrigida),
+   "12.0 chip: vc jgoa muito -> vc quis dizer joga?");
+  CorrecaoVisivel.Resultado chipKawaii=CorrecaoVisivel.montar(
+   "eu sou kawaiiznho",Arrays.asList("kawaiiznho->kawaiizinho"));
+  checar(chipKawaii.tem()
+   &&"eu sou kawaiizinho".equals(chipKawaii.fraseCorrigida),
+   "12.0 chip: kawaiiznho -> kawaiizinho na frase");
+  checar(!CorrecaoVisivel.montar("vc joga muito",
+    Collections.<String>emptyList()).tem(),
+   "12.0 sem correcao, sem chip");
+  checar(!CorrecaoVisivel.montar("quem foi a SOPHIE?",
+    Arrays.asList("sophie->sofie")).tem(),
+   "12.0 SOPHIE caixa alta nunca vira chip");
+  checar(!CorrecaoVisivel.montar("eu vi a Olivia ontem",
+    Arrays.asList("olivia->oliva")).tem(),
+   "12.0 nome proprio no meio da frase nao vira chip");
+  checar(!CorrecaoVisivel.montar("!corrige kawaiiznho",
+    Arrays.asList("kawaiiznho->kawaiizinho")).tem(),
+   "12.0 comando nao ganha chip");
+  checar(!CorrecaoVisivel.montar("entra no yoio.is-a.bot",
+    Arrays.asList("bot->boa")).tem(),
+   "12.0 dominio nao vira chip");
+  checar(mc.classificarFrase("quem foi a SOPHIE?").corrigidas.isEmpty(),
+   "12.0 classificador nao corrige SOPHIE");
+  System.out.println("chip -> "+chipJoga.chip()+" | "+chipJoga.fraseCorrigida);
+
+  // 12.0 fila offline: enfileira, dedupe, cancela, persiste, drena em ordem
+  FilaOffline fila=new FilaOffline();
+  checar(fila.enfileirar(7,"quem foi a SOPHIE?")
+   &&fila.enfileirar(7,"clima amanha")
+   &&fila.enfileirar(9,"noticias de hoje"),
+   "12.0 fila enfileira em ordem");
+  checar(!fila.enfileirar(7,"Quem foi a SOPHIE")&&fila.tamanho()==3,
+   "12.0 fila nao duplica a mesma pergunta no mesmo chat");
+  checar(fila.enfileirar(9,"clima amanha")&&fila.tamanho()==4,
+   "12.0 mesma pergunta em outro chat entra");
+  String guardada=fila.serializar();
+  FilaOffline fila2=FilaOffline.desserializar(guardada);
+  checar(fila2.tamanho()==4
+   &&"quem foi a SOPHIE?".equals(fila2.primeiro().pergunta)
+   &&fila2.perguntasDoChat(7).size()==2,
+   "12.0 fila persiste e volta igual (fechar o app nao perde)");
+  checar(fila2.cancelar(7,"clima amanha")&&fila2.tamanho()==3
+   &&!fila2.contem(7,"clima amanha"),
+   "12.0 cancelar tira o item da fila");
+  checar("quem foi a SOPHIE?".equals(fila2.desenfileirar().pergunta)
+   &&"noticias de hoje".equals(fila2.desenfileirar().pergunta)
+   &&"clima amanha".equals(fila2.desenfileirar().pergunta)
+   &&fila2.vazia(),
+   "12.0 fila drena na ordem que foi mandada");
+  FilaOffline filaBruta=new FilaOffline();
+  filaBruta.enfileirar(3,"pergunta\tcom\nquebra");
+  FilaOffline filaEsc=FilaOffline.desserializar(filaBruta.serializar());
+  checar(filaEsc.tamanho()==1
+   &&filaEsc.primeiro().pergunta.contains("quebra"),
+   "12.0 fila escapa tab/quebra de linha ao guardar");
+  checar(Offline.aviso().contains("offline")
+   &&Offline.aviso().contains("fila"),
+   "12.0 aviso offline fala da fila");
+  System.out.println("fila -> "+guardada.replace("\n"," | "));
+
   // asset real do dicionario gigante na Trie (se estiver no caminho)
   java.io.File assetPalavras=null;
   for(String caminho:new String[]{"assets/palavras-ptbr.txt.gz",
@@ -852,6 +918,13 @@ public final class TesteMotor{
    checar(tp.classificarFrase("vc jgoa muito").rota
      !=ClassificadorFrase.Rota.PALAVRA,
     "11.5 vc jgoa muito nao vai pro wikcionario");
+   checar(tp.classificarFrase("vc jgoa muito").corrigidas
+     .contains("jgoa->joga"),
+    "12.0 classificador registra jgoa->joga pro chip");
+   CorrecaoVisivel.Resultado chipReal=CorrecaoVisivel.montar(
+    "vc jgoa muito",tp.classificarFrase("vc jgoa muito").corrigidas);
+   checar(chipReal.tem()&&"vc quis dizer joga?".equals(chipReal.chip()),
+    "12.0 chip real com a trie: vc quis dizer joga?");
    String cmdPrefixo=tp.responderLocal("!prefixo casa");
    checar(cmdPrefixo!=null&&cmdPrefixo.contains("casa"),
     "11.5 comando !prefixo completa na trie real");
