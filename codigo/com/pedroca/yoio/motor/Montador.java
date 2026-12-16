@@ -41,6 +41,13 @@ public final class Montador{
    ||viesRadicais.contains(Radical.radical(palavra)));}
  /** Quantas vezes o backoff pro unigrama salvou um candidato. */
  public int recuos(){return recuos;}
+ /** 12.4 limpar tudo da tela de memoria: corpus aprendido sai. */
+ public void limpar(){
+  corpus.clear();shinglesCorpus.clear();indiceShingle.clear();
+  tri.clear();bi.clear();inicios.clear();finais.clear();freq.clear();
+  corpusJunto.clear();corpusTexto.clear();indicePalavra.clear();
+  inicioPorPalavra.clear();opcoesSalto=null;
+  viesTema.clear();viesRadicais.clear();recuos=0;}
  public Montador(){this(new Random());}
  public Montador(long semente){this(new Random(semente));}
  private Montador(Random r){rnd=r;}

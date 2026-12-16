@@ -1210,6 +1210,78 @@ public final class TesteMotor{
     &&PosOpenNlp.classeDe("PROPN")==Blocos.Classe.ENTIDADE,
     "12.3 tags UD mapeiam pras classes dos blocos");}
 
+  // ---- 12.4 normalizacao pre-POS (so analise, original fica) ----
+  checar("você".equals(Normalizador.expandirParaPos("vc"))
+   &&"porque".equals(Normalizador.expandirParaPos("pq"))
+   &&"também".equals(Normalizador.expandirParaPos("tb"))
+   &&"agora".equals(Normalizador.expandirParaPos("agr"))
+   &&"hoje".equals(Normalizador.expandirParaPos("hj"))
+   &&"estava".equals(Normalizador.expandirParaPos("tava"))
+   &&"está".equals(Normalizador.expandirParaPos("ta")),
+   "12.4 pre-POS expande vc/pq/tb/agr/hj/tava/ta");
+  checar("você dormiu porque estava cansado também".equals(
+    Normalizador.fraseParaPos("vc dormiu pq tava cansado tb")),
+   "12.4 frase pre-POS do exemplo do Pedro");
+  checar("SOPHIE".equals(Normalizador.expandirParaPos("SOPHIE"))
+   &&"cansado".equals(Normalizador.expandirParaPos("cansadooo")),
+   "12.4 pre-POS nao mexe em nome proprio e colapsa alongada");
+  Motor mPrePos=new Motor();
+  mPrePos.aprenderFrase("vc dormiu pq tava cansado tb");
+  checar(mPrePos.memoria.frases().contains("vc dormiu pq tava cansado tb")
+   &&mPrePos.memoriaLonga.frases().contains("vc dormiu pq tava cansado tb"),
+   "12.4 memoria guarda entrada ORIGINAL, normalizacao e so analise");
+  if(assetPos!=null){
+   Motor mPos2=new Motor();
+   mPos2.pos.carregar(new java.io.FileInputStream(assetPos));
+   String cmdPrePos=mPos2.responderLocal(
+    "!pos vc dormiu pq tava cansado tb");
+   System.out.println("12.4 !pos normalizado:\n"+cmdPrePos);
+   checar(cmdPrePos!=null&&cmdPrePos.contains("vc -> você = PRON")
+    &&cmdPrePos.contains("pq -> porque")
+    &&cmdPrePos.contains("tava -> estava = AUX")
+    &&cmdPrePos.contains("tb -> também = ADV"),
+    "12.4 !pos etiqueta abreviacao normalizada mostrando original");
+   String cmdPrePos2=mPos2.responderLocal("!pos agr hj vc ta bem");
+   checar(cmdPrePos2!=null&&cmdPrePos2.contains("agr -> agora = ADV")
+    &&cmdPrePos2.contains("hj -> hoje = ADV")
+    &&cmdPrePos2.contains("vc -> você = PRON"),
+    "12.4 !pos agr/hj/vc etiquetam certo");}
+  // ---- 12.4 tela "o que eu lembro de tu": listar/apagar/limpar ----
+  Motor mMem=new Motor();
+  mMem.aprenderFrase("meu nome e Pedroca");
+  mMem.aprenderFrase("gosto de hyperpop");
+  mMem.aprenderFrase("moro em Sao Paulo");
+  mMem.aprenderFrase("vc dormiu pq tava cansado tb");
+  mMem.memoria.ensinar("kawaii","fofo em japones");
+  java.util.List<MemoriaVisivel.Item> itensMem=
+   MemoriaVisivel.listar(mMem,"Pedroca",30);
+  boolean temNome=false,temGosto=false,temFrase=false,temEnsinado=false;
+  MemoriaVisivel.Item itemGosto=null,itemFrase=null;
+  for(MemoriaVisivel.Item it:itensMem){
+   if(it.tipo==MemoriaVisivel.Tipo.NOME)temNome=true;
+   if(it.tipo==MemoriaVisivel.Tipo.GOSTO){temGosto=true;itemGosto=it;}
+   if(it.tipo==MemoriaVisivel.Tipo.ENSINADO)temEnsinado=true;
+   if(it.tipo==MemoriaVisivel.Tipo.FRASE
+     &&it.valor.equals("vc dormiu pq tava cansado tb")){
+    temFrase=true;itemFrase=it;}}
+  checar(temNome&&temGosto&&temEnsinado&&temFrase,
+   "12.4 tela de memoria lista nome/gosto/ensinado/frase reais");
+  checar(itemGosto!=null&&MemoriaVisivel.apagar(mMem,itemGosto)
+   &&mMem.memoriaLonga.gostos().isEmpty()
+   &&mMem.gostos().isEmpty(),
+   "12.4 apagar gosto tira da memoria longa e da sessao");
+  checar(itemFrase!=null&&MemoriaVisivel.apagar(mMem,itemFrase)
+   &&!mMem.memoria.frases().contains("vc dormiu pq tava cansado tb")
+   &&!mMem.memoriaLonga.frases().contains("vc dormiu pq tava cansado tb"),
+   "12.4 apagar frase tira das duas memorias");
+  MemoriaVisivel.limparTudo(mMem);
+  checar(mMem.memoriaLonga.total()==0&&mMem.memoria.frases().isEmpty()
+   &&mMem.memoria.ensinados().isEmpty()
+   &&mMem.montador.tamanhoCorpus()==0,
+   "12.4 limpar tudo zera memoria, ensinados e corpus");
+  checar(!MemoriaVisivel.apagar(mMem,new MemoriaVisivel.Item(
+    MemoriaVisivel.Tipo.NOME,"nome","Pedroca","conta:nome")),
+   "12.4 nome nao apaga pelo motor (conta fica, app trata)");
   // asset real do dicionario gigante na Trie (se estiver no caminho)
   java.io.File assetPalavras=null;
   for(String caminho:new String[]{"assets/palavras-ptbr.txt.gz",

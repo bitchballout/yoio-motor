@@ -31,6 +31,24 @@ public final class MemoriaPersistente{
   while(gostos.size()>MAX_GOSTOS)gostos.remove(0);}
  public void ensinar(String palavra,String significado){ ensinados.put(palavra,significado); }
  public void limpar(){frases.clear();frasesChaves.clear();gostos.clear();ensinados.clear();}
+ /** 12.4 apagar item a item (tela de memoria). */
+ public boolean esquecerFrase(String frase){
+  if(frase==null)return false;
+  String c=Normalizador.canonico(frase);boolean tirou=false;
+  Iterator<String> it=frases.iterator();
+  while(it.hasNext())if(Normalizador.canonico(it.next()).equals(c)){
+   it.remove();tirou=true;}
+  if(tirou)frasesChaves.remove(c);
+  return tirou;}
+ public boolean esquecerGosto(String valor){
+  if(valor==null)return false;
+  String c=Normalizador.canonico(valor);boolean tirou=false;
+  Iterator<String> it=gostos.iterator();
+  while(it.hasNext())if(Normalizador.canonico(it.next()).equals(c)){
+   it.remove();tirou=true;}
+  return tirou;}
+ public boolean esquecerEnsinado(String chave){
+  return chave!=null&&ensinados.remove(chave)!=null;}
  public List<String> frases(){ return frases; }
  public List<String> gostos(){ return gostos; }
  public Map<String,String> ensinados(){ return ensinados; }

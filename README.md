@@ -23,5 +23,9 @@ O yoio entende "vei" mas não fala "vei" (Estilo.semVei).
 treinado do UD Portuguese-GSD), busca local SQLite FTS5
 (`BuscaLocal`, SQL/lógica; execução no app) e JSoup (`HtmlJsoup`).
 TF-IDF/BM25/Levenshtein já existiam. Jars em `libs/` (ver NOTICE).
+12.4: normalização pré-POS (`Normalizador.expandirParaPos`, só
+análise; original guardado) e memória visível (`MemoriaVisivel`:
+listar/apagar item/limpar tudo pra tela "o que eu lembro de tu").
+Sem lib nova: orçamento de APK ~4 MB, margem de ~759 KB.
 Teste: `javac -cp libs/opennlp-pos-1.9.4.jar:libs/jsoup-1.18.3.jar`
 nos fontes de `codigo/` e rodar `TesteMotor` com os jars no classpath.

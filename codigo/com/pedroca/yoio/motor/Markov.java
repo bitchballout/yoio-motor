@@ -21,6 +21,10 @@ public final class Markov{
  public Markov(){this(new Random());}
  public Markov(long semente){this(new Random(semente));}
  private Markov(Random rnd){this.rnd=rnd;}
+ /** 12.4 limpar tudo: contagens aprendidas saem. */
+ public void limpar(){
+  quad.clear();tri.clear();bi.clear();uni.clear();
+  quadTotal.clear();triTotal.clear();biTotal.clear();uniTotal=0;}
  private static void contar(Map<String,Map<String,Integer>>m,
    Map<String,Integer>tot,String k,String v){
   Map<String,Integer>c=m.get(k);

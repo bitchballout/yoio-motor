@@ -55,6 +55,15 @@ public final class Motor{
   for(String x:gostos)if(Normalizador.canonico(x).equals(chave))return;
   gostos.add(g);while(gostos.size()>200)gostos.remove(0);}
  public List<String> gostos(){return new ArrayList<String>(gostos);}
+ /** 12.4 apagar gosto tambem da lista da sessao. */
+ public boolean esquecerGostoSessao(String valor){
+  if(valor==null)return false;
+  String c=Normalizador.canonico(valor);boolean tirou=false;
+  java.util.Iterator<String> it=gostos.iterator();
+  while(it.hasNext())if(Normalizador.canonico(it.next()).equals(c)){
+   it.remove();tirou=true;}
+  return tirou;}
+ public void limparUltimasRespostas(){ultimasRespostas.clear();}
  public void aprenderFrase(String frase){markov.aprender(frase);
   // Fato pessoal e memoria, nao material de montagem ("meu nome e X"
   // viraria verso torto): corpus do montador so recebe conversa/pesquisa.
@@ -305,6 +314,18 @@ public final class Motor{
     if(b.classe==Blocos.Classe.DESCONHECIDA
      &&tag!=Blocos.Classe.DESCONHECIDA)
      quadro.palavras.set(i,new Blocos.Bloco(b.palavra,tag,"hmm"));}
+  // 12.4: POS OpenNLP com normalizacao pre-POS (vc/pq/tb/tava)
+  // preenche bloco que o tabu/HMM nao soube classificar. A frase
+  // original nao muda: so a analise usa a forma expandida.
+  if(pos.pronto()){
+   java.util.List<Blocos.Classe> classesPos=pos.classesDaFrase(frase);
+   if(classesPos!=null&&classesPos.size()==quadro.palavras.size())
+    for(int i=0;i<quadro.palavras.size();i++){
+     Blocos.Bloco b=quadro.palavras.get(i);
+     Blocos.Classe cp=classesPos.get(i);
+     if(b.classe==Blocos.Classe.DESCONHECIDA
+      &&cp!=Blocos.Classe.DESCONHECIDA)
+      quadro.palavras.set(i,new Blocos.Bloco(b.palavra,cp,"pos"));}}
   return quadro.descrever()
    +"\nhmm/viterbi: "+etiquetas.descrever();}
  /** 10.8 gerar encaixando blocos palavra/classe/intencao/memoria. */

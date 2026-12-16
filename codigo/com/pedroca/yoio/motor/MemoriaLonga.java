@@ -55,6 +55,24 @@ public final class MemoriaLonga{
   tirou=removerCanonico(naoGostos,chaveOuValor)||tirou;
   return tirou;}
  public void limpar(){frases.clear();gostos.clear();naoGostos.clear();fatos.clear();}
+ /** 12.4 tela "o que eu lembro de tu": apagar item a item de verdade. */
+ public boolean esquecerFato(String chave){
+  return chave!=null&&fatos.remove(chave.trim().toLowerCase(Locale.US))!=null;}
+ public boolean esquecerGosto(String valor,boolean naoGosto){
+  boolean tirou=removerCanonico(naoGosto?naoGostos:gostos,valor);
+  // fato espelho (gosta/nao_gosta) sai junto se era esse valor
+  String k=naoGosto?"nao_gosta":"gosta";
+  if(valor!=null&&Normalizador.canonico(valor)
+      .equals(Normalizador.canonico(String.valueOf(fatos.get(k)))))
+   tirou=fatos.remove(k)!=null||tirou;
+  return tirou;}
+ public boolean esquecerFrase(String frase){
+  if(frase==null)return false;
+  String c=Normalizador.canonico(frase);
+  Iterator<String> it=frases.iterator();
+  while(it.hasNext())if(Normalizador.canonico(it.next()).equals(c)){
+   it.remove();return true;}
+  return false;}
 
  private static boolean contemCanonico(List<String> lista,String valor){
   String c=Normalizador.canonico(valor);
