@@ -986,6 +986,156 @@ public final class TesteMotor{
    "12.1 ele continua entendendo vei se o user escrever");
   System.out.println("conta -> "+resumoConta.replace("\n"," | "));
 
+  // ---- 12.2 (1) Markov backoff de Katz + vies de tema 3x ----
+  Markovify mkBack=new Markovify(2,42L);
+  mkBack.aprender("eu ouvi musica");
+  mkBack.aprender("musica nova tocou cedo");
+  mkBack.aprender("musica velha parou tarde");
+  mkBack.aprender("a noite caiu devagar");
+  // bigrama (ouvi,musica) so tinha END: frase curta recua pro
+  // unigrama de "musica" e continua; podendo encerrar, encerra.
+  java.util.Map<String,Double>distCurta=mkBack.distribuicaoProxima(
+   java.util.Arrays.asList("ouvi","musica"),false);
+  checar(distCurta.containsKey("nova")&&distCurta.containsKey("velha")
+   &&mkBack.recuos()>0,
+   "12.2 backoff bigrama->unigrama continua a frase curta");
+  checar(mkBack.distribuicaoProxima(
+    java.util.Arrays.asList("ouvi","musica"),true).size()==1,
+   "12.2 podendo encerrar, bigrama encerra sem recuar a toa");
+  String fraseBack=mkBack.makeSentence(50,0.7,15,6,12);
+  System.out.println("12.2 backoff montou: "+fraseBack
+   +" (recuos="+mkBack.recuos()+")");
+  checar(fraseBack!=null&&Montador.palavras(fraseBack).size()>=6
+   &&Normalizador.canonico(fraseBack).startsWith("eu ouvi musica"),
+   "12.2 frase que encerrava em musica agora continua montada");
+  Markovify mkVies=new Markovify(2,1L);
+  mkVies.aprender("a musica tocou cedo");
+  mkVies.aprender("a musica parou tarde");
+  mkVies.aprender("o sonho voltou cedo");
+  java.util.Map<String,Double>semVies=mkVies.distribuicaoProxima(
+   java.util.Arrays.asList("a","musica"));
+  mkVies.definirViesTema(java.util.Arrays.asList("tocou"));
+  java.util.Map<String,Double>comVies=mkVies.distribuicaoProxima(
+   java.util.Arrays.asList("a","musica"));
+  System.out.println("12.2 vies: sem="+semVies+" com="+comVies);
+  checar(Math.abs(semVies.get("tocou")-0.5)<0.001
+   &&Math.abs(comVies.get("tocou")-0.75)<0.001
+   &&Math.abs(comVies.get("tocou")/comVies.get("parou")-3.0)<0.001,
+   "12.2 vies de tema multiplica transicao ligada por 3x");
+  Montador moVies=new Montador(3L);
+  moVies.aprender("a musica nova tocou a noite inteira");
+  moVies.aprender("o sonho estranho voltou pra memoria");
+  moVies.aprender("a conversa boa guardou a lore nova");
+  moVies.definirViesTema(java.util.Arrays.asList("musica","SOPHIE"));
+  checar(moVies.temVies("musica")&&!moVies.temVies("sonho")
+   &&moVies.backoffUnigrama()!=null
+   &&moVies.backoffUnigrama().containsKey("musica"),
+   "12.2 Montador tem vies da sessao e unigrama de backoff");
+
+  // ---- 12.2 (2) reranking de 5 candidatas pos-geracao ----
+  Motor mr=new Motor();
+  java.util.List<String>temaR=java.util.Arrays.asList("musica");
+  java.util.List<String>semUltimas=new ArrayList<String>();
+  String candTema="musica nova combina com noite";
+  String candSemTema="o sonho estranho voltou cedo";
+  String candPendurada="musica nova combina com";
+  checar(Reranking.pontuar(candTema,temaR,semUltimas,mr.blocos,
+    mr.dicionario)==5,
+   "12.2 reranking: tema +3 e encaixe completo +2 = 5");
+  checar(Reranking.pontuar(candSemTema,temaR,semUltimas,mr.blocos,
+    mr.dicionario)==2,
+   "12.2 reranking: sem tema, so encaixe completo = 2");
+  checar(Reranking.pontuar(candPendurada,temaR,semUltimas,mr.blocos,
+    mr.dicionario)==3
+   &&!Reranking.encaixeCompleto(candPendurada,mr.blocos,mr.dicionario),
+   "12.2 reranking: terminar em preposicao solta perde o +2");
+  java.util.List<String>ultimasR=java.util.Arrays.asList(
+   "o album velho tocou tarde",candTema);
+  checar(Reranking.repete(candTema,ultimasR)
+   &&Reranking.pontuar(candTema,temaR,ultimasR,mr.blocos,
+     mr.dicionario)==1,
+   "12.2 reranking: repetir ultimas 2 respostas custa -4");
+  checar(!Reranking.repete("musica velha combina com sonho",ultimasR),
+   "12.2 reranking: sobreposicao parcial nao penaliza");
+  String escolhida=Reranking.escolher(java.util.Arrays.asList(
+   candPendurada,candTema,candSemTema),temaR,semUltimas,
+   mr.blocos,mr.dicionario);
+  String escolhidaSemRepetir=Reranking.escolher(java.util.Arrays.asList(
+   candTema,candSemTema),temaR,ultimasR,mr.blocos,mr.dicionario);
+  System.out.println("12.2 reranking escolheu: "+escolhida
+   +" | fugindo da repeticao: "+escolhidaSemRepetir);
+  checar(candTema.equals(escolhida)
+   &&candSemTema.equals(escolhidaSemRepetir),
+   "12.2 reranking devolve so a candidata de maior score");
+  mr.aprenderResposta("primeira resposta do bot");
+  mr.aprenderResposta("segunda resposta do bot");
+  mr.aprenderResposta("terceira resposta do bot");
+  checar(mr.ultimasDuasRespostas().size()==2
+   &&mr.ultimasDuasRespostas().get(1).contains("terceira"),
+   "12.2 Motor guarda as ultimas 2 respostas pro reranking");
+
+  // ---- 12.2 (3) concordancia basica no Tabu de Blocos ----
+  checar("F".equals(Blocos.generoDe("ela",Blocos.Classe.SUJEITO))
+   &&"S".equals(Blocos.numeroDe("ela",Blocos.Classe.SUJEITO))
+   &&"M".equals(Blocos.generoDe("eles",Blocos.Classe.SUJEITO))
+   &&"P".equals(Blocos.numeroDe("eles",Blocos.Classe.SUJEITO))
+   &&"F".equals(Blocos.generoDe("musica",Blocos.Classe.OBJETO))
+   &&"M".equals(Blocos.generoDe("album",Blocos.Classe.OBJETO))
+   &&"N".equals(Blocos.generoDe("legal",Blocos.Classe.QUALIDADE))
+   &&"P".equals(Blocos.numeroDe("dormem",Blocos.Classe.VERBO))
+   &&"S".equals(Blocos.numeroDe("dorme",Blocos.Classe.VERBO))
+   &&"P".equals(Blocos.numeroDe("cansados",Blocos.Classe.QUALIDADE)),
+   "12.2 blocos inferem genero M/F/N e numero S/P");
+  Blocos.Bloco bEla=new Blocos.Bloco("ela",Blocos.Classe.SUJEITO,"teste");
+  Blocos.Bloco bEles=new Blocos.Bloco("eles",Blocos.Classe.SUJEITO,"teste");
+  Blocos.Bloco bDorme=new Blocos.Bloco("dorme",Blocos.Classe.VERBO,"teste");
+  Blocos.Bloco bDormem=new Blocos.Bloco("dormem",Blocos.Classe.VERBO,"teste");
+  Blocos.Bloco bCansada=new Blocos.Bloco("cansada",Blocos.Classe.QUALIDADE,"teste");
+  Blocos.Bloco bCansado=new Blocos.Bloco("cansado",Blocos.Classe.QUALIDADE,"teste");
+  Blocos.Bloco bMusica=new Blocos.Bloco("musica",Blocos.Classe.OBJETO,"teste");
+  Blocos.Bloco bNova=new Blocos.Bloco("nova",Blocos.Classe.QUALIDADE,"teste");
+  Blocos.Bloco bNovo=new Blocos.Bloco("novo",Blocos.Classe.QUALIDADE,"teste");
+  Blocos.Bloco bEu=new Blocos.Bloco("eu",Blocos.Classe.SUJEITO,"teste");
+  Blocos.Bloco bKawaii=new Blocos.Bloco("kawaiizinho",Blocos.Classe.QUALIDADE,"teste");
+  checar(Blocos.concorda(bEla,bDorme)&&!Blocos.concorda(bEles,bDorme)
+   &&Blocos.concorda(bEles,bDormem),
+   "12.2 sujeito->verbo cobra numero (eles dorme nao encaixa)");
+  checar(Blocos.concorda(bEla,bCansada)&&!Blocos.concorda(bEla,bCansado)
+   &&Blocos.concorda(bMusica,bNova)&&!Blocos.concorda(bMusica,bNovo)
+   &&Blocos.concorda(bEu,bKawaii),
+   "12.2 qualidade flexiona com sujeito/objeto; neutro nao bloqueia");
+  Motor mConc=new Motor();
+  String quadroErrado=mConc.analisarBlocos("!blocos ela esta cansado");
+  String quadroCerto=mConc.analisarBlocos("!blocos ela esta cansada");
+  System.out.println("12.2 quadro concordancia:\n"+quadroErrado);
+  checar(quadroErrado.contains("ela F/S")
+   &&quadroErrado.contains("peca brigando")
+   &&quadroCerto.contains("concordancia:")
+   &&quadroCerto.contains("(ok)"),
+   "12.2 !blocos mostra genero/numero e a peca que briga");
+  String opiniaoMusica=mConc.montarComBlocos("musica","opiniao");
+  System.out.println("12.2 opiniao concordando: "+opiniaoMusica);
+  checar(opiniaoMusica!=null
+   &&(opiniaoMusica.contains("boa")||opiniaoMusica.contains("ruim"))
+   &&!opiniaoMusica.contains("musica e bom"),
+   "12.2 opiniao por blocos flexiona: musica e boa, nao bom");
+  // caminho principal: vies da sessao + reranking na montagem real
+  Motor mSessao=new Motor();
+  mSessao.aprenderFrase("a musica nova tocou a noite inteira na cabeca");
+  mSessao.aprenderFrase("o sonho estranho voltou quando fechei os olhos");
+  mSessao.aprenderFrase("minha memoria guarda a lore velha com carinho");
+  mSessao.aprenderFrase("a conversa boa combinou com a vibe da noite");
+  mSessao.definirEntidade("musica");
+  String montadaSessao=mSessao.montarMarkovify("musica");
+  String textoSessao=mSessao.montarTexto("musica",10);
+  System.out.println("12.2 markovify sessao: "+montadaSessao);
+  System.out.println("12.2 montarTexto sessao: "+textoSessao);
+  checar(mSessao.temaEntidadeSessao().contains("musica")
+   &&montadaSessao!=null
+   &&!Normalizador.canonico(montadaSessao).contains(" vei")
+   &&textoSessao!=null,
+   "12.2 sessao alimenta vies/reranking e fala sem vei");
+
   // asset real do dicionario gigante na Trie (se estiver no caminho)
   java.io.File assetPalavras=null;
   for(String caminho:new String[]{"assets/palavras-ptbr.txt.gz",

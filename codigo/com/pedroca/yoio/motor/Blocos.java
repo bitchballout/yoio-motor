@@ -7,16 +7,27 @@ import java.util.*;
  * nova: nao e frase pronta, e peca encaixando em peca, com bloco de
  * intencao (o que a frase quer) e bloco de memoria (tema quente,
  * gostos, entidade) segurando o tabuleiro. Sem IA: regra + contagem
- * do que ele ja viu encaixar na conversa/pesquisa. */
+ * do que ele ja viu encaixar na conversa/pesquisa.
+ * 12.2: cada bloco carrega genero (M/F/N) e numero (S/P) inferidos
+ * por lexicos/terminacao; encaixe valida concordancia basica em
+ * [sujeito]->[verbo]->[qualidade] (e artigo/objeto->qualidade).
+ * N = neutro/desconhecido: nao bloqueia, so erro grotesco cai. */
 public final class Blocos{
  public enum Classe{SUJEITO,VERBO,OBJETO,QUALIDADE,LIGACAO,TEMPO,
   LUGAR,NEGACAO,PERGUNTA,ENTIDADE,DESCONHECIDA}
  public static final class Bloco{
   public final String palavra;public final Classe classe;
   public final String origem;
-  Bloco(String p,Classe c,String o){palavra=p;classe=c;origem=o;}
+  /** 12.2: "M", "F" ou "N" (neutro/desconhecido nao bloqueia). */
+  public final String genero;
+  /** 12.2: "S", "P" ou "N" (neutro/desconhecido nao bloqueia). */
+  public final String numero;
+  Bloco(String p,Classe c,String o){palavra=p;classe=c;origem=o;
+   genero=generoDe(p,c);numero=numeroDe(p,c);}
   public String toString(){
-   return "["+classe.name().toLowerCase(Locale.US)+" "+palavra+"]";}}
+   return "["+classe.name().toLowerCase(Locale.US)+" "+palavra+"]";}
+  /** Genero/numero visiveis, ex.: "ela F/S". */
+  public String metadados(){return palavra+" "+genero+"/"+numero;}}
  /** Tabuleiro montado de uma frase: intencao + memoria + palavras. */
  public static final class Quadro{
   public final String intencao,rota,frase;
@@ -25,8 +36,20 @@ public final class Blocos{
   Quadro(String i,String r,String f){intencao=i;rota=r;frase=f;}
   public int encaixesOk(){
    int ok=0;for(int i=1;i<palavras.size();i++)
-    if(encaixa(palavras.get(i-1).classe,palavras.get(i).classe))ok++;
+    if(encaixaBlocos(palavras.get(i-1),palavras.get(i)))ok++;
    return ok;}
+  /** 12.2: concordancia do quadro inteiro — pares vizinhos e o
+   * sujeito com a qualidade dele mesmo com verbo no meio
+   * ("ela esta cansada" ok, "ela esta cansado" nao). */
+  public boolean concordanciaOk(){
+   for(int i=1;i<palavras.size();i++)
+    if(!concorda(palavras.get(i-1),palavras.get(i)))return false;
+   Bloco sujeito=null;
+   for(Bloco b:palavras){
+    if(b.classe==Classe.SUJEITO||b.classe==Classe.ENTIDADE)sujeito=b;
+    else if(b.classe==Classe.QUALIDADE&&sujeito!=null
+      &&!concorda(sujeito,b))return false;}
+   return true;}
   public int encaixesTotal(){return Math.max(0,palavras.size()-1);}
   /** Pilha tipo Scratch, pra pessoa ver como ele entendeu. */
   public String descrever(){
@@ -38,9 +61,15 @@ public final class Blocos{
    for(String m:memoria)sb.append("[memoria ").append(m).append("] ");
    if(!memoria.isEmpty())sb.append('\n');
    for(int i=0;i<palavras.size();i++){
-    if(i>0)sb.append(encaixa(palavras.get(i-1).classe,
-     palavras.get(i).classe)?" -> ":" -x- ");
+    if(i>0)sb.append(encaixaBlocos(palavras.get(i-1),
+     palavras.get(i))?" -> ":" -x- ");
     sb.append(palavras.get(i));}
+   // 12.2: genero/numero de cada peca + veredito da concordancia
+   sb.append("\nconcordancia: ");
+   for(int i=0;i<palavras.size();i++){
+    if(i>0)sb.append(" · ");
+    sb.append(palavras.get(i).metadados());}
+   sb.append(concordanciaOk()?" (ok)":" (peca brigando)");
    sb.append("\nencaixes: ").append(encaixesOk()).append('/')
     .append(encaixesTotal());
    if(encaixesTotal()>0&&encaixesOk()<encaixesTotal())
@@ -222,6 +251,91 @@ public final class Blocos{
    case LUGAR:return b==Classe.SUJEITO||b==Classe.VERBO
     ||b==Classe.LIGACAO||b==Classe.OBJETO;
    default:return true;}}
+ // ---------- 12.2 concordancia basica (genero/numero) ----------
+ private static final Map<String,String>GENERO_FIXO=new HashMap<String,String>();
+ private static final Map<String,String>NUMERO_FIXO=new HashMap<String,String>();
+ static{
+  String[][]g={{"eu","N"},{"voce","N"},{"vc","N"},{"tu","N"},{"ele","M"},
+   {"ela","F"},{"nos","N"},{"voces","N"},{"eles","M"},{"elas","F"},
+   {"isso","N"},{"aquilo","N"},{"gente","F"},
+   {"musica","F"},{"lore","F"},{"sonho","M"},{"noite","F"},
+   {"memoria","F"},{"conversa","F"},{"ideia","F"},{"palavra","F"},
+   {"frase","F"},{"cidade","F"},{"escola","F"},{"futuro","M"},
+   {"amizade","F"},{"tempo","M"},{"neon","M"},{"album","M"},
+   {"historia","F"},{"nada","N"},{"tudo","N"},{"sono","M"},
+   {"cansaco","M"},{"vibe","F"},{"internet","F"},{"jogo","M"},
+   {"problema","M"},{"dia","M"},{"mapa","M"},{"tema","M"},
+   {"sistema","M"},{"mao","F"},{"hyperpop","N"},{"kawaii","N"},
+   {"legal","N"},{"feliz","N"},{"triste","N"},{"enorme","N"},
+   {"dificil","N"},{"facil","N"},{"melhor","N"},{"pior","N"},
+   {"grande","N"},{"forte","N"},{"ruim","N"},{"gracinha","F"},
+   {"cute","N"},{"o","M"},{"a","F"},{"os","M"},{"as","F"},
+   {"um","M"},{"uma","F"},{"uns","M"},{"umas","F"},{"do","M"},
+   {"da","F"},{"dos","M"},{"das","F"},{"no","M"},{"na","F"},
+   {"meu","M"},{"minha","F"},{"seu","M"},{"sua","F"}};
+  for(String[]par:g)GENERO_FIXO.put(par[0],par[1]);
+  String[][]n={{"eu","S"},{"voce","S"},{"vc","S"},{"tu","S"},{"ele","S"},
+   {"ela","S"},{"nos","P"},{"voces","P"},{"eles","P"},{"elas","P"},
+   {"isso","S"},{"aquilo","S"},{"gente","S"},
+   {"o","S"},{"a","S"},{"um","S"},{"uma","S"},{"do","S"},{"da","S"},
+   {"no","S"},{"na","S"},{"meu","S"},{"minha","S"},{"seu","S"},{"sua","S"},
+   {"os","P"},{"as","P"},{"uns","P"},{"umas","P"},{"dos","P"},{"das","P"},
+   {"aos","P"},{"sao","P"},{"estao","P"},{"foram","P"},{"eram","P"},
+   {"vao","P"},{"tem","N"},{"mais","N"},{"depois","N"},{"antes","N"},
+   {"nada","N"},{"tudo","N"}};
+  for(String[]par:n)NUMERO_FIXO.put(par[0],par[1]);}
+ /** Genero inferido: lexico, qualidade que flexiona (bom/boa,
+  * fofinho/fofinha) e terminacao -o/-a; resto e N e nao bloqueia. */
+ public static String generoDe(String palavra,Classe classe){
+  if(palavra==null)return "N";
+  String w=Normalizador.canonico(palavra).trim();
+  String fixo=GENERO_FIXO.get(w);if(fixo!=null)return fixo;
+  if(classe==Classe.VERBO||classe==Classe.TEMPO||classe==Classe.LUGAR
+   ||classe==Classe.NEGACAO||classe==Classe.PERGUNTA)return "N";
+  String base=w;
+  if(base.endsWith("os")||base.endsWith("as"))
+   base=base.substring(0,base.length()-1); // plural: bons? nao, cansados->cansado
+  if(base.endsWith("o"))return "M";
+  if(base.endsWith("a"))return "F";
+  return "N";}
+ /** Numero inferido: lexico, verbo plural (-am/-em/-aram/-amos)
+  * e -s final de nome/qualidade; resto S, excecao vira N. */
+ public static String numeroDe(String palavra,Classe classe){
+  if(palavra==null)return "N";
+  String w=Normalizador.canonico(palavra).trim();
+  String fixo=NUMERO_FIXO.get(w);if(fixo!=null)return fixo;
+  if(classe==Classe.VERBO){
+   if(w.matches(".*(aram|eram|iram|amos|emos|amos|am|em)$")
+     &&w.length()>4)return "P";
+   return "S";}
+  if(classe==Classe.TEMPO||classe==Classe.LUGAR
+   ||classe==Classe.NEGACAO||classe==Classe.PERGUNTA)return "N";
+  if(classe==Classe.LIGACAO)return "N";
+  if(w.endsWith("s")&&w.length()>3
+   &&(classe==Classe.OBJETO||classe==Classe.QUALIDADE
+     ||classe==Classe.SUJEITO||classe==Classe.ENTIDADE))return "P";
+  return "S";}
+ private static boolean bate(String a,String b){
+  return "N".equals(a)||"N".equals(b)||a.equals(b);}
+ /** Concordancia entre dois blocos: sujeito->verbo cobra numero;
+  * sujeito/objeto/artigo->qualidade (e artigo->objeto) cobra
+  * genero e numero quando a peca flexiona. N nunca bloqueia. */
+ public static boolean concorda(Bloco a,Bloco b){
+  if(a==null||b==null)return true;
+  if((a.classe==Classe.SUJEITO||a.classe==Classe.ENTIDADE)
+    &&b.classe==Classe.VERBO)
+   return bate(a.numero,b.numero);
+  if(b.classe==Classe.QUALIDADE
+    &&(a.classe==Classe.SUJEITO||a.classe==Classe.ENTIDADE
+      ||a.classe==Classe.OBJETO||a.classe==Classe.LIGACAO))
+   return bate(a.genero,b.genero)&&bate(a.numero,b.numero);
+  if(a.classe==Classe.LIGACAO&&b.classe==Classe.OBJETO
+    &&!"N".equals(a.genero))
+   return bate(a.genero,b.genero)&&bate(a.numero,b.numero);
+  return true;}
+ /** Encaixe completo: classe compativel + concordancia basica. */
+ public static boolean encaixaBlocos(Bloco a,Bloco b){
+  return a!=null&&b!=null&&encaixa(a.classe,b.classe)&&concorda(a,b);}
  // ---------- montar o tabuleiro de uma frase (entender) ----------
  public Quadro analisar(String frase,String intencao,String rota,
    List<String>memoria,Dicionario dic,Set<String>conhecidas){
@@ -373,7 +487,9 @@ public final class Blocos{
    }else{ // opiniao: [tema][e][bom/ruim] porque [verbo][objeto2]
     pecas.add(new Bloco(objeto,Classe.OBJETO,"memoria"));
     pecas.add(new Bloco("e",Classe.LIGACAO,"tabu"));
-    pecas.add(new Bloco(notaOpiniao>=0?"bom":"ruim",
+    // 12.2: qualidade flexiona com o objeto (musica e boa)
+    pecas.add(new Bloco(notaOpiniao>=0
+     ?("F".equals(generoDe(objeto,Classe.OBJETO))?"boa":"bom"):"ruim",
      Classe.QUALIDADE,"memoria"));
     if(objeto2!=null){
      pecas.add(new Bloco("porque",Classe.LIGACAO,"tabu"));
@@ -381,8 +497,15 @@ public final class Blocos{
      pecas.add(new Bloco(objeto2,Classe.OBJETO,"tabu"));}}
    boolean encaixou=true;
    for(int i=1;i<pecas.size();i++)
-    if(!encaixa(pecas.get(i-1).classe,pecas.get(i).classe))
+    if(!encaixaBlocos(pecas.get(i-1),pecas.get(i)))
      encaixou=false;
+   // sujeito com a qualidade dele, mesmo com verbo no meio
+   Bloco sujeitoGerado=null;
+   for(Bloco b:pecas){
+    if(b.classe==Classe.SUJEITO||b.classe==Classe.ENTIDADE)
+     sujeitoGerado=b;
+    else if(b.classe==Classe.QUALIDADE&&sujeitoGerado!=null
+      &&!concorda(sujeitoGerado,b))encaixou=false;}
    if(!encaixou||pecas.size()<3)continue;
    StringBuilder sb=new StringBuilder();
    for(Bloco b:pecas){

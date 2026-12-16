@@ -22,6 +22,32 @@ public final class Motor{
  public final Estilo estilo=new Estilo();
  public final Ocorridos ocorridos=new Ocorridos();
  private final List<String>gostos=new ArrayList<String>();
+ // 12.2: ultimas 2 respostas do bot pro reranking penalizar repeticao
+ private final List<String>ultimasRespostas=new ArrayList<String>();
+ /** Tema quente + entidade da sessao (vies 3x e reranking +3). */
+ public java.util.List<String>temaEntidadeSessao(){
+  java.util.List<String>out=new ArrayList<String>();
+  String quente=contextoLongo.assunto();
+  if(quente!=null&&quente.length()>0)out.add(quente);
+  for(String a:contextoLongo.assuntos(3))if(!out.contains(a))out.add(a);
+  if(estado.entidade()!=null&&estado.entidade().length()>0
+   &&!out.contains(estado.entidade()))out.add(estado.entidade());
+  return out;}
+ /** Ultimas 2 respostas: lista propria + turnos "b:" do contexto. */
+ public java.util.List<String>ultimasDuasRespostas(){
+  java.util.List<String>out=new ArrayList<String>(ultimasRespostas);
+  if(out.size()<2){
+   java.util.List<String>turnos=contextoLongo.turnos();
+   for(int i=turnos.size()-1;i>=0&&out.size()<2;i--)
+    if(turnos.get(i).startsWith("b: ")){
+     String r=turnos.get(i).substring(3);
+     if(!out.contains(r))out.add(0,r);}}
+  while(out.size()>2)out.remove(0);
+  return out;}
+ private void aplicarViesSessao(){
+  java.util.List<String>vies=temaEntidadeSessao();
+  montador.definirViesTema(vies);
+  if(markovifyCache!=null)markovifyCache.definirViesTema(vies);}
  public void aprenderGosto(String gosto){
   if(gosto==null||gosto.trim().length()==0)return;
   String g=gosto.trim(), chave=Normalizador.canonico(g);
@@ -44,6 +70,8 @@ public final class Motor{
  /** Resposta do bot entra no contexto (peso menor) e aquece o tema. */
  public void aprenderResposta(String resposta){
   if(resposta==null||resposta.trim().length()==0)return;
+  ultimasRespostas.add(resposta.trim());
+  while(ultimasRespostas.size()>2)ultimasRespostas.remove(0);
   contextoLongo.observarResposta(resposta);
   String quente=contextoLongo.assunto();
   if(quente.length()>0)estado.definirTema(quente);}
@@ -284,7 +312,16 @@ public final class Motor{
   java.util.List<String>todosGostos=new ArrayList<String>(gostos);
   todosGostos.addAll(memoriaLonga.gostos());
   double nota=temaFinal==null?0:notaOpiniao(temaFinal);
-  return blocos.gerar(temaFinal,intencao,todosGostos,nota);}
+  // 12.2: 5 candidatas dos blocos, reranking escolhe a melhor
+  java.util.List<String>candidatas=new ArrayList<String>();
+  for(int i=0;i<20&&candidatas.size()<5;i++){
+   String g=blocos.gerar(temaFinal,intencao,todosGostos,nota);
+   if(g!=null&&!candidatas.contains(g))candidatas.add(g);}
+  if(candidatas.isEmpty())return null;
+  java.util.List<String>vies=new ArrayList<String>(temaEntidadeSessao());
+  if(temaFinal!=null&&!vies.contains(temaFinal))vies.add(temaFinal);
+  return Reranking.escolher(candidatas,vies,ultimasDuasRespostas(),
+   blocos,dicionario);}
  /** Palavras do dicionario que puxam o tema (significado + categoria). */
  private java.util.List<String>extrasDoTema(String tema){
   java.util.List<String>extras=new ArrayList<String>();
@@ -298,7 +335,17 @@ public final class Motor{
   return extras;}
  /** Monta texto novo de N palavras sobre o tema; null = nao da sem copiar. */
  public String montarTexto(String tema,int palavras){
-  String g=montador.gerar(tema,palavras,extrasDoTema(tema));
+  aplicarViesSessao(); // 12.2: tema quente/entidade pesa 3x
+  // 12.2: 5 candidatas do Montador, reranking escolhe a melhor
+  java.util.List<String>candidatas=montador.gerarVariacoes(
+   tema,palavras,5,extrasDoTema(tema));
+  if(candidatas.isEmpty()){
+   String g=montador.gerar(tema,palavras,extrasDoTema(tema));
+   return g==null?null:Character.toUpperCase(g.charAt(0))+g.substring(1)+".";}
+  java.util.List<String>vies=new ArrayList<String>(temaEntidadeSessao());
+  if(tema!=null&&!vies.contains(tema))vies.add(tema);
+  String g=Reranking.escolher(candidatas,vies,ultimasDuasRespostas(),
+   blocos,dicionario);
   return g==null?null:Character.toUpperCase(g.charAt(0))+g.substring(1)+".";}
  /** Monta poema novo sobre o tema, verso a verso; null = corpus fraco. */
  /** Historia montada: 3 frases novas distintas sobre o tema. */
@@ -413,8 +460,12 @@ public final class Motor{
     if(g==null)
      g=montador.gerarCom(temaCurto,12,extras,obrigatorias);
     if(g==null)continue;
+    aplicarViesSessao();
     double notaCandidato=montador.fluencia(g)*2.0+montador.novidade(g)
-     +montador.juncoes(g)*0.2+(avaliacao.equals("bom")?nota:-nota);
+     +montador.juncoes(g)*0.2+(avaliacao.equals("bom")?nota:-nota)
+     // 12.2: reranking (+3 tema, +2 encaixe, -4 repeticao) na nota
+     +Reranking.pontuar(g,temaEntidadeSessao(),ultimasDuasRespostas(),
+       blocos,dicionario);
     if(notaCandidato>melhorNota){melhorNota=notaCandidato;melhor=g;}}
    if(melhor!=null)
     return Character.toUpperCase(melhor.charAt(0))+melhor.substring(1)+".";}
@@ -493,12 +544,21 @@ public final class Motor{
    Markovify mk=new Markovify(2);
    for(String frase:montador.frasesCorpus())mk.aprender(frase);
    markovifyCache=mk;markovifyCorpus=n;}
-  String g=null;
-  if(tema!=null&&tema.trim().length()>0)
-   g=markovifyCache.makeSentenceWithStart(tema.trim().split(" ")[0],30);
-  if(g==null)g=markovifyCache.makeSentence(40,0.5,8,5,16);
-  if(g==null)g=markovifyCache.makeShortSentence(140);
-  return g;}
+  aplicarViesSessao(); // 12.2: vies 3x tema quente/entidade
+  // 12.2: 5 candidatas do Markovify (backoff incluso), reranking
+  java.util.List<String>candidatas=new ArrayList<String>();
+  for(int i=0;i<12&&candidatas.size()<5;i++){
+   String g=null;
+   if(tema!=null&&tema.trim().length()>0)
+    g=markovifyCache.makeSentenceWithStart(tema.trim().split(" ")[0],30);
+   if(g==null)g=markovifyCache.makeSentence(40,0.5,8,5,16);
+   if(g==null)g=markovifyCache.makeShortSentence(140);
+   if(g!=null&&!candidatas.contains(g))candidatas.add(g);}
+  if(candidatas.isEmpty())return null;
+  java.util.List<String>vies=new ArrayList<String>(temaEntidadeSessao());
+  if(tema!=null&&!vies.contains(tema))vies.add(tema);
+  return Reranking.escolher(candidatas,vies,ultimasDuasRespostas(),
+   blocos,dicionario);}
  /** Depois de aprender o sentido, Markov gera texto com a palavra. */
  public String montarComPalavra(String palavra){
   if(palavra==null||palavra.trim().length()==0)return null;

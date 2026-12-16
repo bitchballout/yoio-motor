@@ -23,7 +23,24 @@ public final class Montador{
  private final Map<String,List<Integer>>indicePalavra=new HashMap<String,List<Integer>>();
  private final Map<String,List<String[]>>inicioPorPalavra=new HashMap<String,List<String[]>>();
  private List<String>opcoesSalto=null;
+ // 12.2: vies de tema da sessao (tema quente/entidade): transicao
+ // pra palavra ligada a ele pesa 3x, alem do alvo do pedido.
+ private final Set<String>viesTema=new HashSet<String>();
+ private final Set<String>viesRadicais=new HashSet<String>();
+ private int recuos=0;
  private final Random rnd;
+ /** 12.2: tema quente/entidade da sessao pro vies 3x. */
+ public void definirViesTema(Collection<String>temaEntidade){
+  viesTema.clear();viesRadicais.clear();
+  if(temaEntidade==null)return;
+  for(String t:temaEntidade)if(t!=null)
+   for(String w:palavras(t))if(w.length()>1){
+    viesTema.add(w);viesRadicais.add(Radical.radical(w));}}
+ public boolean temVies(String palavra){
+  return palavra!=null&&(viesTema.contains(palavra)
+   ||viesRadicais.contains(Radical.radical(palavra)));}
+ /** Quantas vezes o backoff pro unigrama salvou um candidato. */
+ public int recuos(){return recuos;}
  public Montador(){this(new Random());}
  public Montador(long semente){this(new Random(semente));}
  private Montador(Random r){rnd=r;}
@@ -258,6 +275,11 @@ public final class Montador{
    if((cand==null||cand.isEmpty())&&out.size()>=2)
     cand=tri.get(out.get(out.size()-2)+" "+out.get(out.size()-1));
    if(cand==null||cand.isEmpty()){
+    // 12.2 backoff de Katz: bigrama sem continuacao recua pro
+    // unigrama (frequencia no corpus) antes de encerrar/desistir.
+    cand=backoffUnigrama();
+    if(cand!=null&&!cand.isEmpty())recuos++;}
+   if(cand==null||cand.isEmpty()){
     // Beco sem saida: salta pra palavra do tema/vocabulario que
     // continua a frase (juncao), em vez de desistir ou copiar.
     String salto=salto(out,alvo);
@@ -268,6 +290,14 @@ public final class Montador{
    out.add(prox);}
   return out;}
 
+ /** Unigrama do corpus: palavra -> frequencia, so palavra de
+  * conteudo que tem continuacao (senao o beco so muda de lugar). */
+ Map<String,Integer>backoffUnigrama(){
+  Map<String,Integer>uni=new HashMap<String,Integer>();
+  for(Map.Entry<String,Integer>e:freq.entrySet())
+   if(bi.containsKey(e.getKey())&&!pendurada(e.getKey()))
+    uni.put(e.getKey(),e.getValue());
+  return uni.isEmpty()?null:uni;}
  private String salto(List<String>out,Set<String>alvo){
   if(opcoesSalto==null){opcoesSalto=new ArrayList<String>();
    for(String w:freq.keySet())
@@ -298,6 +328,7 @@ public final class Montador{
    String w=e.getKey();
    double peso=Math.sqrt(e.getValue()); // temperatura: achata o obvio
    if(alvo.contains(w))peso*=4.0;
+   if(temVies(w))peso*=3.0; // 12.2: tema quente/entidade da sessao
    int usados=0;for(String x:out)if(x.equals(w))usados++;
    if(usados>0)peso*=Math.pow(0.12,usados); // anti-repeticao
    if(usados>=1&&!pendurada(w)&&!alvo.contains(w))peso=0; // conteudo nao repete

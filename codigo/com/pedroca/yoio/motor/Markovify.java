@@ -10,6 +10,12 @@ import java.util.*;
  * maior trecho comum limitado por razão e total), frase curta
  * por caracteres, frase começando com palavra dada e combinação
  * de modelos com pesos. Tudo no aparelho, corpus do próprio yoio.
+ *
+ * 12.2: backoff de Katz + viés de tema. Se o estado (bigrama,
+ * state_size=2) não tem continuação — ou só tem fim de frase e a
+ * frase ainda está curta — recua pro unigrama (state_size=1, a
+ * última palavra) antes de encerrar. Transição pra palavra ligada
+ * ao tema quente/entidade da sessão pesa 3x (PESO_VIES_TEMA).
  */
 public final class Markovify{
  private static final String BEGIN="\u0001BEGIN",END="\u0001END";
@@ -18,6 +24,15 @@ public final class Markovify{
  private final List<List<String>>corpus=new ArrayList<List<String>>();
  private final Map<List<String>,Map<String,Integer>>chain=
   new HashMap<List<String>,Map<String,Integer>>();
+ // 12.2: cadeia de unigrama (state_size=1) pro backoff de Katz:
+ // ultima palavra -> proximas, sempre aprendida junto da principal.
+ private final Map<String,Map<String,Integer>>chain1=
+  new HashMap<String,Map<String,Integer>>();
+ /** 12.2: multiplicador das transicoes ligadas ao tema/entidade. */
+ public static final double PESO_VIES_TEMA=3.0;
+ private final Set<String>viesTema=new HashSet<String>();
+ private final Set<String>viesRadicais=new HashSet<String>();
+ private int recuos=0;
 
  public Markovify(int stateSize){this(stateSize,new Random());}
  public Markovify(int stateSize,long semente){this(stateSize,new Random(semente));}
@@ -38,6 +53,14 @@ public final class Markovify{
    Map<String,Integer>prox=chain.get(estado);
    if(prox==null){prox=new HashMap<String,Integer>();chain.put(estado,prox);}
    String palavra=seq.get(i+stateSize);
+   Integer n=prox.get(palavra);prox.put(palavra,n==null?1:n+1);}
+  // unigrama: cada palavra (e o BEGIN) -> palavra seguinte
+  List<String>seq1=new ArrayList<String>();seq1.add(BEGIN);
+  seq1.addAll(w);seq1.add(END);
+  for(int i=0;i+1<seq1.size();i++){
+   Map<String,Integer>prox=chain1.get(seq1.get(i));
+   if(prox==null){prox=new HashMap<String,Integer>();chain1.put(seq1.get(i),prox);}
+   String palavra=seq1.get(i+1);
    Integer n=prox.get(palavra);prox.put(palavra,n==null?1:n+1);}}
  public int aprenderTexto(String texto){
   if(texto==null)return 0;int antes=corpus.size();
@@ -56,14 +79,67 @@ public final class Markovify{
     for(int i=0;i<vezes;i++)out.aprender(juntar(frase));}
   return out;}
 
- private String proxima(List<String>estado){
+ /** 12.2: tema quente/entidade da sessao (palavras canonicas).
+  * Transicao pra palavra do vies — ou de mesmo radical — pesa 3x. */
+ public void definirViesTema(Collection<String>temaEntidade){
+  viesTema.clear();viesRadicais.clear();
+  if(temaEntidade==null)return;
+  for(String t:temaEntidade)if(t!=null)
+   for(String w:Montador.palavras(t))if(w.length()>1){
+    viesTema.add(w);viesRadicais.add(Radical.radical(w));}}
+ public boolean temVies(String palavra){
+  return palavra!=null&&(viesTema.contains(palavra)
+   ||viesRadicais.contains(Radical.radical(palavra)));}
+ /** Quantas vezes o backoff bigrama->unigrama salvou a frase. */
+ public int recuos(){return recuos;}
+ private double pesoTransicao(String palavra,int contagem){
+  return contagem*(temVies(palavra)?PESO_VIES_TEMA:1.0);}
+ /** Distribuicao normalizada da proxima palavra (com vies 3x),
+  * ja com backoff se o estado nao tiver continuacao. */
+ public Map<String,Double>distribuicaoProxima(List<String>estado){
+  return distribuicaoProxima(estado,true);}
+ /** podeEncerrar=false: frase curta, backoff antes de encerrar. */
+ public Map<String,Double>distribuicaoProxima(List<String>estado,
+   boolean podeEncerrar){
+  Map<String,Integer>prox=continuacoes(estado,podeEncerrar);
+  Map<String,Double>out=new LinkedHashMap<String,Double>();
+  if(prox==null||prox.isEmpty())return out;
+  List<String>chaves=new ArrayList<String>(prox.keySet());
+  Collections.sort(chaves);double total=0;
+  for(String k:chaves)total+=pesoTransicao(k,prox.get(k));
+  if(total<=0)return out;
+  for(String k:chaves)out.put(k,pesoTransicao(k,prox.get(k))/total);
+  return out;}
+ /** Continuacoes do estado; sem continuacao (ou so END e frase
+  * curta), backoff de Katz pro unigrama da ultima palavra. */
+ private Map<String,Integer>continuacoes(List<String>estado,
+   boolean podeEncerrar){
   Map<String,Integer>prox=chain.get(estado);
+  boolean semContinuacao=prox==null||prox.isEmpty();
+  boolean soFim=!semContinuacao&&prox.size()==1&&prox.containsKey(END);
+  if((semContinuacao||(soFim&&!podeEncerrar))&&stateSize>=2
+    &&estado!=null&&!estado.isEmpty()){
+   Map<String,Integer>uni=chain1.get(estado.get(estado.size()-1));
+   if(uni!=null&&!uni.isEmpty()
+     &&!(uni.size()==1&&uni.containsKey(END)&&!podeEncerrar)){
+    recuos++;
+    if(soFim&&!podeEncerrar&&uni.containsKey(END)&&uni.size()>1){
+     // frase curta nao encerra: unigrama sem o END
+     Map<String,Integer>semFim=new HashMap<String,Integer>(uni);
+     semFim.remove(END);return semFim;}
+    return uni;}}
+  return prox;}
+ private String proxima(List<String>estado){return proxima(estado,true);}
+ private String proxima(List<String>estado,boolean podeEncerrar){
+  Map<String,Integer>prox=continuacoes(estado,podeEncerrar);
   if(prox==null||prox.isEmpty())return END;
-  int total=0;for(Integer n:prox.values())total+=n;
-  int sorteio=rnd.nextInt(total);
-  for(Map.Entry<String,Integer>e:prox.entrySet()){
-   sorteio-=e.getValue();if(sorteio<0)return e.getKey();}
-  return END;}
+  List<String>chaves=new ArrayList<String>(prox.keySet());
+  Collections.sort(chaves); // sorteio deterministico com seed
+  double total=0;for(String k:chaves)total+=pesoTransicao(k,prox.get(k));
+  double sorteio=rnd.nextDouble()*total;
+  for(String k:chaves){
+   sorteio-=pesoTransicao(k,prox.get(k));if(sorteio<0)return k;}
+  return chaves.get(chaves.size()-1);}
 
  /** Maior trecho comum (palavras seguidas) com alguma frase do corpus. */
  public int maiorOverlap(List<String>w){
@@ -119,7 +195,7 @@ public final class Markovify{
      candidatos.get(rnd.nextInt(candidatos.size())));
     for(String x:estado)if(!BEGIN.equals(x))w.add(x);}
    while(w.size()<maxWords){
-    String prox=proxima(estado);
+    String prox=proxima(estado,w.size()>=minWords);
     if(END.equals(prox))break;
     w.add(prox);estado.remove(0);estado.add(prox);}
    if(w.size()<minWords)continue;
