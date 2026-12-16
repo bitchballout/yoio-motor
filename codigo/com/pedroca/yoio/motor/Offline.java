@@ -8,7 +8,7 @@ package com.pedroca.yoio.motor;
 public final class Offline{
  /** Texto curto do aviso offline (o card lista a fila). */
  public static String aviso(){
-  return "tô offline, vei 📴 guardei na fila e pesquiso "
+  return "tô offline 📴 guardei na fila e pesquiso "
    +"assim que a internet voltar, na ordem que tu mandou.";}
  public static String responder(Motor motor,String raw,PesquisaSubprocesso sub){
   String local=motor.responderLocal(raw);

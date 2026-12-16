@@ -16,5 +16,7 @@ Este repositório guarda a documentação e o vocabulário do motor.
 
 O motor de verdade fica em `codigo/com/pedroca/yoio/motor/`:
 Normalizador, Intencao, ReacaoCurta, Sentimento, Tfidf, Markov,
-Resumo, Corretor, Escolha, Contexto, Dicionario e Motor.
+Resumo, Corretor, Escolha, Contexto, Dicionario, Conta (nome de exibição
+separado do user, dados da conta, fluxo "qual e seu nome!") e Motor.
+O yoio entende "vei" mas não fala "vei" (Estilo.semVei).
 Teste: compilar com javac e rodar `TesteMotor`.

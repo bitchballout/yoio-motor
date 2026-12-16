@@ -116,7 +116,7 @@ public final class Concordancia{
      return r[i%r.length];}}
    if(forte(t)){
     String[]r={"concordo demais também, tá fechado.",
-     "super concordo contigo, vei. tá.",
+     "super concordo contigo. tá.",
      "tá, concordo muito nisso. fechou demais.",
      "concordo totalmente, tá certo."};
     return r[i%r.length];}

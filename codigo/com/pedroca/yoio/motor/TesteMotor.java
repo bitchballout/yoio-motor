@@ -898,6 +898,94 @@ public final class TesteMotor{
    "12.0 aviso offline fala da fila");
   System.out.println("fila -> "+guardada.replace("\n"," | "));
 
+
+  // 12.1: nome de exibicao separado do user + dados da conta
+  checar("Pedroca".equals(Conta.validarNome("  Pedroca ")),
+   "12.1 nome simples valida e limpa espaco");
+  checar("Pedroca Divo".equals(Conta.validarNome("Pedroca   Divo")),
+   "12.1 nome com espaco valida (sem ser o user)");
+  checar(Conta.validarNome("@pedroca")==null
+   &&Conta.validarNome("")==null
+   &&Conta.validarNome("!senha")==null
+   &&Conta.validarNome("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")==null,
+   "12.1 nome invalido rejeitado (@, vazio, comando, longo)");
+  checar("Pedroca".equals(Conta.extrairTrocaNome("meu nome é Pedroca"))
+   &&"Pedroca".equals(Conta.extrairTrocaNome("muda meu nome pra Pedroca"))
+   &&"Pedroca".equals(Conta.extrairTrocaNome("!nome Pedroca")),
+   "12.1 trocar nome falando: meu nome e / muda pra / !nome");
+  checar(Conta.extrairTrocaNome("muda seu nome pra Xablau")==null
+   &&!Conta.tentaTrocarNome("muda seu nome pra Xablau"),
+   "12.1 nome do bot nao confunde com nome do user");
+  checar(Conta.ehPedidoDados("dados da minha conta")
+   &&Conta.ehPedidoDados("minha conta")&&Conta.ehPedidoDados("!conta")
+   &&Conta.ehPedidoUser("qual meu user")
+   &&Conta.ehPedidoNome("qual meu nome")
+   &&Conta.ehPedidoSenha("qual minha senha")
+   &&!Conta.ehPedidoSenha("senha do wifi")
+   &&!Conta.ehPedidoDados("dados do pais Brasil"),
+   "12.1 pedidos da conta reconhecidos sem pegar frase alheia");
+  String resumoConta=Conta.resumo("Pedroca","pedroca","Brasil","pt",7,"12.1",true);
+  checar(resumoConta.contains("nome: Pedroca")
+   &&resumoConta.contains("user: @pedroca")
+   &&resumoConta.contains("conversas salvas: 7")
+   &&resumoConta.contains("12.1"),
+   "12.1 resumo traz nome, user, conversas e versao reais");
+  checar(!resumoConta.contains("hash:")&&!resumoConta.contains("token")
+   &&!resumoConta.matches("(?s).*\\b\\d{8}\\b.*"),
+   "12.1 resumo nao vaza senha/hash/token");
+  String resumoSemNome=Conta.resumo("","pedroca","","pt",-1,"12.1",false);
+  checar(resumoSemNome.contains("ainda não botou")
+   &&!resumoSemNome.contains("conversas salvas"),
+   "12.1 sem nome fala que nao botou, sem inventar");
+  // fluxo literal: pergunta -> resposta curta -> nome salvo
+  Conta.FluxoNome fluxo=new Conta.FluxoNome(false,false);
+  checar("qual e seu nome!".equals(fluxo.perguntarSePrecisa("")),
+   "12.1 sem nome o yoio pergunta: qual e seu nome!");
+  checar(fluxo.perguntarSePrecisa("")==null&&fluxo.aguardando,
+   "12.1 nao pergunta de novo enquanto aguarda");
+  Conta.FluxoNome.Resultado respNome=fluxo.responder("Pedroca");
+  checar(respNome.desfecho==Conta.FluxoNome.Desfecho.NOME_SALVO
+   &&"Pedroca".equals(respNome.nome)&&!fluxo.aguardando,
+   "12.1 resposta curta Pedroca vira o nome de exibicao");
+  checar(Conta.respostaNome(respNome.nome,"pedroca").contains("Pedroca")
+   &&Conta.respostaUser("pedroca",respNome.nome).contains("@pedroca"),
+   "12.1 qual meu nome = Pedroca, qual meu user = @pedroca");
+  checar(Conta.confirmacaoNome("Pedroca","pedroca").contains("Pedroca")
+   &&Conta.confirmacaoNome("Pedroca","pedroca").contains("@pedroca"),
+   "12.1 confirmacao chama pelo nome e mantem o user");
+  Conta.FluxoNome fluxoComNome=new Conta.FluxoNome(false,false);
+  checar(fluxoComNome.perguntarSePrecisa("Pedroca")==null,
+   "12.1 com nome ja botado nao pergunta de novo");
+  Conta.FluxoNome fluxoPula=new Conta.FluxoNome(false,false);
+  fluxoPula.perguntarSePrecisa("");
+  checar(fluxoPula.responder("depois").desfecho
+     ==Conta.FluxoNome.Desfecho.PULOU
+   &&fluxoPula.perguntarSePrecisa("")==null,
+   "12.1 pular a pergunta nao salva nome nem pergunta de novo");
+  Conta.FluxoNome fluxoCmd=new Conta.FluxoNome(false,false);
+  fluxoCmd.perguntarSePrecisa("");
+  checar(fluxoCmd.responder("!chance eu passar").desfecho
+     ==Conta.FluxoNome.Desfecho.NAO_E_NOME,
+   "12.1 comando depois da pergunta nao vira nome");
+  // 12.1: tirou o "vei" da fala do yoio (entende, nao fala)
+  checar("Voltei 🐰 pesquisei o que tava na fila"
+     .equals(Estilo.semVei("voltei, vei 🐰 pesquisei o que tava na fila")),
+   "12.1 fila offline volta sem vei");
+  checar(!Offline.aviso().contains("vei")
+   &&Offline.aviso().contains("offline"),
+   "12.1 aviso offline sem vei");
+  checar("Super concordo contigo. tá."
+     .equals(Estilo.semVei("super concordo contigo, vei. tá.")),
+   "12.1 concordancia sem vei");
+  checar(!Estilo.semVei("vc ta divo com essa lore nova vei").contains("vei")
+   &&!Estilo.semVei("Vei, para com isso.").toLowerCase().contains("vei"),
+   "12.1 frase montada/aprendida sai sem vei");
+  checar(Estilo.semVei("vei = vocativo informal").toLowerCase().contains("vei"),
+   "12.1 definicao de dicionario continua (compreensao)");
+  checar(Giria.significado("vei")!=null,
+   "12.1 ele continua entendendo vei se o user escrever");
+  System.out.println("conta -> "+resumoConta.replace("\n"," | "));
+
   // asset real do dicionario gigante na Trie (se estiver no caminho)
   java.io.File assetPalavras=null;
   for(String caminho:new String[]{"assets/palavras-ptbr.txt.gz",
