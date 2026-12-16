@@ -34,12 +34,20 @@ public final class Motor{
  private final List<String>ultimasRespostas=new ArrayList<String>();
  // 12.5: roda as variantes de acolhimento/saudacao entre turnos
  private int variacaoConversa=0;
+ // 13.1: variante DE MODELO (Leve/Normal/Max). Padrao Normal:
+ // quem ja usava continua igual ate escolher outra.
+ private VarianteModelo variante=VarianteModelo.NORMAL;
+ public VarianteModelo variante(){return variante;}
+ public void definirVariante(VarianteModelo v){
+  if(v!=null)variante=v;}
+ public void definirVariante(String id){
+  variante=VarianteModelo.de(id);}
  /** Tema quente + entidade da sessao (vies 3x e reranking +3). */
  public java.util.List<String>temaEntidadeSessao(){
   java.util.List<String>out=new ArrayList<String>();
   String quente=contextoLongo.assunto();
   if(quente!=null&&quente.length()>0)out.add(quente);
-  for(String a:contextoLongo.assuntos(3))if(!out.contains(a))out.add(a);
+  for(String a:contextoLongo.assuntos(variante.temasContexto))if(!out.contains(a))out.add(a);
   if(estado.entidade()!=null&&estado.entidade().length()>0
    &&!out.contains(estado.entidade()))out.add(estado.entidade());
   return out;}
@@ -137,10 +145,21 @@ public final class Motor{
   if(t0.equals("ocorridos")||t0.equals("relatorio")) return ocorridos.relatorio();
   if(t0.startsWith("analogia de ")) return Analogia.comparar(raw.substring(12).trim());
   if(t0.equals("memoria")) return memoriaLonga.resumo();
+  if(t0.equals("modelo")||t0.startsWith("modelo ")){
+   String alvo=raw.replaceFirst("(?i)^!?modelo\\s*","").trim();
+   if(alvo.length()==0)
+    return "modelo atual: "+variante.nome+" — "+variante.descricao
+     +"\n"+variante.listaComAtual()
+     +"\ntroca com !modelo leve, !modelo normal ou !modelo max"
+     +" (ou nas Configurações). Trocar não apaga memória nem conta.";
+   VarianteModelo nova=VarianteModelo.de(alvo);
+   definirVariante(nova);
+   return "pronto, agora tô no "+nova.nome+" 🐰 "+nova.descricao
+    +". Memória e conta continuam as mesmas.";}
   if(t0.startsWith("variantes")){ // canonico tira o "!": !variantes cafe
    String tema=raw.replaceFirst("(?i)^!?variantes\\s+(de\\s+)?","").trim();
    if(tema.length()==0)tema="cafe";
-   java.util.List<String>vs=variantesDe(tema,5);
+   java.util.List<String>vs=variantesDe(tema,variante.variantesFrase);
    if(vs.isEmpty())return "ainda nao tenho relacao aprendida pra \""
     +tema+"\" — conversa comigo sobre isso que eu aprendo a ligacao.";
    StringBuilder sb=new StringBuilder("ideia: "
@@ -416,9 +435,11 @@ public final class Motor{
   java.util.List<String>todosGostos=new ArrayList<String>(gostos);
   todosGostos.addAll(memoriaLonga.gostos());
   double nota=temaFinal==null?0:notaOpiniao(temaFinal);
-  // 12.2: 5 candidatas dos blocos, reranking escolhe a melhor
+  // 12.2/13.1: candidatas dos blocos (2 Leve, 5 Normal, 12 Max),
+  // reranking escolhe a melhor
   java.util.List<String>candidatas=new ArrayList<String>();
-  for(int i=0;i<20&&candidatas.size()<5;i++){
+  for(int i=0;i<variante.candidatas*4
+      &&candidatas.size()<variante.candidatas;i++){
    String g=blocos.gerar(temaFinal,intencao,todosGostos,nota);
    if(g!=null&&!candidatas.contains(g))candidatas.add(g);}
   if(candidatas.isEmpty())return null;
@@ -440,9 +461,10 @@ public final class Motor{
  /** Monta texto novo de N palavras sobre o tema; null = nao da sem copiar. */
  public String montarTexto(String tema,int palavras){
   aplicarViesSessao(); // 12.2: tema quente/entidade pesa 3x
-  // 12.2: 5 candidatas do Montador, reranking escolhe a melhor
+  palavras=variante.palavrasMontagem(palavras); // 13.1 teto da variante
+  // 12.2/13.1: candidatas do Montador (2/5/12), reranking escolhe
   java.util.List<String>candidatas=montador.gerarVariacoes(
-   tema,palavras,5,extrasDoTema(tema));
+   tema,palavras,variante.candidatas,extrasDoTema(tema));
   if(candidatas.isEmpty()){
    String g=montador.gerar(tema,palavras,extrasDoTema(tema));
    return g==null?null:Character.toUpperCase(g.charAt(0))+g.substring(1)+".";}
@@ -454,7 +476,8 @@ public final class Motor{
  /** Monta poema novo sobre o tema, verso a verso; null = corpus fraco. */
  /** Historia montada: 3 frases novas distintas sobre o tema. */
  public String montarHistoria(String tema){
-  java.util.List<String>frases=montarVariacoes(tema,12,3);
+  java.util.List<String>frases=montarVariacoes(tema,
+   variante.palavrasMontagem(12),variante.frasesHistoria);
   if(frases.isEmpty())return null;
   StringBuilder sb=new StringBuilder();
   for(String f:frases){if(sb.length()>0)sb.append(' ');
@@ -558,8 +581,8 @@ public final class Motor{
     // Antes a primeira montagem ia direto e saia frase sem sentido
     // com palavra do tema anterior vazando ("capital" na opiniao).
     java.util.Set<String>vistas=new java.util.HashSet<String>();
-    for(int rodada=0;rodada<10;rodada++)
-     for(int tam:new int[]{12,11,13,10,14}){
+    for(int rodada=0;rodada<variante.rodadasOpiniao;rodada++)
+     for(int tam:variante.tamanhosOpiniao){
       String g=montador.gerarCom(tema,tam,extras,obrigatorias);
       if(g==null||!vistas.add(g))continue;
       if(!opiniaoCoerente(g,tema,avaliacao))continue;
@@ -584,7 +607,7 @@ public final class Motor{
  public boolean opiniaoCoerente(String g,String tema,String avaliacao){
   if(g==null||tema==null)return false;
   java.util.List<String>w=Montador.palavras(g);
-  if(w.size()<4||w.size()>16)return false;
+  if(w.size()<4||w.size()>variante.tetoPalavras+2)return false;
   java.util.Set<String>palavras=new java.util.HashSet<String>(w);
   boolean temTema=false;
   for(String tw:Montador.palavras(tema))
@@ -721,9 +744,10 @@ public final class Motor{
    for(String frase:montador.frasesCorpus())mk.aprender(frase);
    markovifyCache=mk;markovifyCorpus=n;}
   aplicarViesSessao(); // 12.2: vies 3x tema quente/entidade
-  // 12.2: 5 candidatas do Markovify (backoff incluso), reranking
+  // 12.2/13.1: candidatas do Markovify (2/5/12), reranking
   java.util.List<String>candidatas=new ArrayList<String>();
-  for(int i=0;i<12&&candidatas.size()<5;i++){
+  for(int i=0;i<variante.candidatas*3
+      &&candidatas.size()<variante.candidatas;i++){
    String g=null;
    if(tema!=null&&tema.trim().length()>0)
     g=markovifyCache.makeSentenceWithStart(tema.trim().split(" ")[0],30);

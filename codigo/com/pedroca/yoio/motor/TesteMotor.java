@@ -1400,6 +1400,67 @@ public final class TesteMotor{
   mApr.aprenderFrase("cha de camomila ajuda a relaxar");
   checar(mApr.relacoes.descobrir("cha").contains("relaxar"),
    "YIO-3 grafo aprende relacao da conversa (cha -> relaxar)");
+  // ---- 13.1: variantes DE MODELO (Leve/Normal/Max) ----
+  checar(new Motor().variante()==VarianteModelo.NORMAL
+   &&VarianteModelo.de(null)==VarianteModelo.NORMAL
+   &&VarianteModelo.de("qualquer")==VarianteModelo.NORMAL
+   &&VarianteModelo.de("leve")==VarianteModelo.LEVE
+   &&VarianteModelo.de("YIO-3 Max")==VarianteModelo.MAX,
+   "13.1 padrao Normal e parse leve/max");
+  checar(VarianteModelo.LEVE.candidatas<VarianteModelo.NORMAL.candidatas
+   &&VarianteModelo.NORMAL.candidatas<VarianteModelo.MAX.candidatas
+   &&VarianteModelo.LEVE.autonomiaSilencioMs>VarianteModelo.NORMAL.autonomiaSilencioMs
+   &&VarianteModelo.MAX.temasContexto>VarianteModelo.NORMAL.temasContexto,
+   "13.1 parametros diferem: candidatas, autonomia, contexto");
+  // mesma entrada, tres variantes: saida mensuravel diferente
+  String[] frasesBase={"musica nova tocou na noite clara da cidade",
+   "a musica boa guarda a noite e acorda a cidade",
+   "eu ouvi musica velha e a noite ficou clara",
+   "musica de noite combina com cidade acordada",
+   "a cidade dorme mas a musica nova acorda todo mundo"};
+  java.util.Map<String,String>saidasModelo=new java.util.LinkedHashMap<String,String>();
+  java.util.Map<String,Integer>varsModelo=new java.util.LinkedHashMap<String,Integer>();
+  for(VarianteModelo v:VarianteModelo.TODAS){
+   Motor mv=new Motor(); mv.definirVariante(v);
+   for(String fb:frasesBase)mv.aprenderFrase(fb);
+   mv.semearDicionario();
+   String textoModelo=mv.montarTexto("musica",16);
+   saidasModelo.put(v.id,textoModelo);
+   String cmd=mv.responderLocal("!variantes café");
+   int nVars=0; for(String linha:cmd.split("\n"))if(linha.startsWith("- "))nVars++;
+   varsModelo.put(v.id,nVars);
+   System.out.println("13.1 "+v.nome+" montarTexto(16): "+textoModelo
+    +" | !variantes cafe: "+nVars+" frases");}
+  checar(saidasModelo.get("leve")!=null
+   &&saidasModelo.get("leve").split(" ").length<=10,
+   "13.1 Leve monta frase curta (teto 9 palavras)");
+  checar(varsModelo.get("leve")<varsModelo.get("normal")
+   &&varsModelo.get("normal")<varsModelo.get("max"),
+   "13.1 !variantes mostra 3/5/mais no Leve/Normal/Max");
+  // historia: 2/3/5 frases
+  int[] frasesHist=new int[3];
+  for(int i=0;i<3;i++){
+   Motor mh=new Motor(); mh.definirVariante(VarianteModelo.TODAS[i]);
+   for(String fb:frasesBase)mh.aprenderFrase(fb);
+   mh.semearDicionario();
+   String h=mh.montarHistoria("musica");
+   frasesHist[i]=h==null?0:h.split("\\.").length;
+   System.out.println("13.1 historia "+VarianteModelo.TODAS[i].nome+": "+h);}
+  checar(frasesHist[0]<frasesHist[1]&&frasesHist[1]<frasesHist[2],
+   "13.1 historia cresce Leve<Normal<Max");
+  // !modelo troca, persiste pelo id e nao apaga memoria
+  Motor mModelo=new Motor();
+  mModelo.aprenderFrase("meu nome e Maria Clara");
+  String troca=mModelo.responderLocal("!modelo max");
+  String salvoModelo=mModelo.variante().id;
+  Motor mVolta=new Motor(); mVolta.definirVariante(salvoModelo);
+  checar(troca!=null&&troca.contains("YIO-3 Max")
+   &&mVolta.variante()==VarianteModelo.MAX
+   &&mModelo.responderLocal("qual meu nome?")!=null
+   &&mModelo.responderLocal("!modelo").contains("YIO-3 Max"),
+   "13.1 !modelo max troca, id persiste, memoria fica");
+  checar(!troca.contains("vei")&&!mModelo.responderLocal("!modelo leve").contains("vei"),
+   "13.1 fala da variante sem vei");
   // asset real do dicionario gigante na Trie (se estiver no caminho)
   java.io.File assetPalavras=null;
   for(String caminho:new String[]{"assets/palavras-ptbr.txt.gz",

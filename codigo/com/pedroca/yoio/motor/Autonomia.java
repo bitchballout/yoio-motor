@@ -51,8 +51,13 @@ public final class Autonomia{
  /** Pode agendar o follow-up depois desta resposta? */
  public static boolean podeAgendar(boolean ligado,long agora,long ultimoEnvio,
      String textoUsuarioCanonico,boolean ocupado){
+  return podeAgendar(ligado,agora,ultimoEnvio,textoUsuarioCanonico,
+   ocupado,COOLDOWN_MS);}
+ /** 13.1: cooldown da variante (Leve quieto, Max mais presente). */
+ public static boolean podeAgendar(boolean ligado,long agora,long ultimoEnvio,
+     String textoUsuarioCanonico,boolean ocupado,long cooldownMs){
   if(!ligado||ocupado)return false;
-  if(agora-ultimoEnvio<COOLDOWN_MS)return false;
+  if(agora-ultimoEnvio<cooldownMs)return false;
   String t=textoUsuarioCanonico==null?"":textoUsuarioCanonico.trim();
   if(t.length()<3)return false;
   if(t.startsWith("!"))return false; // comando local nao vira conversa sozinha
@@ -67,10 +72,15 @@ public final class Autonomia{
  public static boolean podeEnviar(boolean ligado,long agora,long ultimoEnvio,
      int msgsAoAgendar,int msgsAgora,boolean mesmaConversa,boolean telaPrincipal,
      boolean ocupado,boolean digitando){
+  return podeEnviar(ligado,agora,ultimoEnvio,msgsAoAgendar,msgsAgora,
+   mesmaConversa,telaPrincipal,ocupado,digitando,COOLDOWN_MS);}
+ public static boolean podeEnviar(boolean ligado,long agora,long ultimoEnvio,
+     int msgsAoAgendar,int msgsAgora,boolean mesmaConversa,boolean telaPrincipal,
+     boolean ocupado,boolean digitando,long cooldownMs){
   if(!ligado||ocupado||digitando)return false;
   if(!mesmaConversa||!telaPrincipal)return false;
   if(msgsAgora!=msgsAoAgendar)return false; // pessoa falou: cancela
-  if(agora-ultimoEnvio<COOLDOWN_MS)return false;
+  if(agora-ultimoEnvio<cooldownMs)return false;
   return true;}
 
  /** Frase montada natural, sem verbete cru de dicionário vazando:
