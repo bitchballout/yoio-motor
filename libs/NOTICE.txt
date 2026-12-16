@@ -1,0 +1,37 @@
+Bibliotecas de terceiros do yoio (12.3)
+========================================
+
+1) Apache OpenNLP 1.9.4 — opennlp-pos-1.9.4.jar
+   Licenca: Apache License 2.0 (LICENSE-Apache-2.0.txt)
+   Origem: https://repo1.maven.org/maven2/org/apache/opennlp/opennlp-tools/1.9.4/opennlp-tools-1.9.4.jar
+   sha256 do jar original: 0dfb53f81c8dbb9171338be3744c799b82413649fc0e39d1db928ccc0932098a
+   O jar aqui e um subconjunto sem modificacao de classes do
+   original (so opennlp/tools/postag, ml, util, dictionary e
+   tokenize; o resto — cmdline, parser, namefind etc. — foi
+   removido pra caber no APK). Nenhuma classe foi alterada.
+   sha256 deste jar: cd211897b2125f2a4683dc9146e58e8417f76201afc08045c3274add5dedd1af
+   Por que 1.9.4: e a ultima linha Java 8 do OpenNLP, que roda
+   no Android deste build (javac 8 + d8). O modelo oficial
+   portugues atual (opennlp-pt-ud-gsd-pos-1.3-2.5.4.bin) exige
+   OpenNLP 2.5.4/Java 17 e nao carrega no 1.9.4 (testado:
+   "Model version 2.5.4 is not supported by this (1.9.4) version").
+
+2) Modelo POS portugues — assets/yoio-pt-pos.bin
+   Treinado por nos com o Apache OpenNLP 1.9.4
+   (tools/treinar-pos/, 100 iteracoes, cutoff 5) a partir do
+   UD Portuguese-GSD (pt_gsd-ud-train.conllu, 9.616 frases),
+   https://github.com/UniversalDependencies/UD_Portuguese-GSD
+   Dados UD Portuguese-GSD: CC BY-SA 4.0
+   (https://creativecommons.org/licenses/by-sa/4.0/).
+   O modelo e obra derivada desses dados, sob CC BY-SA 4.0,
+   com atribuicao a Universal Dependencies / UD Portuguese-GSD.
+   sha256: a1712f3385484082bca6260a4cf9b7d221d71b49aa4cd9ce59d8932546a63a01
+
+3) JSoup 1.18.3 — jsoup-1.18.3.jar
+   Licenca: MIT (LICENSE-jsoup-MIT.txt), Copyright (c) Jonathan Hedley
+   Origem: https://repo1.maven.org/maven2/org/jsoup/jsoup/1.18.3/jsoup-1.18.3.jar
+   sha256: 5be1ccd3228ae5fd6eed1bd6d827bac2bc65b91c20e9957d16ea65f739f15302
+   Jar integral, sem modificacao.
+
+O resto do yoio continua MIT. SQLite e o do proprio Android
+(sem biblioteca extra); H2 nao foi usado.

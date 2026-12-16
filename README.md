@@ -19,4 +19,9 @@ Normalizador, Intencao, ReacaoCurta, Sentimento, Tfidf, Markov,
 Resumo, Corretor, Escolha, Contexto, Dicionario, Conta (nome de exibição
 separado do user, dados da conta, fluxo "qual e seu nome!") e Motor.
 O yoio entende "vei" mas não fala "vei" (Estilo.semVei).
-Teste: compilar com javac e rodar `TesteMotor`.
+12.3: POS Tagger Apache OpenNLP (`PosOpenNlp`, modelo português
+treinado do UD Portuguese-GSD), busca local SQLite FTS5
+(`BuscaLocal`, SQL/lógica; execução no app) e JSoup (`HtmlJsoup`).
+TF-IDF/BM25/Levenshtein já existiam. Jars em `libs/` (ver NOTICE).
+Teste: `javac -cp libs/opennlp-pos-1.9.4.jar:libs/jsoup-1.18.3.jar`
+nos fontes de `codigo/` e rodar `TesteMotor` com os jars no classpath.

@@ -18,6 +18,7 @@ public final class Motor{
  public final EstadoDialogo estado=new EstadoDialogo();
  public final Correcao correcao=new Correcao();
  public final Blocos blocos=new Blocos();
+ public final PosOpenNlp pos=new PosOpenNlp(); // 12.3 OpenNLP POS
  public final PalavrasPtBr palavrasPtBr=new PalavrasPtBr();
  public final Estilo estilo=new Estilo();
  public final Ocorridos ocorridos=new Ocorridos();
@@ -196,6 +197,10 @@ public final class Motor{
    java.util.List<String>chaves=Resumo.palavrasChave(alvo,5);
    return "resumo (TextRank + MMR, sem IA):\n"+Resumo.resumir(alvo,2)
     +(chaves.isEmpty()?"":"\npalavras-chave: "+String.join(", ",chaves));}
+  if(t0.equals("pos")||t0.startsWith("pos ")){
+   String alvo=raw.replaceFirst("(?i)^!pos\\s*","").trim();
+   if(alvo.length()==0)alvo="eu dormi nada hoje e a musica nova tocou";
+   return pos.descrever(alvo);}
   if(t0.equals("tecnologia")||t0.contains("qual tecnologia")) return Tecnologia.descrever();
   if(t0.contains("como voce pensa")||t0.contains("como vc pensa")) return Inteligencia.explicarPensamento(raw);
   if(t0.startsWith("descreve ")||t0.startsWith("descricao de "))

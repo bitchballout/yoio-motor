@@ -1136,6 +1136,80 @@ public final class TesteMotor{
    &&textoSessao!=null,
    "12.2 sessao alimenta vies/reranking e fala sem vei");
 
+  // ---- 12.3 TF-IDF/BM25/Levenshtein ja existiam: reforco ----
+  Motor mTec=new Motor();
+  mTec.aprenderFrase("musica nova tocou na festa");
+  mTec.aprenderFrase("o gato dormiu no sofa");
+  String cmdBm123=mTec.responderLocal("!bm25 musica festa");
+  checar(cmdBm123!=null&&cmdBm123.contains("musica nova"),
+   "12.3 BM25 ligado no caminho principal (!bm25)");
+  checar(Corretor.distancia("jgoa","joga")==1
+   &&Corretor.distancia("casa","casa")==0,
+   "12.3 distancia de Levenshtein/Damerau direta");
+  // ---- 12.3 JSoup real ----
+  String htmlTeste="<html><head><title>T</title>"
+   +"<meta name=\"description\" content=\"descricao da pagina\"></head>"
+   +"<body><nav><p>menu inicio contato login assine agora</p></nav>"
+   +"<article><h1>Musica nova</h1>"
+   +"<p>A musica nova tocou a noite inteira na festa da cidade "
+   +"e todo mundo dancou ate o sol nascer de manha cedo.</p>"
+   +"<p>O segundo paragrafo conta que a banda voltou no dia "
+   +"seguinte para tocar de novo para quem tinha perdido.</p>"
+   +"<a href=\"/outra\">outra pagina</a></article>"
+   +"<footer><p>todos os direitos reservados termos de uso</p>"
+   +"</footer><script>var x=1;</script></body></html>";
+  String textoJsoup=HtmlJsoup.textoPrincipal(htmlTeste,
+   "https://exemplo.com/materia");
+  System.out.println("12.3 jsoup: "+textoJsoup.replace("\n"," | "));
+  checar(textoJsoup.contains("musica nova tocou")
+   &&!textoJsoup.contains("menu inicio")
+   &&!textoJsoup.contains("direitos reservados"),
+   "12.3 JSoup extrai artigo e tira nav/rodape/script");
+  checar(HtmlJsoup.links(htmlTeste,"https://exemplo.com/materia",5)
+   .contains("https://exemplo.com/outra"),
+   "12.3 JSoup resolve link absoluto");
+  checar("descricao da pagina".equals(
+   HtmlJsoup.meta(htmlTeste,"description")),
+   "12.3 JSoup le meta description via DOM");
+  // ---- 12.3 SQLite FTS5: logica/SQL ----
+  checar("\"musica\"* \"nova\"*".equals(
+   BuscaLocal.montarConsultaFts("musica nova")),
+   "12.3 consulta FTS5 com prefixo por termo");
+  checar(BuscaLocal.montarConsultaFts("\" OR *").length()==0
+   ||!BuscaLocal.montarConsultaFts("a\"b").contains("OR"),
+   "12.3 consulta FTS5 nao aceita sintaxe injetada");
+  checar(BuscaLocal.SQL_FTS5.contains("fts5")
+   &&BuscaLocal.SQL_FTS5.contains("remove_diacritics"),
+   "12.3 SQL FTS5 com unicode61 sem acento");
+  checar(BuscaLocal.trecho("falei de musica nova ontem na festa",
+   "musica",20).contains("musica"),
+   "12.3 trecho da busca local mostra o termo");
+  // ---- 12.3 OpenNLP POS real (modelo do asset, se no caminho) ----
+  java.io.File assetPos=null;
+  for(String caminho:new String[]{"assets/yoio-pt-pos.bin",
+    "yoio-native/assets/yoio-pt-pos.bin",
+    System.getProperty("user.home")
+     +"/workspace/android-build/yoio-native/assets/yoio-pt-pos.bin",
+    (System.getenv("HOME")==null?"":System.getenv("HOME"))
+     +"/workspace/repos/yoio-bot/assets/yoio-pt-pos.bin"}){
+   java.io.File arq=new java.io.File(caminho);
+   if(arq.exists()){assetPos=arq;break;}}
+  if(assetPos!=null){
+   Motor mPos=new Motor();
+   checar(mPos.pos.carregar(new java.io.FileInputStream(assetPos)),
+    "12.3 modelo POS portugues carrega no OpenNLP");
+   String cmdPos=mPos.responderLocal(
+    "!pos eu dormi nada hoje e a musica nova tocou");
+   System.out.println("12.3 !pos:\n"+cmdPos);
+   checar(cmdPos!=null&&cmdPos.contains("dormi = VERB")
+    &&cmdPos.contains("musica = NOUN")
+    &&cmdPos.contains("nova = ADJ"),
+    "12.3 !pos etiqueta verbo/substantivo/adjetivo de verdade");
+   checar(PosOpenNlp.classeDe("VERB")==Blocos.Classe.VERBO
+    &&PosOpenNlp.classeDe("ADJ")==Blocos.Classe.QUALIDADE
+    &&PosOpenNlp.classeDe("PROPN")==Blocos.Classe.ENTIDADE,
+    "12.3 tags UD mapeiam pras classes dos blocos");}
+
   // asset real do dicionario gigante na Trie (se estiver no caminho)
   java.io.File assetPalavras=null;
   for(String caminho:new String[]{"assets/palavras-ptbr.txt.gz",

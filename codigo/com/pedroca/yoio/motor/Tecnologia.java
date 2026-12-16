@@ -12,8 +12,11 @@ public final class Tecnologia{
    +"palavras numa Trie (prefixo compartilhado) com corretor de digitação "
    +"(Levenshtein podado na árvore + Jaro-Winkler) antes do Wikcionário, "
    +"resumo TextRank+MMR com radical e palavras-chave, memória local, "
+   +"POS Tagger Apache OpenNLP com modelo portugues (tags UD mapeadas "
+   +"pros blocos), busca local nas conversas com SQLite FTS5, HTML da "
+   +"pesquisa parseado com JSoup, "
    +"pesquisa lida por dentro com fonte, APIs sem "
-   +"chave, offline com cache e login por username com link mágico opcional.";
+   +"chave, offline com cache e login só por username.";
  }
  private Tecnologia(){}
 }
