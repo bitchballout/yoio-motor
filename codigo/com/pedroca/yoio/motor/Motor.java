@@ -1,6 +1,9 @@
 package com.pedroca.yoio.motor;
 import java.util.*;
-/** YIO-2: junta as peças. Regra, memória e pesquisa — sem IA. */
+/** YIO-3: junta as peças. Regra, memória e pesquisa — sem IA.
+ * 13.0: pipeline ideia (Relacoes) -> esqueleto (GramaticaPCFG)
+ * -> escrita (MarkovBidirecional + RealizadorPt) -> filtro
+ * (Tabu de Blocos + anti-repeticao), com variantes da mesma ideia. */
 public final class Motor{
  public final Dicionario dicionario=new Dicionario();
  { DicionarioDados.carregar(dicionario); }
@@ -19,6 +22,10 @@ public final class Motor{
  public final Correcao correcao=new Correcao();
  public final Blocos blocos=new Blocos();
  public final PosOpenNlp pos=new PosOpenNlp(); // 12.3 OpenNLP POS
+ // YIO-3 (13.0): grafo de relacoes, Markov bidirecional e variantes
+ public final Relacoes relacoes=new Relacoes();
+ public final MarkovBidirecional bidirecional=new MarkovBidirecional();
+ public final Variantes variantes=new Variantes(relacoes,bidirecional);
  public final PalavrasPtBr palavrasPtBr=new PalavrasPtBr();
  public final Estilo estilo=new Estilo();
  public final Ocorridos ocorridos=new Ocorridos();
@@ -79,7 +86,8 @@ public final class Motor{
   if(!pergunta&&!cf.startsWith("meu nome")&&!cf.startsWith("me chamo")
    &&!cf.startsWith("moro em")&&!cf.startsWith("gosto de")
    &&!cf.startsWith("nao gosto de"))montador.aprender(frase);
-  if(!pergunta){tfidf.adicionar(frase);bm25.adicionar(frase);}
+  if(!pergunta){tfidf.adicionar(frase);bm25.adicionar(frase);
+   relacoes.aprender(frase);bidirecional.aprender(frase);}
   hmm.aprender(blocos.analisar(frase,"conversa",null,null,dicionario,null).palavras);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);memoriaLonga.extrairFato(frase);contextoLongo.observar(frase);estado.observar(frase);blocos.aprender(frase,dicionario);}
  /** Par ensinado (conversa/correção/pesquisa confirmada) pro QnA responder depois. */
  public void aprenderPar(String pergunta,String resposta){
@@ -129,6 +137,17 @@ public final class Motor{
   if(t0.equals("ocorridos")||t0.equals("relatorio")) return ocorridos.relatorio();
   if(t0.startsWith("analogia de ")) return Analogia.comparar(raw.substring(12).trim());
   if(t0.equals("memoria")) return memoriaLonga.resumo();
+  if(t0.startsWith("variantes")){ // canonico tira o "!": !variantes cafe
+   String tema=raw.replaceFirst("(?i)^!?variantes\\s+(de\\s+)?","").trim();
+   if(tema.length()==0)tema="cafe";
+   java.util.List<String>vs=variantesDe(tema,5);
+   if(vs.isEmpty())return "ainda nao tenho relacao aprendida pra \""
+    +tema+"\" — conversa comigo sobre isso que eu aprendo a ligacao.";
+   StringBuilder sb=new StringBuilder("ideia: "
+    +Normalizador.canonico(tema)+" -> "
+    +relacoes.descobrir(tema).get(0)+"\nvariantes (YIO-3):");
+   for(String v:vs)sb.append("\n- ").append(v);
+   return sb.toString();}
   if(t0.contains("blocos")||t0.contains("tabu")
    ||t0.contains("como voce entendeu")||t0.contains("como vc entendeu"))
    return analisarBlocos(raw);
@@ -331,7 +350,12 @@ public final class Motor{
  /** Pesquisa cortando palavras: fonte vira corpus pra montar depois. */
  public int aprenderPesquisa(String texto){
   blocos.aprenderTexto(texto,dicionario);
+  relacoes.aprenderTexto(texto);bidirecional.aprenderTexto(texto);
   return montador.aprenderTexto(texto);}
+ /** YIO-3: variantes da mesma ideia (!variantes cafe), reranqueadas
+  * e sem repetir as ultimas respostas. */
+ public java.util.List<String>variantesDe(String tema,int quantas){
+  return variantes.gerar(tema,quantas,ultimasDuasRespostas());}
  /** 10.8 tabu de blocos: mostra como ele entendeu a frase —
   * bloco de intencao, bloco de memoria e cada palavra com sua
   * classe encaixando (ou nao) na seguinte, tipo Scratch. */

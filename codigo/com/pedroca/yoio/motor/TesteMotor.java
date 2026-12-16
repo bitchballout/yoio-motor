@@ -1350,6 +1350,56 @@ public final class TesteMotor{
   checar(!Conta.confirmacaoNome("Maria Clara","maria_clara")
     .contains("user"),
    "12.5 confirmacao do nome sem jargao pra quem chegou agora");
+  // ---- YIO-3 (13.0): pipeline ideia->PCFG->realizador->filtro ----
+  Motor m3=new Motor();
+  checar(m3.relacoes.descobrir("cafe").contains("acordar"),
+   "YIO-3 ideia: grafo descobre cafe -> acordar");
+  java.util.List<String>vars=m3.variantesDe("cafe",5);
+  System.out.println("YIO-3 variantes cafe: "+vars);
+  checar(vars.contains("eu preciso de cafe pra acordar"),
+   "YIO-3 pipeline monta 'eu preciso de cafe pra acordar'");
+  checar(vars.size()>=3
+   &&new java.util.HashSet<String>(vars).size()==vars.size(),
+   "YIO-3 variantes distintas da mesma ideia");
+  boolean todasConcordam=true;
+  for(String v:vars)
+   if(!new Blocos().analisar(v,null,null,null,null,null).concordanciaOk())todasConcordam=false;
+  checar(todasConcordam,"YIO-3 filtro Tabu: variantes concordam");
+  String cmdVars=m3.responderLocal("!variantes café");
+  System.out.println("YIO-3 !variantes cafe:\n"+cmdVars);
+  checar(cmdVars!=null&&cmdVars.contains("cafe -> acordar")
+   &&cmdVars.contains("eu preciso de cafe pra acordar"),
+   "YIO-3 comando !variantes cafe mostra ideia e variantes");
+  checar(RealizadorPt.conjugar("precisar",0).equals("preciso")
+   &&RealizadorPt.conjugar("querer",0).equals("quero")
+   &&RealizadorPt.conjugar("dormir",1).equals("dorme")
+   &&RealizadorPt.conjugar("acordar",0).equals("acordo"),
+   "YIO-3 realizador pt conjuga regular e irregular");
+  double somaProb=0;
+  for(GramaticaPCFG.Estrutura e:GramaticaPCFG.PRODUCOES)
+   somaProb+=e.prob;
+  checar(Math.abs(somaProb-1.0)<0.001
+   &&new GramaticaPCFG(42).sortear()!=null,
+   "YIO-3 PCFG probabilidades somam 1 e sorteia esqueleto");
+  MarkovBidirecional bi=new MarkovBidirecional();
+  bi.aprender("eu preciso de cafe pra acordar cedo");
+  bi.aprender("cafe forte ajuda a acordar");
+  String aoRedor=bi.gerarAoRedor("cafe",3);
+  System.out.println("YIO-3 bidirecional ao redor de cafe: "+aoRedor);
+  checar(aoRedor!=null&&aoRedor.contains("cafe")
+   &&aoRedor.split(" ").length>=3,
+   "YIO-3 Markov bidirecional cresce ao redor do tema");
+  // variantes nao repetem o que acabou de ser dito
+  m3.aprenderResposta("eu preciso de cafe pra acordar");
+  java.util.List<String>vars2=m3.variantesDe("cafe",5);
+  checar(!vars2.contains("eu preciso de cafe pra acordar"),
+   "YIO-3 variantes nao repetem resposta recente");
+  // relacao aprendida da conversa entra no grafo
+  Motor mApr=new Motor();
+  mApr.aprenderFrase("cha de camomila ajuda a relaxar");
+  mApr.aprenderFrase("cha de camomila ajuda a relaxar");
+  checar(mApr.relacoes.descobrir("cha").contains("relaxar"),
+   "YIO-3 grafo aprende relacao da conversa (cha -> relaxar)");
   // asset real do dicionario gigante na Trie (se estiver no caminho)
   java.io.File assetPalavras=null;
   for(String caminho:new String[]{"assets/palavras-ptbr.txt.gz",
