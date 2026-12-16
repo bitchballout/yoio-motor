@@ -24,6 +24,10 @@ public final class Qna{
   if(pergunta==null||resposta==null)return;
   String p=pergunta.trim(), r=resposta.trim();
   if(p.length()==0||r.length()==0)return;
+  // 12.5 anti-eco: pergunta aprendida nao vira resposta. Par cuja
+  // "resposta" e uma pergunta ("o que voce faz?") era o eco que a
+  // pessoa normal ouvia de volta.
+  if(ehPergunta(r))return;
   String chave=Normalizador.canonico(p);
   Integer existente=porChave.get(chave);
   if(existente!=null){respostas.set(existente,r);return;}
@@ -102,6 +106,7 @@ public final class Qna{
    List<Integer> lista=indice.get(w);
    if(lista!=null)candidatos.addAll(lista);}
   for(int i:candidatos){
+   if(ehPergunta(respostas.get(i)))continue; // 12.5 anti-eco
    // entidade exata: nome proprio da pergunta tem que estar no par
    // ("Sophie Charlotte" nao pode cair no par da SOPHIE sozinha)
    boolean entidadeOk=true;
@@ -182,6 +187,14 @@ public final class Qna{
      try{pesos.set(perguntas.size()-1,Double.parseDouble(p[2]));}
      catch(NumberFormatException ignored){}}}}}
 
+ /** 12.5: texto e pergunta? ("o que voce faz?", "qual seu nome") */
+ public static boolean ehPergunta(String texto){
+  if(texto==null)return false;
+  String t=texto.trim();
+  if(t.endsWith("?"))return true;
+  String c=Normalizador.canonico(t);
+  return c.matches("^(o que|qual|quais|quem|quando|onde|como|porque|por que|quantos|quantas|cade)\\b.*")
+   &&c.split(" ").length<=8;}
  /** Palavras que só formam a pergunta; não provam que é o mesmo tema. */
  private static boolean perguntaGenerica(String w){
   return w.equals("quem")||w.equals("foi")||w.equals("que")||w.equals("qual")

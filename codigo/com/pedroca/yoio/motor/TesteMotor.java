@@ -313,8 +313,9 @@ public final class TesteMotor{
   checar(op.consultaPesquisa("voce acha que ia e bom")==null,"opiniao nao pesquisa");
   // Opiniao fala se acha bom ou ruim, montado (nao so frase do tema)
   String opIa=Normalizador.canonico(opiniaoIa);
-  checar(opIa.contains(" bom")||opIa.contains(" ruim")||opIa.startsWith("bom")
-   ||opIa.startsWith("ruim"),"opiniao ia fala bom ou ruim montado");
+  checar(opIa.contains(" bom")||opIa.contains(" boa")||opIa.contains(" ruim")
+   ||opIa.startsWith("bom")||opIa.startsWith("ruim"),
+   "opiniao ia fala bom/boa ou ruim montado");
   java.util.Set<String>opVariacoes=new java.util.HashSet<String>();
   for(int i=0;i<12;i++)opVariacoes.add(new Motor().responderLocal("voce acha que ia e bom"));
   System.out.println("opiniao ia variacoes: "+opVariacoes);
@@ -951,8 +952,8 @@ public final class TesteMotor{
    &&Conta.respostaUser("pedroca",respNome.nome).contains("@pedroca"),
    "12.1 qual meu nome = Pedroca, qual meu user = @pedroca");
   checar(Conta.confirmacaoNome("Pedroca","pedroca").contains("Pedroca")
-   &&Conta.confirmacaoNome("Pedroca","pedroca").contains("@pedroca"),
-   "12.1 confirmacao chama pelo nome e mantem o user");
+   &&!Conta.confirmacaoNome("Pedroca","pedroca").contains("@pedroca"),
+   "12.5 confirmacao chama pelo nome sem jargao de user");
   Conta.FluxoNome fluxoComNome=new Conta.FluxoNome(false,false);
   checar(fluxoComNome.perguntarSePrecisa("Pedroca")==null,
    "12.1 com nome ja botado nao pergunta de novo");
@@ -1282,6 +1283,73 @@ public final class TesteMotor{
   checar(!MemoriaVisivel.apagar(mMem,new MemoriaVisivel.Item(
     MemoriaVisivel.Tipo.NOME,"nome","Pedroca","conta:nome")),
    "12.4 nome nao apaga pelo motor (conta fica, app trata)");
+  // ---- 12.5 pessoa normal: opiniao, acolhimento, anti-eco ----
+  Motor mNorm=new Motor();
+  checar(mNorm.classificarFrase("o que você acha de música pop?").rota
+    ==ClassificadorFrase.Rota.CONVERSAR,
+   "12.5 opiniao e conversa, nunca pesquisa");
+  checar(mNorm.classificarFrase("hoje estou cansada").rota
+    ==ClassificadorFrase.Rota.CONVERSAR
+   &&mNorm.classificarFrase("não dormi nada").rota
+    ==ClassificadorFrase.Rota.CONVERSAR,
+   "12.5 cansaco/sono sao conversa, nunca pesquisa");
+  // sequencia literal do teste: capital antes, opiniao depois
+  mNorm.aprenderFrase("qual é a capital da França?");
+  String opiniaoNorm=mNorm.responderLocal("o que você acha de música pop?");
+  System.out.println("12.5 opiniao pessoa normal: "+opiniaoNorm);
+  checar(opiniaoNorm!=null&&opiniaoNorm.toLowerCase(Locale.US).contains("musica")
+   &&!opiniaoNorm.toLowerCase(Locale.US).contains("capital")
+   &&(opiniaoNorm.toLowerCase(Locale.US).contains("bom")
+     ||opiniaoNorm.toLowerCase(Locale.US).contains("boa")
+     ||opiniaoNorm.toLowerCase(Locale.US).contains("ruim")),
+   "12.5 opiniao coerente do tema, sem vazar capital do turno anterior");
+  checar(!mNorm.opiniaoCoerente(
+    "Bom que combina ajuda e a capital da musica sim tu esta",
+    "musica pop","bom"),
+   "12.5 candidata quebrada do teste nao passa na coerencia");
+  String cansada=mNorm.responderLocal("hoje estou cansada");
+  String semDormir=mNorm.responderLocal("não dormi nada");
+  String exausta=mNorm.responderLocal("tô exausta");
+  String dormiMal=mNorm.responderLocal("dormi mal essa noite");
+  String triste=mNorm.responderLocal("estou triste hoje");
+  System.out.println("12.5 acolhimento: "+cansada+" | "+semDormir);
+  checar(cansada!=null&&semDormir!=null&&exausta!=null
+   &&dormiMal!=null&&triste!=null,
+   "12.5 acolhimento feminino/prefixo/giria/sono/tristeza responde");
+  checar(mNorm.responderLocal("não estou cansada")==null
+   ||Acolhimento.detectar("não estou cansada")==null,
+   "12.5 negacao nao acolhe cansaco que nao existe");
+  checar(Acolhimento.detectar("estou cansada de trabalhar")
+    ==Acolhimento.Tipo.FIGURADO
+   &&Acolhimento.detectar("me machuquei")==null,
+   "12.5 cansado de X e figurado, machucado nao e acolhimento");
+  // anti-eco: sequencia literal o que voce faz -> voce e uma IA
+  Motor mEco=new Motor();
+  mEco.aprenderFrase("o que você faz?");
+  String eco=mEco.responderLocal("você é uma IA?");
+  System.out.println("12.5 anti-eco: "+eco);
+  checar(eco==null||!Normalizador.canonico(eco)
+    .equals(Normalizador.canonico("o que você faz?")),
+   "12.5 nao ecoa a pergunta anterior como resposta");
+  Motor mEco2=new Motor();
+  mEco2.aprenderPar("o que você faz?","o que você faz?");
+  checar(mEco2.qna.tamanho()==0
+   &&mEco2.responderLocal("você é uma IA?")==null,
+   "12.5 pergunta aprendida nao vira resposta no QnA");
+  checar(mEco.ehEco("o que você faz?","você é uma IA?")
+   &&!mEco.ehEco("sou um bot de regras","você é uma IA?"),
+   "12.5 ehEco separa pergunta de resposta de verdade");
+  // saudacao responde o tudo bem e usa o nome
+  Motor mSaud=new Motor();
+  mSaud.aprenderFrase("meu nome e Maria Clara");
+  String saud=mSaud.responderLocal("oi, tudo bem?");
+  System.out.println("12.5 saudacao: "+saud);
+  checar(saud!=null&&saud.contains("Maria Clara")
+   &&saud.toLowerCase(Locale.US).contains("tudo bem"),
+   "12.5 oi tudo bem responde e chama pelo nome");
+  checar(!Conta.confirmacaoNome("Maria Clara","maria_clara")
+    .contains("user"),
+   "12.5 confirmacao do nome sem jargao pra quem chegou agora");
   // asset real do dicionario gigante na Trie (se estiver no caminho)
   java.io.File assetPalavras=null;
   for(String caminho:new String[]{"assets/palavras-ptbr.txt.gz",

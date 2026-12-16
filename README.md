@@ -27,5 +27,11 @@ TF-IDF/BM25/Levenshtein já existiam. Jars em `libs/` (ver NOTICE).
 análise; original guardado) e memória visível (`MemoriaVisivel`:
 listar/apagar item/limpar tudo pra tela "o que eu lembro de tu").
 Sem lib nova: orçamento de APK ~4 MB, margem de ~759 KB.
+12.5: pessoa normal — opinião é conversa e só sai coerente do
+tema (`Motor.opiniaoCoerente`/`opiniaoCurta`, sem palavra do
+assunto anterior), acolhimento no motor (`Acolhimento`: cansaço/
+sono/tristeza qualquer gênero, negação e figurado lidos) e
+anti-eco (pergunta aprendida não vira resposta; pergunta não
+entra no corpus de montagem/busca). Saudação chama pelo nome.
 Teste: `javac -cp libs/opennlp-pos-1.9.4.jar:libs/jsoup-1.18.3.jar`
 nos fontes de `codigo/` e rodar `TesteMotor` com os jars no classpath.

@@ -193,10 +193,10 @@ public final class Conta {
     public static String confirmacaoNome(String nome, String username) {
         String user = username == null ? "" : username.trim();
         if (user.length() > 0 && !user.startsWith("@")) user = "@" + user;
-        return "pronto, " + nome + " 🐰✨ guardei teu nome"
-            + (user.length() > 0
-                ? " — separado do user " + user + ", que continua o mesmo."
-                : ".");
+        // 12.5: quem acabou de chegar nao sabe o que e "user";
+        // o @username continua em !conta / "qual meu user".
+        return "pronto, " + nome + " 🐰✨ guardei teu nome. "
+            + "pode conversar do teu jeito comigo.";
     }
 
     // ---------- fluxo: "qual e seu nome!" -> resposta curta ----------

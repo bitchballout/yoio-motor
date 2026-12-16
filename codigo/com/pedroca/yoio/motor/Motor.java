@@ -25,6 +25,8 @@ public final class Motor{
  private final List<String>gostos=new ArrayList<String>();
  // 12.2: ultimas 2 respostas do bot pro reranking penalizar repeticao
  private final List<String>ultimasRespostas=new ArrayList<String>();
+ // 12.5: roda as variantes de acolhimento/saudacao entre turnos
+ private int variacaoConversa=0;
  /** Tema quente + entidade da sessao (vies 3x e reranking +3). */
  public java.util.List<String>temaEntidadeSessao(){
   java.util.List<String>out=new ArrayList<String>();
@@ -64,13 +66,20 @@ public final class Motor{
    it.remove();tirou=true;}
   return tirou;}
  public void limparUltimasRespostas(){ultimasRespostas.clear();}
- public void aprenderFrase(String frase){markov.aprender(frase);
+ public void aprenderFrase(String frase){
+  // 12.5 anti-eco: pergunta da pessoa e memoria/contexto, nao
+  // material de montagem nem de busca local. Era assim que
+  // "o que voce faz?" voltava como resposta e "capital" vazava
+  // pra opiniao seguinte.
+  boolean pergunta=frase!=null&&frase.trim().endsWith("?");
+  if(!pergunta)markov.aprender(frase);
   // Fato pessoal e memoria, nao material de montagem ("meu nome e X"
   // viraria verso torto): corpus do montador so recebe conversa/pesquisa.
   String cf=Normalizador.canonico(frase);
-  if(!cf.startsWith("meu nome")&&!cf.startsWith("me chamo")
+  if(!pergunta&&!cf.startsWith("meu nome")&&!cf.startsWith("me chamo")
    &&!cf.startsWith("moro em")&&!cf.startsWith("gosto de")
-   &&!cf.startsWith("nao gosto de"))montador.aprender(frase);tfidf.adicionar(frase);bm25.adicionar(frase);
+   &&!cf.startsWith("nao gosto de"))montador.aprender(frase);
+  if(!pergunta){tfidf.adicionar(frase);bm25.adicionar(frase);}
   hmm.aprender(blocos.analisar(frase,"conversa",null,null,dicionario,null).palavras);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);memoriaLonga.extrairFato(frase);contextoLongo.observar(frase);estado.observar(frase);blocos.aprender(frase,dicionario);}
  /** Par ensinado (conversa/correção/pesquisa confirmada) pro QnA responder depois. */
  public void aprenderPar(String pergunta,String resposta){
@@ -220,6 +229,11 @@ public final class Motor{
   String concordancia=Concordancia.responder(raw);
   if(concordancia!=null)return concordancia;
   String reacao=ReacaoCurta.responder(raw);if(reacao!=null)return reacao;
+  String saudacao=saudacao(raw);if(saudacao!=null)return saudacao;
+  // 12.5: cansaco/sono/tristeza acolhe no motor, qualquer genero,
+  // com prefixo e giria — conversa, nunca pesquisa.
+  String acolhimento=Acolhimento.responder(raw,variacaoConversa);
+  if(acolhimento!=null){variacaoConversa++;return acolhimento;}
   Sentimento.Tom tom=Sentimento.ler(raw);
   if(tom!=Sentimento.Tom.NEUTRO)return Sentimento.responder(tom);
   String escolha=Escolha.escolher(raw,gostos);if(escolha!=null)return escolha;
@@ -230,7 +244,7 @@ public final class Motor{
   String doFato=memoriaLonga.responderFato(raw);
   if(doFato!=null){contextoLongo.observarResposta(doFato);return doFato;}
   String doQna=qna.responder(raw);
-  if(doQna!=null)return doQna;
+  if(doQna!=null&&!ehEco(doQna,raw))return doQna;
   // Opiniao/conversa sem fonte confiante: monta com Markov/Montador
   // do corpus/dicionario/memoria em vez de null. Fato nao entra aqui:
   // quem/quando/onde/quantos continua null = pesquisar, sem inventar.
@@ -241,15 +255,55 @@ public final class Motor{
   // Eco de frase aprendida só com semelhança alta: limiar baixo devolvia
   // frase solta da conversa como se fosse resposta, que é o erro chato.
   String parecida=tfidf.maisParecido(raw,0.65);
-  if(parecida!=null)return parecida;
+  if(parecida!=null&&!ehEco(parecida,raw))return parecida;
   // BM25 com radical/bigrama pega o que o cosseno deixou passar
   // (flexao diferente, frase curta e direta). Limiar alto pra nao
   // devolver frase solta como resposta.
   String relevante=bm25.maisRelevante(raw,0.45);
-  if(relevante!=null
-   &&!Normalizador.canonico(relevante).equals(Normalizador.canonico(raw)))
+  if(relevante!=null&&!ehEco(relevante,raw))
    return relevante;
   return null;}
+ /** 12.5 bonus pessoa normal: "oi, tudo bem?" responde o tudo bem
+  * e usa o nome que ela deu, sem soar atendimento. */
+ public String saudacao(String raw){
+  if(raw==null)return null;
+  String t=Normalizador.canonico(raw);
+  boolean cumprimenta=t.matches("^(oi|ola|opa|eai|bom dia|boa tarde|boa noite)\\b.*");
+  boolean perguntaBem=t.matches(".*\\b(tudo bem|como voce esta|como vc esta|como esta|tudo certo)\\b.*");
+  if(!cumprimenta&&!perguntaBem)return null;
+  if(t.split(" ").length>7)return null; // saudacao com assunto segue o fluxo
+  String nome=memoriaLonga.fato("nome");
+  if(nome!=null&&nome.trim().length()>0){
+   StringBuilder cap=new StringBuilder();
+   for(String parte:nome.trim().split(" ")){
+    if(cap.length()>0)cap.append(' ');
+    cap.append(Character.toUpperCase(parte.charAt(0)))
+     .append(parte.substring(1));}
+   nome=cap.toString();}
+  String chama=nome!=null&&nome.trim().length()>0?", "+nome.trim():"";
+  String[]opcoes=perguntaBem?new String[]{
+    "oi"+chama+"! tudo bem por aqui, e contigo?",
+    "tudo bem por aqui"+chama+". e tu, como tá?",
+    "oi"+chama+", tô bem. me conta, como foi teu dia?"}
+   :new String[]{
+    "oi"+chama+"! que bom te ver por aqui. como tu tá?",
+    "oi"+chama+", cheguei. o que manda hoje?",
+    "oi"+chama+"! conversa comigo, tô por aqui."};
+  return opcoes[Math.floorMod(variacaoConversa++,opcoes.length)];}
+ /** 12.5 anti-eco: candidata que e pergunta da propria pessoa
+  * (aprendida) ou igual a um turno dela nao vira resposta. */
+ public boolean ehEco(String candidata,String raw){
+  if(candidata==null)return true;
+  String c=candidata.trim();
+  if(c.endsWith("?"))return true;
+  String cc=Normalizador.canonico(c);
+  if(cc.matches("^(o que|qual|quais|quem|quando|onde|como|porque|por que|quantos|quantas|cade)\\b.*")
+     &&cc.split(" ").length<=8)return true;
+  if(raw!=null&&cc.equals(Normalizador.canonico(raw)))return true;
+  for(String turno:contextoLongo.turnos())
+   if(turno.startsWith("u: ")
+     &&cc.equals(Normalizador.canonico(turno.substring(3))))return true;
+  return false;}
  /** Pedido de montar (poema/texto/frase): gera, nunca resposta pronta. */
  public String montarPedido(String raw){
   String t=Normalizador.canonico(raw);
@@ -474,32 +528,104 @@ public final class Motor{
     Dicionario.Verbete v=dicionario.buscar(avaliacao);
     if(v!=null&&v.significado!=null)extras.add(v.significado);
     extras.add(avaliacao);
-    // Tema e avaliacao juntos na frase: opiniao sobre ia tem que
-    // falar de ia e de bom/ruim, nao so montar frase solta.
     String temaCurto=tema.contains(" ")?tema.substring(0,tema.indexOf(' ')):tema;
     java.util.List<String>obrigatorias=java.util.Arrays.asList(avaliacao,temaCurto);
-    String g=null;
-    for(int rodada=0;rodada<8&&g==null;rodada++)
+    // 12.5: varias candidatas por avaliacao, so entra a coerente.
+    // Antes a primeira montagem ia direto e saia frase sem sentido
+    // com palavra do tema anterior vazando ("capital" na opiniao).
+    java.util.Set<String>vistas=new java.util.HashSet<String>();
+    for(int rodada=0;rodada<10;rodada++)
      for(int tam:new int[]{12,11,13,10,14}){
-      g=montador.gerarCom(tema,tam,extras,obrigatorias);
-      if(g!=null)break;}
-    if(g==null)
-     g=montador.gerarCom(temaCurto,12,extras,obrigatorias);
-    if(g==null)continue;
-    aplicarViesSessao();
-    double notaCandidato=montador.fluencia(g)*2.0+montador.novidade(g)
-     +montador.juncoes(g)*0.2+(avaliacao.equals("bom")?nota:-nota)
-     // 12.2: reranking (+3 tema, +2 encaixe, -4 repeticao) na nota
-     +Reranking.pontuar(g,temaEntidadeSessao(),ultimasDuasRespostas(),
-       blocos,dicionario);
-    if(notaCandidato>melhorNota){melhorNota=notaCandidato;melhor=g;}}
+      String g=montador.gerarCom(tema,tam,extras,obrigatorias);
+      if(g==null||!vistas.add(g))continue;
+      if(!opiniaoCoerente(g,tema,avaliacao))continue;
+      aplicarViesSessao();
+      double notaCandidato=montador.fluencia(g)*2.0+montador.novidade(g)
+       +montador.juncoes(g)*0.2+(avaliacao.equals("bom")?nota:-nota)
+       +Reranking.pontuar(g,temaEntidadeSessao(),ultimasDuasRespostas(),
+         blocos,dicionario);
+      if(notaCandidato>melhorNota){melhorNota=notaCandidato;melhor=g;}}}
    if(melhor!=null)
-    return Character.toUpperCase(melhor.charAt(0))+melhor.substring(1)+".";}
+    return Character.toUpperCase(melhor.charAt(0))+melhor.substring(1)+".";
+   // Nenhuma candidata coerente: opiniao curta montada do tema e
+   // da nota, com motivo ligado ao tema. Sem inventar fato e sem
+   // devolver a frase quebrada so porque foi a que o Markov deu.
+   return opiniaoCurta(tema,nota);}
   String g=montarTexto(tema,12);
   if(g==null)g=montarTexto(tema,10);
-  if(g==null){String assunto=contextoLongo.assunto();
-   if(assunto!=null&&assunto.length()>0)g=montarTexto(assunto,10);}
   return g;}
+ /** 12.5: candidata de opiniao so passa se falar do tema, dizer
+  * bom/ruim, ter verbo, concordar, nao terminar pendurada e nao
+  * trazer palavra do tema quente anterior que nao e este tema. */
+ public boolean opiniaoCoerente(String g,String tema,String avaliacao){
+  if(g==null||tema==null)return false;
+  java.util.List<String>w=Montador.palavras(g);
+  if(w.size()<4||w.size()>16)return false;
+  java.util.Set<String>palavras=new java.util.HashSet<String>(w);
+  boolean temTema=false;
+  for(String tw:Montador.palavras(tema))
+   if(palavras.contains(tw))temTema=true;
+  if(!temTema)return false;
+  boolean temAvaliacao=palavras.contains("bom")||palavras.contains("boa")
+   ||palavras.contains("ruim")||palavras.contains("legal")
+   ||palavras.contains("chato")||palavras.contains("chata");
+  if(!temAvaliacao)return false;
+  // palavra de outro assunto quente vazando pra opiniao = fora
+  java.util.Set<String>doTema=new java.util.HashSet<String>(
+   Montador.palavras(tema));
+  for(String quente:temaEntidadeSessao())
+   for(String qw:Montador.palavras(quente))
+    if(qw.length()>3&&!doTema.contains(qw)&&palavras.contains(qw)
+      &&!qw.equals(avaliacao))return false;
+  Blocos.Quadro q=blocos.analisar(g,"opiniao",null,null,dicionario,null);
+  boolean temVerbo=false;
+  java.util.Set<String>radicais=new java.util.HashSet<String>();
+  for(Blocos.Bloco b:q.palavras){
+   if(b.classe==Blocos.Classe.VERBO)temVerbo=true;
+   if(b.classe==Blocos.Classe.DESCONHECIDA)return false;
+   // ligacao de verdade e palavra de ligacao; "mail"/"gruda"
+   // caindo em ligacao e sinal de frase torta montada
+   if(b.classe==Blocos.Classe.LIGACAO&&!java.util.Arrays.asList(
+     "e","mas","ou","porque","pois","que","de","do","da","dos","das",
+     "em","no","na","nos","nas","com","sem","pra","para","por","pelo",
+     "pela","um","uma","uns","umas","o","a","os","as","meu","minha",
+     "seu","sua","esse","essa","este","esta","ao","aos","se","como",
+     "quando","muito","mais","bem","so","tambem","ai","ne","ta")
+     .contains(b.palavra))return false;
+   // radical de conteudo repetido ("guardada ... guardado")
+   if(b.palavra.length()>3&&!radicais.add(Radical.radical(b.palavra)))
+    return false;}
+  if(!temVerbo)return false;
+  if(!q.concordanciaOk())return false;
+  if(terminaPendente(w))return false;
+  return q.encaixesOk()==q.encaixesTotal();}
+ private boolean terminaPendente(java.util.List<String>w){
+  if(w.isEmpty())return true;
+  String ultima=w.get(w.size()-1);
+  return java.util.Arrays.asList("a","o","de","do","da","em","no","na",
+   "com","sem","pra","para","por","e","mas","ou","que","se","como",
+   "meu","minha","seu","sua","esse","essa","eu","ele","ela","voce")
+   .contains(ultima);}
+ /** Opiniao curta e coerente a partir do tema e da nota dele. */
+ public String opiniaoCurta(String tema,double nota){
+  String cabeca=tema.trim().split(" ")[0];
+  boolean feminino="F".equals(Blocos.generoDe(cabeca,Blocos.Classe.OBJETO));
+  String avaliacao=nota>=0?(feminino?"boa":"bom"):"ruim";
+  String[]motivosBom={"combina com conversa boa e fica na cabeça",
+   "tem um jeito próprio que gruda",
+   "ajuda a conversa a render assunto",
+   "guarda uma vibe que eu curto"};
+  String[]motivosRuim={"quebra o ritmo e confunde mais que ajuda",
+   "não combina com o que eu guardo de bom",
+   "trava a conversa em vez de render assunto",
+   "fica sem sentido pra mim"};
+  String[]motivos=nota>=0?motivosBom:motivosRuim;
+  String motivo=motivos[Math.floorMod(
+   variacaoConversa+new java.util.Random().nextInt(motivos.length),
+   motivos.length)];
+  variacaoConversa++;
+  String frase="acho "+tema+" "+avaliacao+": "+motivo+".";
+  return Character.toUpperCase(frase.charAt(0))+frase.substring(1);}
  public String consultaPesquisa(String raw){
   if(ehOpiniao(raw))return null; // opiniao monta, nao pesquisa
   Intencao.Tipo tipo=Intencao.classificar(raw);

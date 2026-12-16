@@ -219,6 +219,10 @@ public final class ClassificadorFrase{
    conversa+=4;motivo.append("frase pessoal; ");}
   boolean opiniao=Motor.ehOpiniao(raw);
   if(opiniao){conversa+=5;motivo.append("opiniao monta; ");}
+  // 12.5: cansaco/sono/tristeza de pessoa normal e conversa com
+  // acolhimento, nunca pesquisa ("hoje estou cansada").
+  boolean acolhimento=Acolhimento.detectar(raw)!=null;
+  if(acolhimento){conversa+=5;motivo.append("acolhimento conversa; ");}
   boolean sobreYoio=(contem(t,"voce","yoio")&&contem(t,"nome","bot","regra","regras","cerebro","memoria",
      "dicionario","vocabulario","idade","humano","ia","aprendeu","pesquisa","sente","sentimento"))
      ||t.matches(".*\\b(qual (e )?(o )?seu nome|seu nome|seu modelo|sua idade|quantos anos voce|voce e (uma )?ia|quem e voce)\\b.*");
@@ -265,9 +269,13 @@ public final class ClassificadorFrase{
    if(palavra==null||w.length()>palavra.length())palavra=w;
 
   // ---- decisão ----
-  if(opiniao||sobreYoio||comandoLocal||criativo||conselho)palavra=null;
+  if(opiniao||sobreYoio||comandoLocal||criativo||conselho||acolhimento)palavra=null;
   Rota rota;String palavraRota=null;
-  if(pesquisa>=4&&pesquisa>conversa){
+  // 12.5: opiniao/acolhimento sao conversa por definicao. Antes
+  // "o que voce acha de musica pop?" somava pergunta factual + ?
+  // (6) contra opiniao (5) e caia em PESQUISAR.
+  if(opiniao||acolhimento)rota=Rota.CONVERSAR;
+  else if(pesquisa>=4&&pesquisa>conversa){
    rota=Rota.PESQUISAR;}
   else if(palavra!=null&&conversa>=pesquisa){
    rota=Rota.PALAVRA;palavraRota=palavra;
@@ -290,7 +298,7 @@ public final class ClassificadorFrase{
    ?bayes.get("pesquisar"):0;
   double bayesConversa=bayes.containsKey("conversar")
    ?bayes.get("conversar"):0;
-  boolean protegido=opiniao||sobreYoio||comandoLocal||criativo||conselho;
+  boolean protegido=opiniao||sobreYoio||comandoLocal||criativo||conselho||acolhimento;
   // frase factual com palavra que ele ainda nao conhece ("preco do
   // dolar", "resultado do campeonato") e pesquisa, nao Wikcionario:
   // sinal factual + Bayes muito confiante viram a rota
