@@ -73,4 +73,29 @@ public final class RealizadorPt{
   if(chave.equals("PRON VERB NOUN ADV"))
    return "eu "+conjugar("querer",0)+" "+t+" agora";
   return "eu "+conjugar("precisar",0)+" de "+t+" pra "+rel;}
+ /** 13.2: realiza esqueleto de opiniao com tema+avaliacao+
+  * relacao (infinitivo ou null). Genero do tema flexiona
+  * bom/boa, chato/chata. Minuscula, sem ponto. */
+ public static String realizarOpiniao(GramaticaPCFG.Estrutura e,
+   String tema,String avaliacao,String relacao){
+  String t=Normalizador.canonico(tema);
+  String rel=relacao==null?"":Normalizador.canonico(relacao);
+  boolean fem="F".equals(Blocos.generoDe(t.split(" ")[0],
+   Blocos.Classe.OBJETO));
+  String adj=avaliacao;
+  if("bom".equals(adj)&&fem)adj="boa";
+  if("ruim".equals(adj))adj="ruim";
+  if("chato".equals(adj)&&fem)adj="chata";
+  String chave=String.join(" ",e.slots);
+  boolean temRel=ehInfinitivo(rel);
+  if(chave.startsWith("PRON VERB_OPINIAO")&&chave.contains("CONJ"))
+   return "acho "+t+" "+adj+(temRel
+     ?" porque me ajuda a "+rel:" porque combina comigo");
+  if(chave.startsWith("NOUN VERB_SER"))
+   return t+" e "+adj+(temRel
+     ?" porque ajuda a "+rel:" e combina com conversa boa");
+  if(chave.startsWith("NOUN PRON_OBJ"))
+   return temRel?t+" me ajuda a "+rel+" e isso e "+adj
+     :"acho "+t+" "+adj+" no meu jeito";
+  return "acho "+t+" "+adj+" no meu jeito";}
  private RealizadorPt(){}}

@@ -38,7 +38,17 @@ public final class Variantes{
   // 3b) variante livre do Markov bidirecional ao redor do tema
   String livre=bidirecional==null?null
    :bidirecional.gerarAoRedor(t.split(" ")[0],3);
-  if(livre!=null)candidatas.add(livre);
+  // 13.2: variante livre so entra se falar da ideia (tema +
+  // relacao/verbo conhecido), senao e frase solta do corpus
+  if(livre!=null){
+   String cl=Normalizador.canonico(livre);
+   String primeira=cl.split(" ")[0];
+   if(cl.contains(t.split(" ")[0])&&cl.split(" ").length<=8
+     &&(primeira.equals("eu")||primeira.equals("sem")
+       ||primeira.equals(t.split(" ")[0]))
+     &&(cl.contains(relacao)||cl.contains("ajuda")
+       ||cl.contains("preciso")||cl.contains("quero")))
+    candidatas.add(livre);}
   // 4) filtro: concordancia do Tabu + nao repetir recente/nem si
   List<String>validas=new ArrayList<String>();
   for(String c:candidatas){
@@ -54,6 +64,32 @@ public final class Variantes{
   for(String v:validas){
    if(out.size()>=Math.max(1,quantas))break;
    out.add(v);}
+  return out;}
+ /** 13.2: opiniao pela PCFG — sorteia estruturas de opiniao
+  * (semente = variacao da conversa, reproduzivel no teste),
+  * realiza com tema+avaliacao+relacao e filtra concordancia/
+  * repeticao igual as variantes. Sem relacao, motivo generico
+  * ligado ao tema, sem inventar fato. */
+ public List<String>opiniao(String tema,String avaliacao,int quantas,
+   List<String>recentes,int semente){
+  List<String>out=new ArrayList<String>();
+  if(tema==null||tema.trim().isEmpty())return out;
+  String t=Normalizador.canonico(tema).trim();
+  String relacao=null;
+  for(String r:relacoes.descobrir(t))
+   if(RealizadorPt.ehInfinitivo(r)){relacao=r;break;}
+  GramaticaPCFG pcfg=new GramaticaPCFG(1000L+semente);
+  for(int i=0;i<Math.max(quantas,4)*2&&out.size()<quantas;i++){
+   GramaticaPCFG.Estrutura e=i<GramaticaPCFG.PRODUCOES_OPINIAO.length
+    ?GramaticaPCFG.PRODUCOES_OPINIAO[
+      Math.floorMod(i+semente,GramaticaPCFG.PRODUCOES_OPINIAO.length)]
+    :pcfg.sortearOpiniao();
+   String c=RealizadorPt.realizarOpiniao(e,t,avaliacao,relacao);
+   if(c==null||out.contains(c))continue;
+   Blocos.Quadro tab=new Blocos().analisar(c,null,null,null,null,null);
+   if(!tab.concordanciaOk())continue;
+   if(recentes!=null&&Reranking.repete(c,recentes))continue;
+   out.add(c);}
   return out;}
  private int pontos(String frase){
   Blocos.Quadro tab=new Blocos().analisar(frase,null,null,null,null,null);

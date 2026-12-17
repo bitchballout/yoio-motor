@@ -42,6 +42,10 @@ public final class Motor{
   if(v!=null)variante=v;}
  public void definirVariante(String id){
   variante=VarianteModelo.de(id);}
+ // 13.2: memoria FTS5 como contexto (app liga o BancoLocal)
+ private BuscaLocal.Fonte fonteMemoria=null;
+ public void definirFonteMemoria(BuscaLocal.Fonte f){fonteMemoria=f;}
+ public BuscaLocal.Fonte fonteMemoria(){return fonteMemoria;}
  /** Tema quente + entidade da sessao (vies 3x e reranking +3). */
  public java.util.List<String>temaEntidadeSessao(){
   java.util.List<String>out=new ArrayList<String>();
@@ -140,6 +144,7 @@ public final class Motor{
       ||Normalizador.canonico(raw).contains("sem wifi")
       ||Normalizador.canonico(raw).contains("travou"))) return solucao;
   String t0=Normalizador.canonico(raw);
+  String trad=traduzirPedido(raw);if(trad!=null)return trad;
   if(t0.startsWith("como se fala ")||t0.startsWith("diccao de "))
    return Diccao.explicar(raw.substring(raw.indexOf(' ',raw.indexOf(' ')+1)+1).trim());
   if(t0.equals("ocorridos")||t0.equals("relatorio")) return ocorridos.relatorio();
@@ -263,15 +268,53 @@ public final class Motor{
    return Descricoes.descrever(raw.substring(raw.indexOf(' ')+1).trim());
   String corrigida=correcao.corrigir(raw);
   if(corrigida!=null) return corrigida;
+  // 13.2 pessoa normal no caminho principal do motor (antes so
+  // a camada do app salvava): identidade, dor, jogo, memoria.
+  String identidade=identidade(raw);if(identidade!=null)return identidade;
+  String dor=dor(raw);if(dor!=null)return dor;
+  if(t0.contains("jogo da velha"))
+   return "jogo da velha, bora 🐰 tu é o X e começa, eu sou o O. "
+    +"É só tocar na casa livre 👆";
+  String daMemoria=perguntarMemoria(raw);
+  if(daMemoria!=null)return daMemoria;
+  if(Conta.tentaTrocarNome(raw)){
+   String nome=Conta.extrairTrocaNome(raw);
+   if(nome!=null){memoriaLonga.lembrarFato("nome",nome);
+    return "pronto, "+nome+" 🐰✨ guardei teu nome.";}}
+  if(t0.matches(".*\\bonde eu moro\\b.*")
+    &&memoriaLonga.fato("cidade")==null
+    &&memoriaLonga.responderFato(raw)==null)
+   return "isso tu ainda não me contou 🐰 me fala onde tu mora que eu guardo.";
+  if(t0.matches("^(obrigad[oa]|valeu|brigad[oa])[.! ]*$"))
+   return "por nada 🐰 fico por aqui.";
+  if(t0.matches(".*\\b(tchau|ate logo|ate mais|fui)\\b.*")
+    &&t0.split(" ").length<=5)
+   return "tchau 🐰 até logo, cuide-se.";
+  if(t0.contains("to cagando")||t0.contains("estou cagando")
+    ||t0.contains("tô cagando"))
+   return "kkkk vai lá 🐰 eu espero aqui, sem pressa.";
+  if(t0.contains("criar uma lore")||t0.contains("criando uma lore"))
+   return "lore nova? conta aí 🐰 quem é o personagem e o que ele apronta?";
+  // corretor no caminho principal: palavra torta com correcao
+  // segura vira confirmacao curta, nao pesquisa generica
+  boolean factual=t0.matches("^(quem|quando|onde|qual|quais|quantos|quantas|cade)\\b.*");
+  for(String w:factual?java.util.Collections.<String>emptyList():Normalizador.tokens(raw)){
+   String c=corrigirPalavra(w);
+   if(!c.equals(Normalizador.canonico(w))&&w.length()>3
+     &&dicionario.buscar(Normalizador.canonico(w))==null
+     &&!palavrasPtBr.conhece(Normalizador.canonico(w))
+     &&blocos.analisar(w,"conversa",null,null,dicionario,null)
+       .palavras.get(0).classe==Blocos.Classe.DESCONHECIDA)
+    return "vc quis dizer "+c+"? 🐰 entendi assim — me conta mais.";}
   String montado=montarPedido(raw);if(montado!=null)return montado;
   String concordancia=Concordancia.responder(raw);
   if(concordancia!=null)return concordancia;
   String reacao=ReacaoCurta.responder(raw);if(reacao!=null)return reacao;
-  String saudacao=saudacao(raw);if(saudacao!=null)return saudacao;
-  // 12.5: cansaco/sono/tristeza acolhe no motor, qualquer genero,
-  // com prefixo e giria — conversa, nunca pesquisa.
+  // 12.5/13.2: acolhimento antes da saudacao ("boa noite, estou
+  // cansado" acolhe, nao so cumprimenta)
   String acolhimento=Acolhimento.responder(raw,variacaoConversa);
   if(acolhimento!=null){variacaoConversa++;return acolhimento;}
+  String saudacao=saudacao(raw);if(saudacao!=null)return saudacao;
   Sentimento.Tom tom=Sentimento.ler(raw);
   if(tom!=Sentimento.Tom.NEUTRO)return Sentimento.responder(tom);
   String escolha=Escolha.escolher(raw,gostos);if(escolha!=null)return escolha;
@@ -286,6 +329,7 @@ public final class Motor{
   // Opiniao/conversa sem fonte confiante: monta com Markov/Montador
   // do corpus/dicionario/memoria em vez de null. Fato nao entra aqui:
   // quem/quando/onde/quantos continua null = pesquisar, sem inventar.
+  buscarContextoMemoria(raw); // 13.2 FTS5 aquece tema/relacoes
   if(ehOpiniao(raw)){String opiniao=montarOpiniao(raw);
    if(opiniao!=null)return opiniao;
    String porBlocos=montarComBlocos(temaOpiniao(raw),"opiniao");
@@ -346,10 +390,13 @@ public final class Motor{
  public String montarPedido(String raw){
   String t=Normalizador.canonico(raw);
   boolean pede=t.startsWith("faz ")||t.startsWith("monta ")||t.startsWith("escreve ")
-   ||t.startsWith("cria ")||t.contains("monta um")||t.contains("faz um");
+   ||t.startsWith("cria ")||t.contains("monta um")||t.contains("faz um")
+   ||t.contains("conta uma historia")||t.contains("conta um conto")
+   ||t.contains("me conta uma");
   if(!pede)return null;
   String tema=null;int i=t.indexOf(" sobre ");
-  if(i>=0)tema=t.substring(i+7).trim();
+  if(i>=0)tema=t.substring(i+7).trim()
+   .replaceFirst("^(o|a|os|as|um|uma) ","");
   if(tema==null){
    java.util.regex.Matcher md=java.util.regex.Pattern
     .compile("(?:poema|historia|conto) de ([a-z0-9 ]+)$").matcher(t);
@@ -357,8 +404,40 @@ public final class Motor{
   if(tema==null||tema.length()==0){
    String assunto=contextoLongo.assunto();
    tema=assunto!=null&&assunto.length()>0?assunto:(gostos.isEmpty()?null:gostos.get(0));}
-  if(t.contains("poema")||t.contains("verso"))return montarPoema(tema);
-  if(t.contains("historia")||t.contains("conto"))return montarHistoria(tema);
+  if(t.contains("poema")||t.contains("verso")){
+   String poema=montarPoema(tema);
+   if(poema!=null)return poema;
+   // corpus fraco: verso montado das variantes PCFG/relacao
+   java.util.List<String>vs=tema==null?new ArrayList<String>()
+    :variantesDe(tema,3);
+   if(!vs.isEmpty()){
+    StringBuilder sb=new StringBuilder();
+    for(String v:vs){if(sb.length()>0)sb.append('\n');
+     sb.append(Character.toUpperCase(v.charAt(0))).append(v.substring(1));}
+    return sb.toString();}
+   String verso=montarTexto(tema,8);
+   return verso==null?null:verso+"\n"+montarTexto(tema,7);}
+  if(t.contains("historia")||t.contains("conto")){
+   String hist=montarHistoria(tema);
+   if(hist!=null&&(tema==null||Normalizador.canonico(hist)
+     .contains(Normalizador.canonico(tema).split(" ")[0])))return hist;
+   java.util.List<String>vs=tema==null?new ArrayList<String>()
+    :variantesDe(tema,3);
+   if(!vs.isEmpty()){
+    StringBuilder sb=new StringBuilder();
+    for(String v:vs){if(sb.length()>0)sb.append(' ');
+     sb.append(Character.toUpperCase(v.charAt(0)))
+      .append(v.substring(1)).append('.');}
+    return sb.toString();}
+   String txt=montarTexto(tema,12);
+   if(txt!=null&&Normalizador.canonico(txt)
+     .contains(Normalizador.canonico(tema).split(" ")[0]))return txt;
+   String porBlocos=montarComBlocos(tema,"conversa");
+   if(porBlocos!=null&&Normalizador.canonico(porBlocos)
+     .contains(Normalizador.canonico(tema).split(" ")[0]))
+    return porBlocos;
+   return tema==null?null:"Era uma vez "+tema
+    +", e a conversa dele ainda esta sendo aprendida por aqui.";}
   if(t.contains("texto")||t.contains("frase")){
    int n=10;
    java.util.regex.Matcher m=java.util.regex.Pattern.compile("(\\d+)\\s*palavras").matcher(t);
@@ -399,30 +478,8 @@ public final class Motor{
   String intencao=ehOpiniao(frase)?"opiniao"
    :Intencao.classificar(frase).name().toLowerCase(Locale.US);
   String rota=classificarFrase(frase).rota.name().toLowerCase(Locale.US);
-  Blocos.Quadro quadro=blocos.analisar(frase,intencao,rota,
-   memoriaBlocos,dicionario,null);
-  // HMM/Viterbi olha a frase inteira: bloco desconhecido ganha a
-  // classe que o contexto torna mais provavel
+  Blocos.Quadro quadro=analisarComPos(frase,intencao,rota,memoriaBlocos);
   Hmm.Etiquetas etiquetas=hmm.etiquetar(frase);
-  if(etiquetas.blocos.size()==quadro.palavras.size())
-   for(int i=0;i<quadro.palavras.size();i++){
-    Blocos.Bloco b=quadro.palavras.get(i);
-    Blocos.Classe tag=etiquetas.blocos.get(i).classe;
-    if(b.classe==Blocos.Classe.DESCONHECIDA
-     &&tag!=Blocos.Classe.DESCONHECIDA)
-     quadro.palavras.set(i,new Blocos.Bloco(b.palavra,tag,"hmm"));}
-  // 12.4: POS OpenNLP com normalizacao pre-POS (vc/pq/tb/tava)
-  // preenche bloco que o tabu/HMM nao soube classificar. A frase
-  // original nao muda: so a analise usa a forma expandida.
-  if(pos.pronto()){
-   java.util.List<Blocos.Classe> classesPos=pos.classesDaFrase(frase);
-   if(classesPos!=null&&classesPos.size()==quadro.palavras.size())
-    for(int i=0;i<quadro.palavras.size();i++){
-     Blocos.Bloco b=quadro.palavras.get(i);
-     Blocos.Classe cp=classesPos.get(i);
-     if(b.classe==Blocos.Classe.DESCONHECIDA
-      &&cp!=Blocos.Classe.DESCONHECIDA)
-      quadro.palavras.set(i,new Blocos.Bloco(b.palavra,cp,"pos"));}}
   return quadro.descrever()
    +"\nhmm/viterbi: "+etiquetas.descrever();}
  /** 10.8 gerar encaixando blocos palavra/classe/intencao/memoria. */
@@ -445,8 +502,8 @@ public final class Motor{
   if(candidatas.isEmpty())return null;
   java.util.List<String>vies=new ArrayList<String>(temaEntidadeSessao());
   if(temaFinal!=null&&!vies.contains(temaFinal))vies.add(temaFinal);
-  return Reranking.escolher(candidatas,vies,ultimasDuasRespostas(),
-   blocos,dicionario);}
+  return Reranking.escolher(filtrarConcordancia(candidatas),vies,
+   ultimasDuasRespostas(),blocos,dicionario);}
  /** Palavras do dicionario que puxam o tema (significado + categoria). */
  private java.util.List<String>extrasDoTema(String tema){
   java.util.List<String>extras=new ArrayList<String>();
@@ -465,13 +522,20 @@ public final class Motor{
   // 12.2/13.1: candidatas do Montador (2/5/12), reranking escolhe
   java.util.List<String>candidatas=montador.gerarVariacoes(
    tema,palavras,variante.candidatas,extrasDoTema(tema));
+  java.util.List<String>limpas=new ArrayList<String>();
+  for(String c:candidatas){
+   boolean desconhecida=false;
+   for(Blocos.Bloco b:analisarComPos(c,"conversa",null,null).palavras)
+    if(b.classe==Blocos.Classe.DESCONHECIDA)desconhecida=true;
+   if(!desconhecida)limpas.add(c);}
+  if(!limpas.isEmpty())candidatas=limpas;
   if(candidatas.isEmpty()){
    String g=montador.gerar(tema,palavras,extrasDoTema(tema));
    return g==null?null:Character.toUpperCase(g.charAt(0))+g.substring(1)+".";}
   java.util.List<String>vies=new ArrayList<String>(temaEntidadeSessao());
   if(tema!=null&&!vies.contains(tema))vies.add(tema);
-  String g=Reranking.escolher(candidatas,vies,ultimasDuasRespostas(),
-   blocos,dicionario);
+  String g=Reranking.escolher(filtrarConcordancia(candidatas),vies,
+   ultimasDuasRespostas(),blocos,dicionario);
   return g==null?null:Character.toUpperCase(g.charAt(0))+g.substring(1)+".";}
  /** Monta poema novo sobre o tema, verso a verso; null = corpus fraco. */
  /** Historia montada: 3 frases novas distintas sobre o tema. */
@@ -592,6 +656,19 @@ public final class Motor{
        +Reranking.pontuar(g,temaEntidadeSessao(),ultimasDuasRespostas(),
          blocos,dicionario);
       if(notaCandidato>melhorNota){melhorNota=notaCandidato;melhor=g;}}}
+   // 13.2: opiniao tambem sorteia estrutura da PCFG do YIO-3
+   // (antes so !variantes usava). Candidata PCFG passa pelo
+   // mesmo filtro de coerencia/concordancia e entra no reranking.
+   variacaoConversa++;
+   for(String avaliacao:new String[]{"bom","ruim"}){
+    for(String g:variantes.opiniao(tema,avaliacao,
+      variante.candidatas,ultimasDuasRespostas(),variacaoConversa)){
+     if(!opiniaoCoerente(g,tema,avaliacao))continue;
+     double notaCandidato=2.0+new java.util.Random().nextDouble()*1.5
+      +(avaliacao.equals("bom")?nota:-nota)
+      +Reranking.pontuar(g,temaEntidadeSessao(),ultimasDuasRespostas(),
+        blocos,dicionario);
+     if(notaCandidato>melhorNota){melhorNota=notaCandidato;melhor=g;}}}
    if(melhor!=null)
     return Character.toUpperCase(melhor.charAt(0))+melhor.substring(1)+".";
    // Nenhuma candidata coerente: opiniao curta montada do tema e
@@ -613,6 +690,9 @@ public final class Motor{
   for(String tw:Montador.palavras(tema))
    if(palavras.contains(tw))temTema=true;
   if(!temTema)return false;
+  String primeira=w.get(0);
+  if(!primeira.equals("acho")&&!primeira.equals("eu")
+    &&!Montador.palavras(tema).contains(primeira))return false;
   boolean temAvaliacao=palavras.contains("bom")||palavras.contains("boa")
    ||palavras.contains("ruim")||palavras.contains("legal")
    ||palavras.contains("chato")||palavras.contains("chata");
@@ -624,7 +704,7 @@ public final class Motor{
    for(String qw:Montador.palavras(quente))
     if(qw.length()>3&&!doTema.contains(qw)&&palavras.contains(qw)
       &&!qw.equals(avaliacao))return false;
-  Blocos.Quadro q=blocos.analisar(g,"opiniao",null,null,dicionario,null);
+  Blocos.Quadro q=analisarComPos(g,"opiniao",null,null);
   boolean temVerbo=false;
   java.util.Set<String>radicais=new java.util.HashSet<String>();
   for(Blocos.Bloco b:q.palavras){
@@ -673,6 +753,147 @@ public final class Motor{
   variacaoConversa++;
   String frase="acho "+tema+" "+avaliacao+": "+motivo+".";
   return Character.toUpperCase(frase.charAt(0))+frase.substring(1);}
+ /** 13.2: POS OpenNLP (com pre-POS de giria) alimenta os Blocos
+  * no caminho principal: classe do POS vence desconhecida e
+  * objeto generico quando o POS ve verbo/qualidade/sujeito.
+  * HMM desempata o que sobrar. Original nunca e alterado. */
+ public Blocos.Quadro analisarComPos(String frase,String intencao,
+   String rota,java.util.List<String>memoriaBlocos){
+  Blocos.Quadro quadro=blocos.analisar(frase,intencao,rota,
+   memoriaBlocos,dicionario,null);
+  if(pos.pronto()){
+   java.util.List<Blocos.Classe>classesPos=pos.classesDaFrase(frase);
+   if(classesPos!=null&&classesPos.size()==quadro.palavras.size())
+    for(int i=0;i<quadro.palavras.size();i++){
+     Blocos.Bloco b=quadro.palavras.get(i);
+     Blocos.Classe cp=classesPos.get(i);
+     if(cp==Blocos.Classe.DESCONHECIDA)continue;
+     boolean vence=b.classe==Blocos.Classe.DESCONHECIDA
+      ||(b.classe==Blocos.Classe.OBJETO
+        &&(cp==Blocos.Classe.VERBO||cp==Blocos.Classe.QUALIDADE
+          ||cp==Blocos.Classe.SUJEITO))
+      ||(b.classe==Blocos.Classe.LIGACAO&&cp==Blocos.Classe.VERBO);
+     if(vence)quadro.palavras.set(i,
+      new Blocos.Bloco(b.palavra,cp,"pos"));}}
+  Hmm.Etiquetas etiquetas=hmm.etiquetar(frase);
+  if(etiquetas.blocos.size()==quadro.palavras.size())
+   for(int i=0;i<quadro.palavras.size();i++){
+    Blocos.Bloco b=quadro.palavras.get(i);
+    Blocos.Classe tag=etiquetas.blocos.get(i).classe;
+    if(b.classe==Blocos.Classe.DESCONHECIDA
+     &&tag!=Blocos.Classe.DESCONHECIDA)
+     quadro.palavras.set(i,new Blocos.Bloco(b.palavra,tag,"hmm"));}
+  return quadro;}
+ /** 13.2: concordancia valida ANTES do reranking — candidata
+  * grotesca ("eles dorme", "ela cansado") nem entra na escolha,
+  * se sobrar pelo menos uma limpa. */
+ public java.util.List<String>filtrarConcordancia(
+   java.util.List<String>candidatas){
+  if(candidatas==null||candidatas.size()<=1)return candidatas;
+  java.util.List<String>limpas=new ArrayList<String>();
+  for(String c:candidatas)
+   if(c!=null&&analisarComPos(c,"conversa",null,null).concordanciaOk())
+    limpas.add(c);
+  return limpas.isEmpty()?candidatas:limpas;}
+ /** Identidade no motor: sem IA, regras, o que ele faz. */
+ public String identidade(String raw){
+  String t=Normalizador.canonico(raw);
+  if(t.matches(".*\\bvoce e (uma )?(ia|humano|humana|pessoa|chatgpt|gemini|claude|robo)\\b.*")
+    ||t.equals("quem e voce")||t.equals("quem e vc"))
+   return "não. Sou o yoio, um bot de regras — sem IA e sem modelo "
+    +"de linguagem. Aprendo com a conversa e monto minhas frases "
+    +"com o motor YIO-3.";
+  if(t.matches("^(o que voce faz|o que vc faz|pra que voce serve|"
+    +"para que voce serve|o que voce sabe fazer)\\??$"))
+   return "eu converso, lembro de tu, pesquiso, resumo matéria, "
+    +"traduzo, uso dicionário e aprendo palavra nova. Tudo por "
+    +"regra, sem IA 🐰";
+  return null;}
+ /** Dor/machucado: pergunta detalhe antes de pesquisar, sem
+  * diagnosticar. Emergencia continua no Perigo (192). */
+ public String dor(String raw){
+  String t=Normalizador.canonico(raw);
+  if(t.contains("me machuquei")||t.contains("me machuquei")
+    ||t.matches(".*\\b(machuquei|cai e|torci|queimei|cortei)\\b.*")
+      &&t.length()<40)
+   return "poxa, sinto muito 🐰 onde foi, como aconteceu e está "
+    +"sangrando ou doendo muito? Me conta que eu pesquiso o "
+    +"cuidado certo pra isso.";
+  if(t.matches(".*\\bdor (de|na|no)\\b.*")||t.contains("estou com dor")
+    ||t.contains("to com dor")||t.contains("tô com dor")){
+   String onde=t.replaceAll(".*\\bdor (de|na|no) ","").replace("?","").trim();
+   return "poxa, dor "+(onde.length()>0&&onde.length()<25?"de "+onde:"")
+    +" é chato 🐰 descansa um pouco, bebe água e me conta: "
+    +"começou quando e tá forte? Se piorar muito, procura um médico.";}
+  return null;}
+ /** "como se fala X em ingles": traducao curta conhecida, sem
+  * cair na diccao (silabas) por engano. */
+ public String traduzirPedido(String raw){
+  String t=Normalizador.canonico(raw);
+  java.util.regex.Matcher m=java.util.regex.Pattern.compile(
+   "como se (fala|diz) (.+?) em (ingles|espanhol|frances)").matcher(t);
+  if(!m.find())return null;
+  String palavra=m.group(2).trim(),lingua=m.group(3);
+  String[][]dic={{"obrigado","thank you","gracias","merci"},
+   {"obrigada","thank you","gracias","merci"},
+   {"oi","hi","hola","salut"},{"tchau","bye","adios","au revoir"},
+   {"bom dia","good morning","buenos dias","bonjour"},
+   {"boa noite","good night","buenas noches","bonne nuit"},
+   {"por favor","please","por favor","s'il vous plait"},
+   {"desculpa","sorry","perdon","pardon"},
+   {"eu te amo","i love you","te quiero","je t'aime"}};
+  int col=lingua.equals("ingles")?1:lingua.equals("espanhol")?2:3;
+  for(String[]linha:dic)if(linha[0].equals(palavra))
+   return "\""+palavra+"\" em "+lingua+" é \""+linha[col]+"\" 🐰";
+  return null; // desconhecida: pesquisa/tradutor do app resolve
+ }
+ /** 13.2 memoria de verdade: "o que eu falei sobre X" busca no
+  * indice FTS5 (fonte do app) e responde com o trecho real.
+  * Sem fonte/sem achado, diz que nao achou — nao inventa. */
+ public String perguntarMemoria(String raw){
+  String t=Normalizador.canonico(raw);
+  java.util.regex.Matcher m=java.util.regex.Pattern.compile(
+   "(?:o que (?:eu|a gente) (?:falei|conversou|conversamos)|"
+   +"lembra quando (?:eu )?falei|o que voce lembra) (?:sobre |de )?(.+?)\\??$")
+   .matcher(t);
+  if(!m.find())return null;
+  String tema=m.group(1).trim();
+  if(fonteMemoria==null)
+   return "ainda não tenho busca na memória ligada aqui 🐰 "
+    +"tenta !busca-local "+tema;
+  java.util.List<String[]>achados=fonteMemoria.buscar(tema,3);
+  // so trecho da pessoa, nao a propria pergunta de agora
+  java.util.List<String[]>dela=new ArrayList<String[]>();
+  for(String[]a:achados)
+   if(a!=null&&a.length>=2&&"U".equals(a[0])
+     &&!Normalizador.canonico(a[1]).equals(t))dela.add(a);
+  if(dela.isEmpty())
+   return "procurei na memória e não achei tu falando de "
+    +tema+" 🐰 me conta de novo que eu guardo.";
+  StringBuilder sb=new StringBuilder("lembro sim 🐰 tu falou:");
+  for(String[]a:dela)
+   sb.append("\n• ").append(BuscaLocal.trecho(a[1],tema,140));
+  return sb.toString();}
+ /** 13.2: antes de opinar/conversar, busca contexto relevante
+  * no FTS5 e aquece tema/relacoes com o que a pessoa ja falou.
+  * So leitura: nao grava nada novo nem ressuscita apagado
+  * (apagado sai do indice na tela de memoria). */
+ public int buscarContextoMemoria(String raw){
+  if(fonteMemoria==null||raw==null||raw.trim().startsWith("!"))return 0;
+  String tema=ehOpiniao(raw)?temaOpiniao(raw):null;
+  if(tema==null||tema.length()==0){
+   for(String w:Normalizador.tokens(raw))
+    if(w.length()>3){tema=w;break;}}
+  if(tema==null||tema.length()==0)return 0;
+  int usados=0;
+  try{
+   for(String[]a:fonteMemoria.buscar(tema,3)){
+    if(a==null||a.length<2||!"U".equals(a[0]))continue;
+    if(Normalizador.canonico(a[1]).equals(Normalizador.canonico(raw)))
+     continue;
+    contextoLongo.observar(a[1]);relacoes.aprender(a[1]);usados++;}}
+  catch(Throwable ignored){}
+  return usados;}
  public String consultaPesquisa(String raw){
   if(ehOpiniao(raw))return null; // opiniao monta, nao pesquisa
   Intencao.Tipo tipo=Intencao.classificar(raw);
@@ -757,8 +978,8 @@ public final class Motor{
   if(candidatas.isEmpty())return null;
   java.util.List<String>vies=new ArrayList<String>(temaEntidadeSessao());
   if(tema!=null&&!vies.contains(tema))vies.add(tema);
-  return Reranking.escolher(candidatas,vies,ultimasDuasRespostas(),
-   blocos,dicionario);}
+  return Reranking.escolher(filtrarConcordancia(candidatas),vies,
+   ultimasDuasRespostas(),blocos,dicionario);}
  /** Depois de aprender o sentido, Markov gera texto com a palavra. */
  public String montarComPalavra(String palavra){
   if(palavra==null||palavra.trim().length()==0)return null;

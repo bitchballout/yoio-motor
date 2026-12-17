@@ -1186,7 +1186,7 @@ public final class TesteMotor{
    "musica",20).contains("musica"),
    "12.3 trecho da busca local mostra o termo");
   // ---- 12.3 OpenNLP POS real (modelo do asset, se no caminho) ----
-  java.io.File assetPos=null;
+  java.io.File assetPos132=null;
   for(String caminho:new String[]{"assets/yoio-pt-pos.bin",
     "yoio-native/assets/yoio-pt-pos.bin",
     System.getProperty("user.home")
@@ -1194,10 +1194,10 @@ public final class TesteMotor{
     (System.getenv("HOME")==null?"":System.getenv("HOME"))
      +"/workspace/repos/yoio-bot/assets/yoio-pt-pos.bin"}){
    java.io.File arq=new java.io.File(caminho);
-   if(arq.exists()){assetPos=arq;break;}}
-  if(assetPos!=null){
+   if(arq.exists()){assetPos132=arq;break;}}
+  if(assetPos132!=null){
    Motor mPos=new Motor();
-   checar(mPos.pos.carregar(new java.io.FileInputStream(assetPos)),
+   checar(mPos.pos.carregar(new java.io.FileInputStream(assetPos132)),
     "12.3 modelo POS portugues carrega no OpenNLP");
    String cmdPos=mPos.responderLocal(
     "!pos eu dormi nada hoje e a musica nova tocou");
@@ -1231,9 +1231,9 @@ public final class TesteMotor{
   checar(mPrePos.memoria.frases().contains("vc dormiu pq tava cansado tb")
    &&mPrePos.memoriaLonga.frases().contains("vc dormiu pq tava cansado tb"),
    "12.4 memoria guarda entrada ORIGINAL, normalizacao e so analise");
-  if(assetPos!=null){
+  if(assetPos132!=null){
    Motor mPos2=new Motor();
-   mPos2.pos.carregar(new java.io.FileInputStream(assetPos));
+   mPos2.pos.carregar(new java.io.FileInputStream(assetPos132));
    String cmdPrePos=mPos2.responderLocal(
     "!pos vc dormiu pq tava cansado tb");
    System.out.println("12.4 !pos normalizado:\n"+cmdPrePos);
@@ -1248,14 +1248,14 @@ public final class TesteMotor{
     &&cmdPrePos2.contains("vc -> você = PRON"),
     "12.4 !pos agr/hj/vc etiquetam certo");}
   // ---- 12.4 tela "o que eu lembro de tu": listar/apagar/limpar ----
-  Motor mMem=new Motor();
-  mMem.aprenderFrase("meu nome e Pedroca");
-  mMem.aprenderFrase("gosto de hyperpop");
-  mMem.aprenderFrase("moro em Sao Paulo");
-  mMem.aprenderFrase("vc dormiu pq tava cansado tb");
-  mMem.memoria.ensinar("kawaii","fofo em japones");
+  Motor mMem132=new Motor();
+  mMem132.aprenderFrase("meu nome e Pedroca");
+  mMem132.aprenderFrase("gosto de hyperpop");
+  mMem132.aprenderFrase("moro em Sao Paulo");
+  mMem132.aprenderFrase("vc dormiu pq tava cansado tb");
+  mMem132.memoria.ensinar("kawaii","fofo em japones");
   java.util.List<MemoriaVisivel.Item> itensMem=
-   MemoriaVisivel.listar(mMem,"Pedroca",30);
+   MemoriaVisivel.listar(mMem132,"Pedroca",30);
   boolean temNome=false,temGosto=false,temFrase=false,temEnsinado=false;
   MemoriaVisivel.Item itemGosto=null,itemFrase=null;
   for(MemoriaVisivel.Item it:itensMem){
@@ -1267,20 +1267,20 @@ public final class TesteMotor{
     temFrase=true;itemFrase=it;}}
   checar(temNome&&temGosto&&temEnsinado&&temFrase,
    "12.4 tela de memoria lista nome/gosto/ensinado/frase reais");
-  checar(itemGosto!=null&&MemoriaVisivel.apagar(mMem,itemGosto)
-   &&mMem.memoriaLonga.gostos().isEmpty()
-   &&mMem.gostos().isEmpty(),
+  checar(itemGosto!=null&&MemoriaVisivel.apagar(mMem132,itemGosto)
+   &&mMem132.memoriaLonga.gostos().isEmpty()
+   &&mMem132.gostos().isEmpty(),
    "12.4 apagar gosto tira da memoria longa e da sessao");
-  checar(itemFrase!=null&&MemoriaVisivel.apagar(mMem,itemFrase)
-   &&!mMem.memoria.frases().contains("vc dormiu pq tava cansado tb")
-   &&!mMem.memoriaLonga.frases().contains("vc dormiu pq tava cansado tb"),
+  checar(itemFrase!=null&&MemoriaVisivel.apagar(mMem132,itemFrase)
+   &&!mMem132.memoria.frases().contains("vc dormiu pq tava cansado tb")
+   &&!mMem132.memoriaLonga.frases().contains("vc dormiu pq tava cansado tb"),
    "12.4 apagar frase tira das duas memorias");
-  MemoriaVisivel.limparTudo(mMem);
-  checar(mMem.memoriaLonga.total()==0&&mMem.memoria.frases().isEmpty()
-   &&mMem.memoria.ensinados().isEmpty()
-   &&mMem.montador.tamanhoCorpus()==0,
+  MemoriaVisivel.limparTudo(mMem132);
+  checar(mMem132.memoriaLonga.total()==0&&mMem132.memoria.frases().isEmpty()
+   &&mMem132.memoria.ensinados().isEmpty()
+   &&mMem132.montador.tamanhoCorpus()==0,
    "12.4 limpar tudo zera memoria, ensinados e corpus");
-  checar(!MemoriaVisivel.apagar(mMem,new MemoriaVisivel.Item(
+  checar(!MemoriaVisivel.apagar(mMem132,new MemoriaVisivel.Item(
     MemoriaVisivel.Tipo.NOME,"nome","Pedroca","conta:nome")),
    "12.4 nome nao apaga pelo motor (conta fica, app trata)");
   // ---- 12.5 pessoa normal: opiniao, acolhimento, anti-eco ----
@@ -1333,9 +1333,12 @@ public final class TesteMotor{
    "12.5 nao ecoa a pergunta anterior como resposta");
   Motor mEco2=new Motor();
   mEco2.aprenderPar("o que você faz?","o que você faz?");
-  checar(mEco2.qna.tamanho()==0
-   &&mEco2.responderLocal("você é uma IA?")==null,
-   "12.5 pergunta aprendida nao vira resposta no QnA");
+  String eco2=mEco2.responderLocal("você é uma IA?");
+  checar(mEco2.qna.tamanho()==0&&eco2!=null
+   &&Normalizador.canonico(eco2).contains("regras")
+   &&!Normalizador.canonico(eco2)
+     .equals(Normalizador.canonico("o que você faz?")),
+   "12.5/13.2 pergunta aprendida nao vira resposta; identidade responde");
   checar(mEco.ehEco("o que você faz?","você é uma IA?")
    &&!mEco.ehEco("sou um bot de regras","você é uma IA?"),
    "12.5 ehEco separa pergunta de resposta de verdade");
@@ -1461,6 +1464,64 @@ public final class TesteMotor{
    "13.1 !modelo max troca, id persiste, memoria fica");
   checar(!troca.contains("vei")&&!mModelo.responderLocal("!modelo leve").contains("vei"),
    "13.1 fala da variante sem vei");
+  // ---- 13.2: bem-te-vi-1 em preparo (sem lancar/renomear) ----
+  Bateria50.Resultado bateria=Bateria50.rodar();
+  for(String linha:bateria.linhas)System.out.println("bateria "+linha);
+  System.out.println("13.2 bateria pessoa normal: "+bateria.placar());
+  checar(bateria.total==50&&bateria.passaram>=45,
+   "13.2 bateria 50 frases >=45/50 (placar "+bateria.placar()+")");
+  // POS alimenta blocos no caminho principal + concordancia gate
+  Motor mPos132=new Motor();
+  java.io.File assetPos132b=new java.io.File(
+   (System.getenv("HOME")==null?"":System.getenv("HOME"))
+   +"/workspace/android-build/yoio-native/assets/yoio-pt-pos.bin");
+  if(assetPos132b.exists()){
+   try{mPos132.pos.carregar(new java.io.FileInputStream(assetPos132b));}
+   catch(Throwable ignored){}
+   Blocos.Quadro qPos=mPos132.analisarComPos(
+    "vc blorpou pq tava cansado tb","conversa",null,null);
+   boolean temPos=false;
+   for(Blocos.Bloco b:qPos.palavras)if("pos".equals(b.origem))temPos=true;
+   System.out.println("13.2 blocos com POS: "+qPos.descrever());
+   checar(mPos132.pos.pronto()&&temPos
+    &&qPos.palavras.get(0).classe==Blocos.Classe.SUJEITO,
+    "13.2 POS pre-POS alimenta blocos (vc=sujeito)");}
+  java.util.List<String>filtradas=new Motor().filtrarConcordancia(
+   java.util.Arrays.asList("eles dorme cedo","eles dormem cedo"));
+  checar(filtradas.size()==1&&filtradas.get(0).contains("dormem"),
+   "13.2 concordancia filtra grotesca antes do reranking");
+  // opiniao PCFG: estrutura sorteada, coerente, com relacao
+  Motor mPcfg=new Motor();
+  mPcfg.aprenderFrase("cafe me ajuda a acordar de manha");
+  String opPcfg=mPcfg.montarOpiniao("voce gosta de cafe?");
+  System.out.println("13.2 opiniao PCFG: "+opPcfg);
+  checar(opPcfg!=null&&Normalizador.canonico(opPcfg).contains("cafe")
+   &&(Normalizador.canonico(opPcfg).contains("bom")
+     ||Normalizador.canonico(opPcfg).contains("ruim")),
+   "13.2 opiniao sorteia estrutura PCFG coerente");
+  checar(GramaticaPCFG.PRODUCOES_OPINIAO.length==4,
+   "13.2 PCFG de opiniao tem producoes proprias");
+  // memoria FTS5 como contexto + pergunta de memoria
+  Motor mMem132b=new Motor();
+  final java.util.List<String[]>idxMem=new java.util.ArrayList<String[]>();
+  idxMem.add(new String[]{"U","cafe me ajuda a acordar de manha"});
+  mMem132b.definirFonteMemoria(new BuscaLocal.Fonte(){
+   public java.util.List<String[]>buscar(String termo,int max){
+    java.util.List<String[]>out=new java.util.ArrayList<String[]>();
+    for(String[]a:idxMem)
+     if(Normalizador.canonico(a[1])
+       .contains(Normalizador.canonico(termo).split(" ")[0]))out.add(a);
+    return out;}});
+  String respMem=mMem132b.responderLocal("o que eu falei sobre cafe?");
+  System.out.println("13.2 memoria: "+respMem);
+  checar(respMem!=null&&respMem.contains("acordar"),
+   "13.2 pergunta de memoria busca no indice e cita trecho real");
+  checar(mMem132b.buscarContextoMemoria("voce gosta de cafe?")>=1,
+   "13.2 contexto FTS5 aquece tema antes de opinar");
+  checar(new Motor().responderLocal("voce e uma ia?")!=null
+   &&new Motor().responderLocal("o que voce faz?")!=null
+   &&new Motor().responderLocal("me machuquei")!=null,
+   "13.2 identidade/dor no caminho principal do motor");
   // asset real do dicionario gigante na Trie (se estiver no caminho)
   java.io.File assetPalavras=null;
   for(String caminho:new String[]{"assets/palavras-ptbr.txt.gz",

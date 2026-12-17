@@ -1,4 +1,4 @@
-# yoio-motor · YIO-2
+# yoio-motor · YIO-3
 
 Motor de regras do yoio. Sem IA, sem LLM.
 
@@ -35,3 +35,12 @@ anti-eco (pergunta aprendida não vira resposta; pergunta não
 entra no corpus de montagem/busca). Saudação chama pelo nome.
 Teste: `javac -cp libs/opennlp-pos-1.9.4.jar:libs/jsoup-1.18.3.jar`
 nos fontes de `codigo/` e rodar `TesteMotor` com os jars no classpath.
+
+13.2: preparo do bem-te-vi-1 (sem lançar/renomear; público segue
+Yoio 3.0 Hummingbird). `Bateria50` fixa 50 frases de pessoa normal
+(placar harness 49–50/50, meta ≥45/50), `Motor.analisarComPos`
+liga POS+pré-POS aos Blocos no caminho principal,
+`filtrarConcordancia` barra candidata grotesca antes do reranking,
+opinião sorteia estrutura PCFG (`PRODUCOES_OPINIAO`) e a memória
+FTS5 (`BuscaLocal.Fonte`) responde “o que eu falei sobre X” com
+trecho real e aquece contexto. TesteMotor: 360 checks.

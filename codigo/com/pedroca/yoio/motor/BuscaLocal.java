@@ -7,6 +7,12 @@ import java.util.*;
  * <termo> acha onde ja falaram disso, sem internet.
  * H2 nao entrou: SQLite ja vem no Android, sem jar extra. */
 public final class BuscaLocal{
+ /** 13.2: fonte de memoria buscavel. No aparelho e o BancoLocal
+  * (SQLite FTS5/FTS4/LIKE); no harness, um indice simples. Cada
+  * item e {autor, texto}. Apagar na tela de memoria tira do
+  * indice, entao o que foi apagado nao volta como contexto. */
+ public interface Fonte{
+  java.util.List<String[]>buscar(String termo,int max);}
  public static final String SQL_DOCS=
   "CREATE TABLE IF NOT EXISTS docs("
   +"id INTEGER PRIMARY KEY AUTOINCREMENT, chat_id INTEGER,"

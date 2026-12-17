@@ -22,6 +22,7 @@ public final class DicionarioDados{
    {"gag","chocado, sem palavras","girias"},
    {"divo","pessoa estilosa e confiante","girias"},
    {"euem","resposta seca de estranhamento","girias"},
+   {"saudade","falta que alguem ou algum lugar faz, vontade de rever","emocoes"},
    {"nostálgico","com saudade do passado","emocoes"},
    {"melancólico","triste e reflexivo","emocoes"},
    {"eufórico","muito animado","emocoes"},
