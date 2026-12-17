@@ -228,7 +228,7 @@ public final class Montador{
    for(String w:alvo)if(freq.containsKey(w))conhece=true;
    if(!conhece)return null;} // tema nunca aprendido: pesquisar antes
   String melhor=null;double melhorNota=-1e9;
-  for(int tentativa=0;tentativa<120;tentativa++){
+  for(int tentativa=0;tentativa<48;tentativa++){ // 13.3 corpus maior, menos tentativas
    List<String>c=candidato(alvo,palavras);
    if(c==null||c.size()!=palavras)continue;
    if(pendurada(c.get(c.size()-1))||ehCopia(c))continue;
@@ -243,7 +243,7 @@ public final class Montador{
    if(obrigatorias!=null&&!c.containsAll(obrigatorias))continue;
    double nota=pontuar(c,alvo,nov,temaPalavras);
    if(nota>melhorNota){melhorNota=nota;melhor=texto;}
-   if((tentativa>=24&&melhorNota>8.5)||(tentativa>=12&&melhorNota>11))break;} // ja montou bem: nao gasta tempo
+   if((tentativa>=16&&melhorNota>8.5)||(tentativa>=8&&melhorNota>11))break;} // ja montou bem: nao gasta tempo
   // Sem juncao nova nao houve montagem, so recorte: recusa.
   if(melhor==null||juncoes(melhor)==0)return null;
   return melhor;}

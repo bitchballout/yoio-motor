@@ -27,7 +27,36 @@ public final class Relacoes{
   ligar("celular","mexer",4);ligar("internet","pesquisar",4);
   ligar("cansaco","descansar",5);ligar("tristeza","conversar",4);
   ligar("amizade","conversar",4);ligar("sonho","dormir",4);
-  ligar("trabalho","trabalhar",4);ligar("escola","estudar",4);}
+  ligar("trabalho","trabalhar",4);ligar("escola","estudar",4);
+  // 13.3 treino: grafo do dia a dia ampliado (tema -> verbo/ideia)
+  ligar("mar","nadar",5);ligar("mar","olhar",4);
+  ligar("praia","nadar",5);ligar("praia","passear",4);
+  ligar("chuva","refrescar",4);ligar("sol","brilhar",4);
+  ligar("estudar","aprender",5);ligar("estudar","revisar",4);
+  ligar("ler","aprender",4);ligar("escrever","contar",4);
+  ligar("historia","contar",5);ligar("historia","lembrar",4);
+  ligar("poema","escrever",5);ligar("cantar","dancar",4);
+  ligar("dancar","cantar",4);ligar("comer","cozinhar",4);
+  ligar("cozinhar","comer",5);ligar("beber","refrescar",3);
+  ligar("dormir","descansar",5);ligar("acordar","levantar",4);
+  ligar("descansar","dormir",4);ligar("conversar","ouvir",4);
+  ligar("ouvir","conversar",4);ligar("rir","conversar",4);
+  ligar("saudade","lembrar",5);ligar("lembranca","lembrar",4);
+  ligar("amigo","conversar",5);ligar("familia","conversar",4);
+  ligar("casa","descansar",4);ligar("quarto","dormir",4);
+  ligar("rua","passear",4);ligar("passear","andar",4);
+  ligar("andar","pensar",4);ligar("pensar","criar",4);
+  ligar("criar","inventar",4);ligar("desenhar","criar",5);
+  ligar("foto","lembrar",4);ligar("video","assistir",5);
+  ligar("serie","assistir",5);ligar("anime","assistir",5);
+  ligar("futebol","jogar",5);ligar("bola","jogar",4);
+  ligar("dinheiro","guardar",4);ligar("tempo","passar",4);
+  ligar("manha","acordar",5);ligar("noite","dormir",5);
+  ligar("tarde","passear",3);ligar("semana","organizar",3);
+  ligar("plano","organizar",4);ligar("tarefa","terminar",4);
+  ligar("dor","descansar",4);ligar("cabeca","pensar",4);
+  ligar("coracao","sentir",4);ligar("alegria","rir",5);
+  ligar("medo","conversar",3);ligar("vergonha","conversar",3);}
  public void ligar(String a,String b,int peso){
   if(a==null||b==null||a.equals(b))return;
   Map<String,Integer>m=grafo.get(a);

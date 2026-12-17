@@ -36,6 +36,15 @@ entra no corpus de montagem/busca). Saudação chama pelo nome.
 Teste: `javac -cp libs/opennlp-pos-1.9.4.jar:libs/jsoup-1.18.3.jar`
 nos fontes de `codigo/` e rodar `TesteMotor` com os jars no classpath.
 
+13.3: treino do motor. `Treino` traz corpus limpo de 128 frases
+do dia a dia (809 palavras, escritas/curadas, sem texto protegido)
+pro Montador/Markov/bidirecional/Relacoes/Blocos/HMM (subconjunto
++ gíria pré-POS), relações-semente ampliadas (mar→nadar,
+estudar→aprender; 324 temas com relação após treino) e coerência
+nova (`fraseMontadaCoerente`+`tocaRelacao`, opinião ≤12 palavras/
+≤2 verbos). Bateria50: 49/50 no harness. TesteMotor: 368 checks.
+`!treino` mostra os números no chat.
+
 13.2: preparo do bem-te-vi-1 (sem lançar/renomear; público segue
 Yoio 3.0 Hummingbird). `Bateria50` fixa 50 frases de pessoa normal
 (placar harness 49–50/50, meta ≥45/50), `Motor.analisarComPos`

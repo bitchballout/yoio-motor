@@ -161,6 +161,14 @@ public final class Motor{
    definirVariante(nova);
    return "pronto, agora tô no "+nova.nome+" 🐰 "+nova.descricao
     +". Memória e conta continuam as mesmas.";}
+  if(t0.equals("treino")){ // 13.3 numeros reais do treino
+   int novas=Treino.aplicar(this);
+   return "treino do motor (regras, sem IA): "+Treino.totalFrases()
+    +" frases do dia a dia, "+Treino.totalPalavras()
+    +" palavras, "+relacoes.tamanho()+" temas com relacao, corpus com "
+    +montador.tamanhoCorpus()+" frases"
+    +(novas>0?" (+"+novas+" agora)":"")
+    +". Isso alimenta a montagem, nao e resposta pronta.";}
   if(t0.startsWith("variantes")){ // canonico tira o "!": !variantes cafe
    String tema=raw.replaceFirst("(?i)^!?variantes\\s+(de\\s+)?","").trim();
    if(tema.length()==0)tema="cafe";
@@ -386,8 +394,41 @@ public final class Motor{
    if(turno.startsWith("u: ")
      &&cc.equals(Normalizador.canonico(turno.substring(3))))return true;
   return false;}
+ /** 13.3: frase montada so passa se encaixar inteira no tabu,
+  * tiver verbo e nao trazer bloco desconhecido (era assim que
+  * "Cafe me ajuda a surpresa monta resposta seca." passava). */
+ public boolean fraseMontadaCoerente(String frase){
+  if(frase==null)return false;
+  java.util.List<String>w=Montador.palavras(frase);
+  if(w.size()<5||terminaPendente(w))return false;
+  Blocos.Quadro q=analisarComPos(frase,"conversa",null,null);
+  boolean temVerbo=false;int verbos=0;
+  for(Blocos.Bloco b:q.palavras){
+   if(b.classe==Blocos.Classe.VERBO){temVerbo=true;verbos++;}
+   if(b.classe==Blocos.Classe.DESCONHECIDA)return false;}
+  return temVerbo&&verbos<=2&&q.concordanciaOk()
+   &&q.encaixesOk()==q.encaixesTotal();}
+ /** 13.3: texto sobre tema tem que tocar numa relacao forte
+  * dele (cafe->acordar/ajuda), senao e salada com o tema no meio. */
+ public boolean tocaRelacao(String texto,String tema){
+  if(texto==null||tema==null)return false;
+  String ct=Normalizador.canonico(texto);
+  java.util.List<String>rels=relacoes.descobrir(tema);
+  for(int i=0;i<rels.size()&&i<6;i++)
+   if(ct.contains(rels.get(i)))return true;
+  return ct.contains("ajuda")||ct.contains("combina")
+   ||ct.contains("guarda");}
+ /** 13.3: cada frase da historia passa no mesmo filtro. */
+ public boolean historiaCoerente(String hist){
+  if(hist==null)return false;
+  int boas=0,total=0;
+  for(String f:hist.split("\\.")){
+   if(f.trim().length()==0)continue;total++;
+   if(fraseMontadaCoerente(f.trim()))boas++;}
+  return total>=2&&boas==total;}
  /** Pedido de montar (poema/texto/frase): gera, nunca resposta pronta. */
  public String montarPedido(String raw){
+  Treino.aplicar(this); // 13.3 corpus treinado sustenta a montagem
   String t=Normalizador.canonico(raw);
   boolean pede=t.startsWith("faz ")||t.startsWith("monta ")||t.startsWith("escreve ")
    ||t.startsWith("cria ")||t.contains("monta um")||t.contains("faz um")
@@ -406,7 +447,8 @@ public final class Motor{
    tema=assunto!=null&&assunto.length()>0?assunto:(gostos.isEmpty()?null:gostos.get(0));}
   if(t.contains("poema")||t.contains("verso")){
    String poema=montarPoema(tema);
-   if(poema!=null)return poema;
+   if(poema!=null&&tema!=null&&tocaRelacao(poema,tema)
+     &&poema.split("\\n").length>=3)return poema;
    // corpus fraco: verso montado das variantes PCFG/relacao
    java.util.List<String>vs=tema==null?new ArrayList<String>()
     :variantesDe(tema,3);
@@ -419,7 +461,12 @@ public final class Motor{
    return verso==null?null:verso+"\n"+montarTexto(tema,7);}
   if(t.contains("historia")||t.contains("conto")){
    String hist=montarHistoria(tema);
-   if(hist!=null&&(tema==null||Normalizador.canonico(hist)
+   // 13.3: historia fraca (1 frase curta, ex. "Mar faz com
+   // historia.") nao passa — variantes PCFG/relacao assumem.
+   if(hist!=null&&hist.split("\\.").length>=2
+     &&Normalizador.tokens(hist).size()>=10
+     &&tocaRelacao(hist,tema)&&historiaCoerente(hist)
+     &&(tema==null||Normalizador.canonico(hist)
      .contains(Normalizador.canonico(tema).split(" ")[0])))return hist;
    java.util.List<String>vs=tema==null?new ArrayList<String>()
     :variantesDe(tema,3);
@@ -428,6 +475,14 @@ public final class Motor{
     for(String v:vs){if(sb.length()>0)sb.append(' ');
      sb.append(Character.toUpperCase(v.charAt(0)))
       .append(v.substring(1)).append('.');}
+    return sb.toString();}
+   java.util.List<String>vars=tema==null?new ArrayList<String>()
+    :montarVariacoes(tema,12,variante.frasesHistoria);
+   if(vars.size()>=2){
+    StringBuilder sb=new StringBuilder();
+    for(String f:vars){if(sb.length()>0)sb.append(' ');
+     sb.append(Character.toUpperCase(f.charAt(0)))
+      .append(f.substring(1)).append('.');}
     return sb.toString();}
    String txt=montarTexto(tema,12);
    if(txt!=null&&Normalizador.canonico(txt)
@@ -443,7 +498,21 @@ public final class Motor{
    java.util.regex.Matcher m=java.util.regex.Pattern.compile("(\\d+)\\s*palavras").matcher(t);
    if(m.find())n=Integer.parseInt(m.group(1));
    if(t.contains("frase")&&!t.contains("palavras"))n=8;
-   return montarTexto(tema,n);}
+   String montada=montarTexto(tema,n);
+   if(t.contains("palavras"))return montada; // contagem exata manda
+   // 13.3: frase montada torta/sem tema nao vai — variante da
+   // ideia (relacao+PCFG) e coerente por construcao.
+   if(montada!=null&&tema!=null
+     &&Normalizador.canonico(montada).contains(
+       Normalizador.canonico(tema).split(" ")[0])
+     &&fraseMontadaCoerente(montada)
+     &&tocaRelacao(montada,tema))return montada;
+   java.util.List<String>vs=tema==null?new ArrayList<String>()
+    :variantesDe(tema,1);
+   if(!vs.isEmpty()){
+    String v=vs.get(0);
+    return Character.toUpperCase(v.charAt(0))+v.substring(1)+".";}
+   return montada;}
   return null;}
  /** Pesquisa cortando palavras: fonte vira corpus pra montar depois. */
  public int aprenderPesquisa(String texto){
@@ -587,6 +656,7 @@ public final class Motor{
  /** Dicionario vira corpus (palavra+significado): opiniao monta
   * mesmo sem conversa/pesquisa antes. Idempotente: aprender dedupa. */
  public void semearDicionario(){
+  Treino.aplicar(this); // 13.3 corpus limpo do dia a dia
   for(String palavra:dicionario.palavras()){
    Dicionario.Verbete v=dicionario.buscar(palavra);
    if(v==null)continue;
@@ -652,6 +722,7 @@ public final class Motor{
       if(!opiniaoCoerente(g,tema,avaliacao))continue;
       aplicarViesSessao();
       double notaCandidato=montador.fluencia(g)*2.0+montador.novidade(g)
+       -Math.max(0,Montador.palavras(g).size()-8)*0.35
        +montador.juncoes(g)*0.2+(avaliacao.equals("bom")?nota:-nota)
        +Reranking.pontuar(g,temaEntidadeSessao(),ultimasDuasRespostas(),
          blocos,dicionario);
@@ -684,7 +755,7 @@ public final class Motor{
  public boolean opiniaoCoerente(String g,String tema,String avaliacao){
   if(g==null||tema==null)return false;
   java.util.List<String>w=Montador.palavras(g);
-  if(w.size()<4||w.size()>variante.tetoPalavras+2)return false;
+  if(w.size()<4||w.size()>12)return false; // 13.3 opiniao curta e coerente
   java.util.Set<String>palavras=new java.util.HashSet<String>(w);
   boolean temTema=false;
   for(String tw:Montador.palavras(tema))
@@ -705,10 +776,10 @@ public final class Motor{
     if(qw.length()>3&&!doTema.contains(qw)&&palavras.contains(qw)
       &&!qw.equals(avaliacao))return false;
   Blocos.Quadro q=analisarComPos(g,"opiniao",null,null);
-  boolean temVerbo=false;
+  boolean temVerbo=false;int verbos=0;
   java.util.Set<String>radicais=new java.util.HashSet<String>();
   for(Blocos.Bloco b:q.palavras){
-   if(b.classe==Blocos.Classe.VERBO)temVerbo=true;
+   if(b.classe==Blocos.Classe.VERBO){temVerbo=true;verbos++;}
    if(b.classe==Blocos.Classe.DESCONHECIDA)return false;
    // ligacao de verdade e palavra de ligacao; "mail"/"gruda"
    // caindo em ligacao e sinal de frase torta montada
@@ -722,7 +793,7 @@ public final class Motor{
    // radical de conteudo repetido ("guardada ... guardado")
    if(b.palavra.length()>3&&!radicais.add(Radical.radical(b.palavra)))
     return false;}
-  if(!temVerbo)return false;
+  if(!temVerbo||verbos>2)return false; // 13.3 verbo demais = salada
   if(!q.concordanciaOk())return false;
   if(terminaPendente(w))return false;
   return q.encaixesOk()==q.encaixesTotal();}

@@ -1522,6 +1522,45 @@ public final class TesteMotor{
    &&new Motor().responderLocal("o que voce faz?")!=null
    &&new Motor().responderLocal("me machuquei")!=null,
    "13.2 identidade/dor no caminho principal do motor");
+  // ---- 13.3: treino do motor (corpus limpo + relacoes) ----
+  Motor mTreino=new Motor();
+  int corpusAntes=mTreino.montador.tamanhoCorpus();
+  int novasTreino=Treino.aplicar(mTreino);
+  System.out.println("13.3 treino: "+Treino.totalFrases()+" frases, "
+   +Treino.totalPalavras()+" palavras, corpus "+corpusAntes
+   +"->"+mTreino.montador.tamanhoCorpus()+" (+"+novasTreino
+   +"), relacoes temas="+mTreino.relacoes.tamanho());
+  checar(Treino.totalFrases()>=100&&novasTreino>=100
+   &&Treino.aplicar(mTreino)==0,
+   "13.3 treino entra uma vez so (idempotente)");
+  checar("nadar".equals(mTreino.relacoes.descobrir("mar").get(0))
+   &&"acordar".equals(mTreino.relacoes.descobrir("cafe").get(0))
+   &&"aprender".equals(mTreino.relacoes.descobrir("estudar").get(0)),
+   "13.3 relacoes treinadas: mar->nadar cafe->acordar estudar->aprender");
+  String fraseCafe133=mTreino.responderLocal("monta uma frase sobre cafe");
+  String histMar133=mTreino.responderLocal("me conta uma historia sobre o mar");
+  String opEstudar133=mTreino.responderLocal("voce acha que estudar e bom?");
+  System.out.println("13.3 frase cafe: "+fraseCafe133);
+  System.out.println("13.3 historia mar: "+histMar133);
+  System.out.println("13.3 opiniao estudar: "+opEstudar133);
+  checar(fraseCafe133!=null&&fraseCafe133.contains("cafe")
+   &&mTreino.tocaRelacao(fraseCafe133,"cafe"),
+   "13.3 frase sobre cafe coerente e com relacao");
+  checar(histMar133!=null&&histMar133.contains("mar")
+   &&histMar133.split("\\.").length>=3,
+   "13.3 historia do mar em frases coerentes");
+  checar(opEstudar133!=null
+   &&Normalizador.canonico(opEstudar133).contains("bom")
+   &&!Normalizador.canonico(opEstudar133).contains("ruim"),
+   "13.3 opiniao estudar nao sai ruim depois do treino");
+  checar(mTreino.responderLocal("!treino").contains("frases do dia a dia"),
+   "13.3 !treino mostra numeros reais");
+  checar(mTreino.hmm.frasesTreinadas()>=30,
+   "13.3 HMM treinado com corpus + giria pre-POS");
+  Bateria50.Resultado bateria133=Bateria50.rodar();
+  System.out.println("13.3 bateria pessoa normal: "+bateria133.placar());
+  checar(bateria133.passaram>=45,
+   "13.3 bateria continua >=45/50 ("+bateria133.placar()+")");
   // asset real do dicionario gigante na Trie (se estiver no caminho)
   java.io.File assetPalavras=null;
   for(String caminho:new String[]{"assets/palavras-ptbr.txt.gz",

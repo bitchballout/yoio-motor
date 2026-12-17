@@ -10,6 +10,8 @@ package com.pedroca.yoio.motor;
  *  - Normal: o equilibrio de sempre (padrao de quem ja usa).
  *  - Max:    muitas candidatas, PCFG/variantes mais exploradas,
  *            contexto mais fundo, frase mais elaborada, mais lento.
+ * 13.3: rodadas de opiniao reduzidas (corpus treinado maior
+ * deixava opiniao em ~9s no harness; meta e responder rapido).
  * Trocar de variante nao apaga memoria nem conta: so muda os
  * parametros de montagem. Sem IA nas tres: regra + Markov.
  */
@@ -51,12 +53,12 @@ public final class VarianteModelo{
   120000L,30L*60*1000,30000L);
  public static final VarianteModelo NORMAL=new VarianteModelo(
   "normal","Normal","o equilíbrio de sempre",
-  5,10,new int[]{12,11,13,10,14},3,5,3,16,
+  5,3,new int[]{10,9,11},3,5,3,16,
   Autonomia.SILENCIO_MS,Autonomia.COOLDOWN_MS,
   Autonomia.MONOLOGO_INTERVALO_MS);
  public static final VarianteModelo MAX=new VarianteModelo(
   "max","Max","pensa mais antes de falar, frase mais elaborada",
-  12,24,new int[]{14,15,13,16,12},8,8,5,20,
+  12,8,new int[]{12,11,13,10},8,8,5,20,
   25000L,5L*60*1000,8000L);
  public static final VarianteModelo[] TODAS={LEVE,NORMAL,MAX};
 
