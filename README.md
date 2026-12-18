@@ -45,6 +45,15 @@ nova (`fraseMontadaCoerente`+`tocaRelacao`, opinião ≤12 palavras/
 ≤2 verbos). Bateria50: 49/50 no harness. TesteMotor: 368 checks.
 `!treino` mostra os números no chat.
 
+13.5-13.7: negação seca de pedido externo (`Maos`): comprar,
+usar conta dos outros, controlar loja, pagar, reservar,
+mandar mensagem etc. leva "não. você tem mão pra isso.", em
+qualquer língua suportada. 13.7 expandiu a detecção pra
+combinatória verbo × objeto/serviço × forma nas 6 línguas
+latinas: 84.904 combinações (`Maos.variantesCobertas()`),
+amostra 120/120 negando e 39/39 frases normais sem negar.
+Bateria50: 50/50. TesteMotor: 387 checks.
+
 13.2: preparo do bem-te-vi-1 (sem lançar/renomear; público segue
 Yoio 3.0 Hummingbird). `Bateria50` fixa 50 frases de pessoa normal
 (placar harness 49–50/50, meta ≥45/50), `Motor.analisarComPos`

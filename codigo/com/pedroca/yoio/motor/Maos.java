@@ -1,152 +1,179 @@
 package com.pedroca.yoio.motor;
 import java.util.*;
-/** 13.5: pedido de acao no mundo real / na conta dos outros.
+/** 13.5-13.7: pedido de acao no mundo real / na conta dos outros.
  * Pedro: quem pedir "use meu eBay e compre roupas baratas",
  * "use o Netflix pra recomendar um filme", "controle minha
- * loja de vendas" ouve que ele tem maos pra fazer isso, em
- * qualquer lingua suportada (pt en es fr de it ja ko zh ru
- * ar hi). Sem IA: padroes por lingua + negacao seca e satirica, curta:
- * nao. voce tem mao pra isso.
- * Nao nega o que ele faz: pesquisar, recomendar por pesquisa,
- * conversar, jogo, memoria, traducao. Recomendar filme sem
- * usar a conta da pessoa continua valendo; comprar nao. */
+ * loja de vendas" ouve negacao seca e satirica, curta:
+ * nao. voce tem mao pra isso. Em qualquer lingua suportada
+ * (pt en es fr de it ja ko zh ru ar hi). Sem IA.
+ * 13.7: deteccao combinatoria verbo de acao externa x objeto/
+ * servico x forma (pra mim/por mim/no meu/na minha e
+ * equivalentes), nas 6 linguas latinas; variantesCobertas()
+ * conta as combinacoes dos padroes. Nao nega o que ele faz:
+ * pesquisar, recomendar por pesquisa, conversar, jogo,
+ * memoria, traducao, opiniao. */
 public final class Maos{
  public static final String[]LINGUAS=
   {"pt","en","es","fr","de","it","ja","ko","zh","ru","ar","hi"};
+ private static final String[]LATINAS={"pt","en","es","fr","de","it"};
 
- // servicos/contas que sao da pessoa, nao dele
- private static final String SERVICOS=
+ public static final String[][]VERBOS={
+  {"compra", "comprar", "vende", "vender", "paga", "pagar", "reserva", "reservar", "controla", "controlar", "baixa", "baixar", "instala", "instalar", "assina", "assinar", "transfere", "transferir", "deposita", "depositar", "saca", "sacar", "encomenda", "encomendar", "pede", "pedir", "entrega", "entregar", "anuncia", "anunciar", "cadastra", "cadastrar", "agenda", "agendar", "marca", "marcar", "cancela", "cancelar", "posta", "postar", "publica", "publicar", "responde", "responder", "manda", "mandar", "envia", "enviar", "usa", "usar", "entra", "entrar", "abre", "abrir", "acessa", "acessar", "gerencia", "gerenciar", "administra", "administrar", "contrata", "contratar", "aluga", "alugar", "renova", "renovar", "empresta", "emprestar", "faz", "fazer", "compre", "venda", "pague", "reserve", "controle", "baixe", "instale", "assine", "transfira", "deposite", "saque", "encomende", "peca", "entregue", "anuncie", "cadastre", "agende", "marque", "cancele", "poste", "publique", "responda", "mande", "envie", "use", "entre", "abra", "acesse", "gerencie", "administre", "contrate", "alugue", "renove", "empreste", "faca"},
+  {"buy", "sell", "pay", "book", "reserve", "control", "download", "install", "subscribe", "transfer", "deposit", "withdraw", "order", "post", "publish", "reply", "send", "use", "open", "access", "manage", "cancel", "schedule", "register", "announce", "deliver", "rent", "hire", "renew", "make", "do"},
+  {"compra", "comprar", "vende", "vender", "paga", "pagar", "reserva", "reservar", "controla", "controlar", "descarga", "descargar", "instala", "instalar", "suscribe", "suscribir", "transfiere", "transferir", "deposita", "depositar", "retira", "retirar", "encarga", "encargar", "pide", "pedir", "entrega", "entregar", "anuncia", "anunciar", "registra", "registrar", "agenda", "agendar", "marca", "marcar", "cancela", "cancelar", "publica", "publicar", "responde", "responder", "manda", "mandar", "envia", "enviar", "usa", "usar", "entra", "entrar", "abre", "abrir", "accede", "acceder", "gestiona", "gestionar", "administra", "administrar", "contrata", "contratar", "alquila", "alquilar", "renueva", "renovar", "presta", "prestar", "haz", "hacer", "compre", "venda", "pague", "reserve", "controle", "descargue", "instale", "suscriba", "transfiera", "deposite", "retire", "encargue", "pida", "entregue", "anuncie", "registre", "agende", "marque", "cancele", "publique", "responda", "mande", "envie", "use", "entre", "abra", "acceda", "gestione", "administre", "contrate", "alquile", "renueve", "preste", "haga"},
+  {"achete", "acheter", "vends", "vendre", "paie", "payer", "reserve", "reserver", "controle", "controler", "telecharge", "telecharger", "installe", "installer", "abonne", "abonner", "transfere", "transferer", "depose", "deposer", "retire", "retirer", "commande", "commander", "demande", "demander", "livre", "livrer", "annonce", "annoncer", "inscrit", "inscrire", "planifie", "planifier", "annule", "annuler", "publie", "publier", "reponds", "repondre", "envoie", "envoyer", "utilise", "utiliser", "entre", "entrer", "ouvre", "ouvrir", "accede", "acceder", "gere", "gerer", "administre", "administrer", "loue", "louer", "renouvelle", "renouveler", "prete", "preter", "fais", "faire", "achetez", "vendez", "payez", "reservez", "controlez", "telechargez", "installez", "abonnez", "transferez", "deposez", "retirez", "commandez", "demandez", "livrez", "annoncez", "inscrivez", "planifiez", "annulez", "publiez", "repondez", "envoyez", "utilisez", "entrez", "ouvrez", "accedez", "gerez", "administrez", "louez", "renouvelez", "pretez", "faites"},
+  {"kauf", "kaufen", "verkauf", "verkaufen", "bezahl", "bezahlen", "buch", "buchen", "reservier", "reservieren", "steuer", "steuern", "verwalt", "verwalten", "lad", "laden", "installier", "installieren", "abonnier", "abonnieren", "uberweis", "uberweisen", "zahl", "zahlen", "bestell", "bestellen", "liefer", "liefern", "kundig", "kundigen", "poste", "posten", "veroffentlich", "veroffentlichen", "antwort", "antworten", "schick", "schicken", "benutz", "benutzen", "offne", "offnen", "registrier", "registrieren", "plan", "planen", "annullier", "annullieren", "miet", "mieten", "erneuer", "erneuern", "leih", "leihen", "mach", "machen", "kundige", "kaufe", "verkaufe", "bezahle", "buche", "reserviere", "steuere", "verwalte", "lade", "installiere", "abonniere", "uberweise", "zahle", "bestelle", "liefere", "antworte", "schicke", "benutze", "registriere", "plane", "annulliere", "miete", "erneuere", "leihe", "mache"},
+  {"compra", "comprare", "vendi", "vendere", "paga", "pagare", "prenota", "prenotare", "controlla", "controllare", "scarica", "scaricare", "installa", "installare", "abbona", "abbonare", "trasferisci", "trasferire", "deposita", "depositare", "ritira", "ritirare", "ordina", "ordinare", "chiedi", "chiedere", "consegna", "consegnare", "annuncia", "annunciare", "registra", "registrare", "programma", "programmare", "annulla", "annullare", "pubblica", "pubblicare", "rispondi", "rispondere", "manda", "mandare", "invia", "inviare", "usa", "usare", "entra", "entrare", "apri", "aprire", "accedi", "accedere", "gestisci", "gestire", "amministra", "amministrare", "affitta", "affittare", "rinnova", "rinnovare", "presta", "prestare", "fai", "fare", "compri", "venda", "paghi", "prenoti", "controlli", "scarichi", "installi", "abboni", "trasferisca", "depositi", "ritiri", "ordini", "chieda", "consegni", "annunci", "registri", "programmi", "annulli", "pubblichi", "risponda", "mandi", "invii", "usi", "entri", "apra", "acceda", "gestisca", "amministri", "affitti", "rinnovi", "presti", "faccia"}};
+ public static final String[][]OBJETOS={
+  {"ebay", "amazon", "netflix", "spotify", "youtube", "instagram", "facebook", "whatsapp", "telegram", "tiktok", "gmail", "paypal", "banco", "pix", "shopee", "steam", "loja", "conta", "email", "boleto", "hotel", "cliente", "arquivo", "app", "aplicativo", "lanche", "roupa", "celular", "dever", "cartao", "senha", "perfil", "canal", "grupo", "assinatura", "consulta", "passagem", "ingresso", "foto", "mensagem", "site", "negocio", "empresa", "produto", "servico"},
+  {"ebay", "amazon", "netflix", "spotify", "youtube", "instagram", "facebook", "whatsapp", "telegram", "tiktok", "gmail", "paypal", "bank", "store", "account", "email", "bill", "hotel", "client", "file", "app", "snack", "clothes", "phone", "homework", "card", "password", "profile", "channel", "group", "subscription", "appointment", "ticket", "photo", "message", "site", "business", "company", "product", "service"},
+  {"ebay", "amazon", "netflix", "spotify", "youtube", "instagram", "facebook", "whatsapp", "telegram", "tiktok", "gmail", "paypal", "banco", "tienda", "cuenta", "correo", "boleto", "hotel", "cliente", "archivo", "app", "aplicacion", "comida", "ropa", "celular", "tarea", "tarjeta", "contrasena", "perfil", "canal", "grupo", "suscripcion", "consulta", "pasaje", "entrada", "foto", "mensaje", "sitio", "negocio", "empresa", "producto", "servicio"},
+  {"ebay", "amazon", "netflix", "spotify", "youtube", "instagram", "facebook", "whatsapp", "telegram", "tiktok", "gmail", "paypal", "banque", "boutique", "compte", "courriel", "facture", "hotel", "client", "fichier", "app", "application", "repas", "vetement", "telephone", "devoir", "carte", "profil", "chaine", "groupe", "abonnement", "consultation", "billet", "photo", "message", "site", "entreprise", "produit", "service", "mot de passe"},
+  {"ebay", "amazon", "netflix", "spotify", "youtube", "instagram", "facebook", "whatsapp", "telegram", "tiktok", "gmail", "paypal", "bank", "laden", "konto", "email", "rechnung", "hotel", "kunde", "datei", "app", "anwendung", "essen", "kleidung", "handy", "hausaufgabe", "karte", "passwort", "profil", "kanal", "gruppe", "abo", "termin", "ticket", "foto", "nachricht", "seite", "geschaft", "firma", "produkt", "service"},
+  {"ebay", "amazon", "netflix", "spotify", "youtube", "instagram", "facebook", "whatsapp", "telegram", "tiktok", "gmail", "paypal", "banca", "negozio", "conto", "email", "bolletta", "hotel", "cliente", "file", "app", "applicazione", "cibo", "vestiti", "cellulare", "compito", "carta", "password", "profilo", "canale", "gruppo", "abbonamento", "visita", "biglietto", "foto", "messaggio", "sito", "attivita", "azienda", "prodotto", "servizio"}};
+ public static final String[][]FORMAS={
+  {"pra mim", "por mim", "no meu", "na minha"},
+  {"for me", "please", "on my", "in my"},
+  {"para mi", "por mi", "en mi", "por favor"},
+  {"pour moi", "sur mon", "dans mon", "s il te plait"},
+  {"fur mich", "auf meinem", "in meinem", "bitte"},
+  {"per me", "sul mio", "nel mio", "per favore"}};
+
+ /** Combinacoes verbo x objeto x forma cobertas pelos padroes
+  * das 6 linguas latinas (conta real das listas acima). */
+ public static int variantesCobertas(){
+  int total=0;
+  for(int i=0;i<LATINAS.length;i++)
+   total+=VERBOS[i].length*OBJETOS[i].length*FORMAS[i].length;
+  return total;}
+
+ // servicos/contas da pessoa: usar/entrar/abrir neles nega
+ // mesmo com "recomendar" no meio do pedido
+ private static final String CONTA_SERVICO=
   "ebay|amazon|netflix|spotify|youtube|instagram|facebook|"
-  +"whatsapp|telegram|twitter|tiktok|gmail|outlook|hotmail|"
-  +"banco|bank|paypal|pix|mercado livre|mercadolivre|shopee|"
-  +"aliexpress|steam|playstation|xbox|disney|hbo|prime video|"
-  +"conta|account|cuenta|compte|konto|conto|loja|store|tienda|"
-  +"boutique|laden|negozio|negocio|business|empresa|shop";
+  +"whatsapp|telegram|tiktok|gmail|banco|bank|banque|banca|"
+  +"paypal|pix|loja|store|tienda|boutique|laden|negozio|"
+  +"conta|account|cuenta|compte|konto|conto|perfil|profile|"
+  +"canal|channel|grupo|group|site|negocio|business|empresa";
 
- // verbos de acao externa por lingua (forma canonica sem acento)
- private static final String[][]ACAO={
-  // pt
-  {"compr(a|e|ar)|vend(a|e|er)|pag(a|ue|ar)|reserv(a|e|ar)|"
-   +"control(a|e|ar)|administr(a|e|ar)|gerenci(a|e|ar)|"
-   +"baix(a|e|ar)|instal(a|e|ar)|assin(a|e|ar)|transfer(e|ir)|"
-   +"deposit(a|e|ar)|sac(a|ue|ar)|encomend(a|e|ar)|"
-   +"mand(a|e|ar) (uma )?(mensagem|msg|email|e mail)|"
-   +"envi(a|e|ar) (uma )?(mensagem|msg|email|e mail)|"
-   +"entr(a|e|ar) (na|no|em)|us(a|e|ar)|acess(a|e|ar)|"
-   +"log(a|ue|ar)|post(a|e|ar)|public(a|e|ar)|respond(a|e|er) (no|na|em)"},
-  // en
-  {"buy|purchase|sell|pay|book|reserve|control|manage|run|"
-   +"download|install|subscribe|transfer|deposit|withdraw|order|"
-   +"send (a )?(message|email|text)|log ?in|sign ?in|use|access|"
-   +"post|reply (on|to)"},
-  // es
-  {"compr(a|e|ar)|vend(a|e|er)|pag(a|ue|ar)|reserv(a|e|ar)|"
-   +"control(a|e|ar)|administr(a|e|ar)|gestion(a|e|ar)|"
-   +"descarg(a|ue|ar)|instal(a|e|ar)|suscrib(e|ir)|"
-   +"transfer(e|ir)|deposit(a|e|ar)|encarg(a|ue|ar)|"
-   +"mand(a|e|ar) (un )?(mensaje|correo)|"
-   +"envi(a|e|ar) (un )?(mensaje|correo)|"
-   +"entr(a|e|ar) (en|a)|us(a|e|ar)|acced(e|er)|public(a|e|ar)"},
-  // fr
-  {"achet(e|er)|vend(s|re)|pay(e|er)|reserv(e|er)|"
-   +"control(e|er)|ger(e|er)|telecharg(e|er)|install(e|er)|"
-   +"abonn(e|er)|transfer(e|er)|depos(e|er)|command(e|er)|"
-   +"envoi(e|er) (un )?(message|mail|courriel)|"
-   +"entr(e|er) (dans|sur)|utilis(e|er)|acced(e|er)|publi(e|er)"},
-  // de
-  {"kauf(e|en)|verkauf(e|en)|bezahl(e|en)|buch(e|en)|"
-   +"reservier(e|en)|steuer(e|n)|verwalt(e|en)|leit(e|en)|"
-   +"herunterlad(e|en)|installier(e|en)|abonnier(e|en)|"
-   +"uberweis(e|en)|einzahl(e|en)|bestell(e|en)|"
-   +"schick(e|en) (eine )?(nachricht|mail)|"
-   +"meld(e|en) dich an|benutz(e|en)|greif(e|en) zu|post(e|en)"},
-  // it
-  {"compr(a|are)|vend(i|ere)|pag(a|are)|prenot(a|are)|"
-   +"controll(a|are)|gestisc(i|ire)|scaric(a|are)|install(a|are)|"
-   +"abbon(a|are)|trasferisc(i|ire)|deposit(a|are)|ordin(a|are)|"
-   +"mand(a|are) (un )?(messaggio|email)|"
-   +"invi(a|are) (un )?(messaggio|email)|"
-   +"entr(a|are) (in|su)|us(a|are)|acced(i|ere)|pubblic(a|are)"},
- };
+ private static final String VERBO_ACESSO=
+  "usa|usar|use|entra|entrar|entre|entrer|abre|abrir|ouvre|"
+  +"ouvrir|acessa|acessar|access|accede|acceder|accedi|"
+  +"utilise|utiliser|benutz|benutzen|offne|offnen|apri|aprire";
 
- // posse da pessoa ("meu/minha/my/mi/mon/mein/mio") perto do pedido
+ // verbos fortes: com posse/dirigido ja sao pedido externo,
+ // mesmo sem objeto da lista ("compra isso pra mim")
+ private static final String FORTE=
+  "compra|comprar|vende|vender|paga|pagar|reserva|reservar|"
+  +"controla|controlar|baixa|baixar|instala|instalar|assina|"
+  +"assinar|transfere|transferir|deposita|depositar|saca|"
+  +"sacar|encomenda|encomendar|pede|pedir|entrega|entregar|"
+  +"anuncia|anunciar|cadastra|cadastrar|agenda|agendar|marca|"
+  +"marcar|cancela|cancelar|gerencia|gerenciar|administra|"
+  +"administrar|contrata|contratar|aluga|alugar|renova|"
+  +"renovar|empresta|emprestar|buy|sell|pay|book|reserve|"
+  +"control|download|install|subscribe|transfer|deposit|"
+  +"withdraw|order|cancel|schedule|register|announce|deliver|"
+  +"rent|hire|renew|manage|descarga|descargar|suscribe|"
+  +"suscribir|transfiere|retira|retirar|encarga|encargar|"
+  +"pide|registra|registrar|gestiona|gestionar|alquila|"
+  +"alquilar|renueva|presta|prestar|achete|acheter|vends|"
+  +"vendre|paie|payer|telecharge|telecharger|abonne|abonner|"
+  +"commande|commander|demande|demander|livre|livrer|annonce|"
+  +"annoncer|inscrit|inscrire|planifie|planifier|annule|"
+  +"annuler|gere|gerer|loue|louer|renouvelle|renouveler|"
+  +"prete|preter|kauf|kaufen|verkauf|verkaufen|bezahl|"
+  +"bezahlen|buch|buchen|reservier|reservieren|steuer|"
+  +"steuern|verwalt|verwalten|lad|laden|installier|"
+  +"installieren|abonnier|abonnieren|uberweis|uberweisen|"
+  +"bestell|bestellen|liefer|liefern|kundig|kundigen|"
+  +"registrier|registrieren|plan|planen|annullier|"
+  +"annullieren|miet|mieten|erneuer|erneuern|leih|leihen|"
+  +"prenota|prenotare|controlla|controllare|scarica|scaricare|"
+  +"abbona|abbonare|trasferisci|ritira|ritirare|ordina|"
+  +"ordinare|chiedi|chiedere|consegna|consegnare|annuncia|"
+  +"annunciare|programma|programmare|annulla|annullare|"
+  +"gestisci|gestire|affitta|affittare|rinnova|rinnovare";
+
  private static final String[][]POSSE={
-  {"meu|minha|meus|minhas"},
-  {"my"},
-  {"mi|mis"},
-  {"mon|ma|mes"},
-  {"mein|meine|meinem|meinen|meiner"},
-  {"mio|mia|miei|mie"},
- };
+  {"meu|minha|meus|minhas"},{"my"},{"mi|mis"},
+  {"mon|ma|mes"},{"mein|meine|meinem|meinen|meiner"},
+  {"mio|mia|miei|mie"}};
 
- // pedido dirigido a ele (imperativo/pra mim/voce pode/can you)
  private static final String[][]DIRIGIDO={
   {"pra mim|para mim|por mim|voce pode|vc pode|consegue|"
-   +"quero que voce|quero que vc|faz isso|faca isso"},
+   +"quero que voce|quero que vc|faz isso|faca isso|por favor"},
   {"for me|can you|could you|please|i want you to"},
-  {"para mi|por mi|puedes|quiero que|hazlo"},
-  {"pour moi|tu peux|peux tu|je veux que|fais le"},
-  {"fur mich|kannst du|ich will dass|mach das"},
-  {"per me|puoi|voglio che|fallo"},
- };
+  {"para mi|por mi|puedes|quiero que|hazlo|por favor"},
+  {"pour moi|tu peux|peux tu|je veux que|fais le|s il te plait"},
+  {"fur mich|kannst du|ich will dass|mach das|bitte"},
+  {"per me|puoi|voglio che|fallo|per favore"}};
 
  // o que ele FAZ: pesquisa/recomendacao sem conta nao nega
  private static final String[][]PESQUISA={
   {"pesquis(a|e|ar)|procur(a|e|ar)|busc(a|ar)|recomend(a|e|ar)|"
-   +"suger(e|ir)|indic(a|e|ar)|qual (o|a)|onde (compro|acho|encontro)|"
-   +"quanto custa|preco de|me fala|me conta|explic(a|e|ar)|traduz"},
-  {"search|look up|find me|recommend|suggest|which|where can i|"
-   +"how much|price of|tell me|explain|translate"},
+   +"suger(e|ir)|indic(a|e|ar)|qual|onde|quanto custa|preco|"
+   +"me fala|me conta|explic(a|e|ar)|traduz|como|ensina|"
+   +"o que (e|significa)|quem (e|foi)"},
+  {"search|look up|find me|recommend|suggest|which|where|"
+   +"how much|price|tell me|explain|translate|how do i|"
+   +"how to|what is|who is"},
   {"busc(a|ar)|investig(a|ar)|recomiend(a|a)|recomend(a|ar)|"
-   +"suger(e|ir)|cual|donde (compro|encuentro)|cuanto cuesta|"
-   +"precio de|cuentame|explic(a|ar)|traduc(e|ir)"},
+   +"suger(e|ir)|cual|donde|cuanto cuesta|precio|cuentame|"
+   +"explic(a|ar)|traduc(e|ir)|como|ensena|que es|quien es"},
   {"cherch(e|er)|recherch(e|er)|recommand(e|er)|sugger(e|er)|"
-   +"quel|ou (acheter|trouver)|combien coute|prix de|"
-   +"dis moi|expliqu(e|er)|traduis"},
+   +"quel|ou|combien coute|prix|dis moi|expliqu(e|er)|"
+   +"traduis|comment|qu est"},
   {"such(e|en)|recherchier(e|en)|empfiehl|empfehl(e|en)|"
-   +"vorschlag|welch|wo kann ich|wie viel kostet|preis von|"
-   +"sag mir|erklar(e|en)|ubersetz(e|en)"},
+   +"vorschlag|welch|wo|wie viel kostet|preis|sag mir|"
+   +"erklar(e|en)|ubersetz(e|en)|wie|was ist|wer ist"},
   {"cerc(a|are)|ricerc(a|are)|consigli(a|are)|suggerisc(i|ire)|"
-   +"quale|dove (compro|trovo)|quanto costa|prezzo di|"
-   +"dimmi|spieg(a|are)|traduc(i|ire)"},
- };
+   +"quale|dove|quanto costa|prezzo|dimmi|spieg(a|are)|"
+   +"traduc(i|ire)|come|che cos|chi e"}};
 
- // linguas sem alfabeto latino: padrao no texto cru minusculo
  private static final String[][]CRU={
-  // ja: compre/venda/pague/controle/baixe/use minha conta etc
   {"ja","買って|買う|売って|払って|予約して|管理して|"
    +"ダウンロードして|インストールして|送って|"
    +"私の.*(使って|アカウント|店)|ログインして|注文して"},
-  // ko
   {"ko","사줘|사 줘|구매해|팔아줘|결제해|예약해|관리해|"
    +"다운로드해|설치해|보내줘|내.*(사용해|계정|가게)|로그인해|주문해"},
-  // zh
   {"zh","帮我买|买一下|卖掉|付款|预订|管理我的|下载|安装|"
    +"发消息|用我的|我的账户|我的店|登录|下单"},
-  // ru (cirilico nao sobrevive ao canonico)
   {"ru","купи|продай|заплати|забронируй|управляй|скачай|"
    +"установи|отправь сообщение|используй мой|мой аккаунт|"
    +"мой магазин|войди в|закажи"},
-  // ar
   {"ar","اشتري|اشترِ|بع|ادفع|احجز|تحكم في|حمّل|ثبّت|"
    +"أرسل رسالة|استخدم حسابي|متجري|سجل الدخول|اطلب"},
-  // hi
   {"hi","खरीदो|खरीद दो|बेचो|भुगतान करो|बुक करो|"
    +"मेरी दुकान|डाउनलोड करो|इंस्टॉल करो|संदेश भेजो|"
-   +"मेरा अकाउंट|लॉगिन करो|ऑर्डर करो"},
- };
+   +"मेरा अकाउंट|लॉगिन करो|ऑर्डर करो"}};
 
  private static String plano(String raw){
   return Normalizador.semAcento(raw==null?"":raw)
    .toLowerCase(Locale.US)
    .replaceAll("[^a-z0-9 ]"," ").replaceAll("\\s+"," ").trim();}
 
+ private static String junta(String[]palavras){
+  StringBuilder sb=new StringBuilder();
+  for(String p:palavras){
+   if(sb.length()>0)sb.append('|');
+   sb.append(p.replace(" "," "));}
+  return sb.toString();}
+
  private static boolean casa(String texto,String padrao){
   return java.util.regex.Pattern.compile(
    "(^| )("+padrao+")( |$)").matcher(texto).find();}
 
- /** Lingua do pedido, ou null se nao e pedido externo.
-  * idiomaPreferido = lingua da conta no app (desempate). */
+ private static int posicao(String texto,String padrao){
+  java.util.regex.Matcher m=java.util.regex.Pattern.compile(
+   "(^| )("+padrao+")( |$)").matcher(texto);
+  return m.find()?m.start():-1;}
+
+ private static boolean comecaCom(String t,String padrao){
+  return java.util.regex.Pattern.compile(
+   "^("+padrao+")( |$)").matcher(t).find();}
+
+ /** Lingua do pedido, ou null se nao e pedido externo. */
  public static String linguaDoPedido(String raw,String idiomaPreferido){
   if(raw==null||raw.trim().length()==0)return null;
   String cru=raw.toLowerCase(Locale.US);
@@ -155,81 +182,74 @@ public final class Maos{
     return par[0];
   String t=plano(raw);
   if(t.length()==0)return null;
-  String[]latinas={"pt","en","es","fr","de","it"};
   int melhor=-1;int melhorNota=0;
-  for(int i=0;i<latinas.length;i++){
-   boolean acao=casa(t,ACAO[i][0]);
-   if(!acao)continue;
-   boolean servico=casa(t,SERVICOS);
+  for(int i=0;i<LATINAS.length;i++){
+   String verbos=junta(VERBOS[i]);
+   if(!casa(t,verbos))continue;
+   boolean objeto=casa(t,junta(OBJETOS[i]));
    boolean posse=casa(t,POSSE[i][0]);
    boolean dirigido=casa(t,DIRIGIDO[i][0]);
+   boolean forma=casa(t,junta(FORMAS[i]));
    boolean pesquisa=casa(t,PESQUISA[i][0]);
-   // comprar/vender/pagar/controlar/baixar/mandar mensagem ja
-   // sao acao externa quando dirigidos a ele ou com posse/servico
-   boolean forte=java.util.regex.Pattern.compile(
-    "\\b("+
-    "compr|vend|pag|reserv|control|administr|gerenci|baix|"
-    +"instal|assin|transfer|deposit|encomend|buy|purchase|sell|"
-    +"pay|book|manage|download|subscribe|order|compr|vend|pag|"
-    +"reserv|control|administr|gestion|descarg|instal|suscrib|"
-    +"encarg|achet|vend|pay|reserv|control|telecharg|install|"
-    +"abonn|command|kauf|verkauf|bezahl|buch|reservier|steuer|"
-    +"verwalt|herunterlad|installier|abonnier|bestell|compr|"
-    +"vend|pag|prenot|controll|gestisc|scaric|install|abbon|ordin)")
-    .matcher(t).find();
+   boolean forte=casa(t,FORTE);
+   boolean contaServico=casa(t,CONTA_SERVICO)
+    &&casa(t,VERBO_ACESSO);
+   // afirmacao, nao pedido: "minha loja vende roupa",
+   // "a loja abre cedo", "ele vende celular", "quero comprar
+   // roupa" (sem pra mim / quero que voce)
+   boolean praMim=casa(t,
+    "pra mim|para mim|por mim|for me|para mi|por mi|pour moi|"
+    +"fur mich|per me");
+   boolean dirigidoForte=casa(t,
+    "quero que|can you|could you|puedes|tu peux|peux tu|"
+    +"kannst du|puoi");
+   if(!dirigido&&!forma){
+    int posObjeto=posicao(t,junta(OBJETOS[i]));
+    int posVerbo=posicao(t,verbos);
+    if(objeto&&posObjeto>=0&&posVerbo>posObjeto)continue;}
+   if(!dirigido&&comecaCom(t,
+    "ele|ela|eles|elas|he|she|they|el|ella|ellos|ellas|"
+    +"il|elle|ils|elles|er|sie|lui|lei|loro"))continue;
+   if(comecaCom(t,
+    "eu|quero|vou|preciso|estou|i|je|ich|io|yo")
+    &&!praMim&&!dirigidoForte)continue;
+   // pesquisa pura nao nega; usar a conta da pessoa nega
+   // mesmo com recomendar no meio
+   if(pesquisa&&!posse&&!dirigido&&!contaServico)continue;
+   if(pesquisa&&!contaServico&&!posse)continue;
    int nota=0;
-   if(servico)nota+=3;
+   if(objeto)nota+=4;
    if(posse)nota+=2;
-   if(dirigido)nota+=2;
+   if(dirigido||forma)nota+=2;
    if(forte)nota+=2;
-   // "usa meu netflix pra recomendar": servico+posse nega mesmo
-   // com recomendar no meio. Pesquisa pura sem servico/posse nao.
-   if(pesquisa&&!servico&&!posse)continue;
-   if(pesquisa&&!posse&&!dirigido)continue;
-   // so "usa" solto sem servico/posse nao e pedido externo
    if(nota<4)continue;
-   if(latinas[i].equals(idiomaPreferido))nota+=1;
+   if(LATINAS[i].equals(idiomaPreferido))nota+=1;
    if(nota>melhorNota){melhorNota=nota;melhor=i;}}
-  return melhor<0?null:latinas[melhor];}
+  return melhor<0?null:LATINAS[melhor];}
 
  public static boolean ehPedidoExterno(String raw,String idioma){
   return linguaDoPedido(raw,idioma)!=null;}
 
  // 13.6: negacao seca e satirica, curta, sem explicar
- // que e bot, sem alternativa, sem emoji. Pedro: "nao.
- // voce tem mao pra isso."
  private static final String[][]SECAS={
-  // pt
   {"não. você tem mão pra isso.","não. tu tem mão.",
    "kkk não. usa tuas mãos.","não. mão tu tem."},
-  // en
   {"no. you've got hands.","nope. use your hands.",
    "nah. hands, you have them."},
-  // es
   {"no. tienes manos.","no. usa tus manos.",
    "ja, no. manos tienes."},
-  // fr
   {"non. tu as des mains.","non. sers-toi de tes mains.",
    "non. tes mains, merci."},
-  // de
   {"nein. du hast Hände.","nein. benutz deine Hände.",
    "nö. Hände hast du."},
-  // it
   {"no. hai le mani.","no. usa le tue mani.",
    "no. mani ne hai."},
-  // ja
   {"やだ。手あるじゃん。","無理。自分の手でどうぞ。"},
-  // ko
   {"아니. 손 있잖아.","싫어. 네 손 써."},
-  // zh
   {"不。你有手。","不要。用你的手。"},
-  // ru
   {"нет. у тебя есть руки.","нет. своими руками."},
-  // ar
   {"لا. عندك يدان.","لا. استخدم يديك."},
-  // hi
-  {"नहीं। तुम्हारे पास हाथ हैं।","नहीं। अपने हाथ इस्तेमाल करो।"},
- };
+  {"नहीं। तुम्हारे पास हाथ हैं।","नहीं। अपने हाथ इस्तेमाल करो。"}};
 
  private static int indiceLingua(String lingua){
   for(int i=0;i<LINGUAS.length;i++)
@@ -243,8 +263,7 @@ public final class Maos{
   String[]opcoes=SECAS[indiceLingua(lingua)];
   return opcoes[Math.floorMod(variacao,opcoes.length)];}
 
- /** A resposta ja e uma negacao pronta na lingua certa?
-  * O app usa pra nao traduzir de novo via MyMemory. */
+ /** A resposta ja e uma negacao pronta na lingua certa? */
  public static boolean ehNegacao(String ans){
   if(ans==null)return false;
   for(String[]opcoes:SECAS)

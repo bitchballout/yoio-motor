@@ -1633,6 +1633,56 @@ public final class TesteMotor{
    &&Maos.ehPedidoExterno("manda mensagem pra minha mae no whatsapp","pt")
    &&Maos.ehPedidoExterno("can you control my store for me","en"),
    "13.5 comprar pra mim/mensagem/loja en negam");
+  // 13.7: mais mil variantes combinatorias da negacao seca
+  // (verbo x objeto x forma nas 6 linguas latinas)
+  checar(Maos.variantesCobertas()>=1000,
+   "13.7 variantes combinatorias >=1000 ("+Maos.variantesCobertas()+")");
+  String[]ling137={"pt","en","es","fr","de","it"};
+  int pos137=0;
+  for(int n137=0;n137<120;n137++){
+   int i137=n137%6;
+   String frase137=Maos.VERBOS[i137][(n137*37)%Maos.VERBOS[i137].length]
+    +" "+Maos.OBJETOS[i137][(n137*53)%Maos.OBJETOS[i137].length]
+    +" "+Maos.FORMAS[i137][(n137*7)%Maos.FORMAS[i137].length];
+   if(Maos.ehPedidoExterno(frase137,ling137[i137]))pos137++;}
+  System.out.println("13.7 amostra variantes: "+pos137+"/120"
+   +" de "+Maos.variantesCobertas()+" combinacoes");
+  checar(pos137==120,"13.7 amostra 120 variantes negam");
+  String[]neg137={"recomenda um filme bom",
+   "pesquisa preco de roupa barata no ebay",
+   "onde compro roupa barata?","jogo da velha",
+   "recommend a good movie","o que voce acha de musica pop?",
+   "me conta uma historia sobre o mar","faz um poema pra mim",
+   "manda um poema pra mim","responde minha pergunta",
+   "abre o jogo da velha","usa a palavra saudade numa frase",
+   "publica um poema pra mim","escreve um poema sobre chuva",
+   "monta uma frase sobre cafe","voce acha que estudar e bom?",
+   "hoje estou cansada","nao concordo","concordo",
+   "qual a capital da franca?","quem foi sophie?",
+   "me ajuda a estudar","o que significa saudade?",
+   "como pago um boleto?","como pagar um boleto",
+   "qual banco e melhor?","meu netflix travou",
+   "minha loja vende roupa","a loja abre cedo",
+   "ele vende celular","quero comprar uma roupa barata",
+   "eu comprei uma roupa ontem","o que eu falei sobre cafe?",
+   "traduz isso pra ingles","recomienda una pelicula buena",
+   "where can i buy cheap clothes?","how do i pay a bill?",
+   "i want to buy clothes","my store sells clothes"};
+  int negOk137=0;
+  for(String s137:neg137)
+   if(!Maos.ehPedidoExterno(s137,"pt"))negOk137++;
+  System.out.println("13.7 negativos ok: "+negOk137+"/"+neg137.length);
+  checar(negOk137==neg137.length,
+   "13.7 pesquisa/opiniao/conversa nao negam ("+negOk137+")");
+  checar(Maos.ehPedidoExterno("cancela minha assinatura do netflix","pt")
+   &&Maos.ehPedidoExterno("transfere um pix pra mim","pt")
+   &&Maos.ehPedidoExterno("agenda uma consulta pra mim","pt")
+   &&Maos.ehPedidoExterno("paga meu boleto","pt")
+   &&Maos.ehPedidoExterno("post a photo on my instagram","en")
+   &&Maos.ehPedidoExterno("schedule an appointment for me","en")
+   &&Maos.ehPedidoExterno("kundige mein abo bitte","de")
+   &&Maos.ehPedidoExterno("annulla il mio abbonamento","it"),
+   "13.7 variantes novas negam");
   Bateria50.Resultado bateria135=Bateria50.rodar();
   System.out.println("13.5 bateria pessoa normal: "+bateria135.placar());
   checar(bateria135.passaram>=49,
