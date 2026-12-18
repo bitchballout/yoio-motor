@@ -303,12 +303,27 @@ public final class Motor{
    return "kkkk vai lá 🐰 eu espero aqui, sem pressa.";
   if(t0.contains("criar uma lore")||t0.contains("criando uma lore"))
    return "lore nova? conta aí 🐰 quem é o personagem e o que ele apronta?";
+  // 13.4: gosto dito vira confirmacao (antes caia em null)
+  String tg=Normalizador.canonico(raw);
+  java.util.regex.Matcher mg=java.util.regex.Pattern
+   .compile("^(?:eu )?(?:gosto|amo|adoro|curto) de (.+)$").matcher(tg);
+  if(mg.find()){String gosto=mg.group(1).trim();
+   aprenderGosto(gosto);memoriaLonga.extrairFato("gosto de "+gosto);
+   return "anotado 🐰 tu gosta de "+gosto+", guardei.";}
+  // 13.4: pronome + avaliacao ("ela e boa ne") opina sobre o
+  // assunto/gosto quente em vez de null
+  if(tg.matches("^(ela|ele|isso) e (boa|bom|legal|ruim)( ne)?$")){
+   String assunto=gostos.isEmpty()?(memoriaLonga.gostos().isEmpty()?null
+     :memoriaLonga.gostos().get(0)):gostos.get(0);
+   if(assunto==null||assunto.length()==0)assunto=contextoLongo.assunto();
+   if(assunto!=null)return montarOpiniao("o que voce acha de "+assunto+"?");}
   // corretor no caminho principal: palavra torta com correcao
   // segura vira confirmacao curta, nao pesquisa generica
   boolean factual=t0.matches("^(quem|quando|onde|qual|quais|quantos|quantas|cade)\\b.*");
   for(String w:factual?java.util.Collections.<String>emptyList():Normalizador.tokens(raw)){
    String c=corrigirPalavra(w);
    if(!c.equals(Normalizador.canonico(w))&&w.length()>3
+     &&!c.startsWith(Normalizador.canonico(w))
      &&dicionario.buscar(Normalizador.canonico(w))==null
      &&!palavrasPtBr.conhece(Normalizador.canonico(w))
      &&blocos.analisar(w,"conversa",null,null,dicionario,null)
@@ -426,6 +441,36 @@ public final class Motor{
    if(f.trim().length()==0)continue;total++;
    if(fraseMontadaCoerente(f.trim()))boas++;}
   return total>=2&&boas==total;}
+ /** 13.4: cada verso do poema passa no filtro de frase
+  * montada (verso curto pode ter 4 palavras). */
+ public boolean poemaCoerente(String poema,String tema){
+  if(poema==null)return false;
+  String[]versos=poema.split("\\n");
+  if(versos.length<3)return false;
+  for(String v:versos){
+   java.util.List<String>w=Montador.palavras(v);
+   if(w.size()<4||terminaPendente(w))return false;
+   Blocos.Quadro q=analisarComPos(v,"conversa",null,null);
+   boolean temVerbo=false;int verbos=0;
+   for(Blocos.Bloco b:q.palavras){
+    if(b.classe==Blocos.Classe.VERBO){temVerbo=true;verbos++;}
+    // palavra do tema/relacao nao e salada mesmo se o tabu
+    // nao conhecer a classe dela naquela posicao ("sem chuva")
+    if(b.classe==Blocos.Classe.DESCONHECIDA
+      &&!b.palavra.equals(Normalizador.canonico(tema).split(" ")[0])
+      &&!relacoes.descobrir(tema).contains(b.palavra))return false;}
+   if(!temVerbo||verbos>3||!q.concordanciaOk()
+     ||q.encaixesOk()<q.encaixesTotal()-1)return false;}
+  // 13.4: maioria dos versos fala do tema ou de relacao dele
+  int comTema=0;String cabeca=Normalizador.canonico(tema).split(" ")[0];
+  java.util.List<String>rels=relacoes.descobrir(tema);
+  for(String v:versos){
+   java.util.List<String>w=Montador.palavras(v);
+   boolean toca=w.contains(cabeca);
+   for(int i=0;i<rels.size()&&i<6&&!toca;i++)
+    if(w.contains(rels.get(i)))toca=true;
+   if(toca)comTema++;}
+  return comTema>=versos.length-1;}
  /** Pedido de montar (poema/texto/frase): gera, nunca resposta pronta. */
  public String montarPedido(String raw){
   Treino.aplicar(this); // 13.3 corpus treinado sustenta a montagem
@@ -447,8 +492,11 @@ public final class Motor{
    tema=assunto!=null&&assunto.length()>0?assunto:(gostos.isEmpty()?null:gostos.get(0));}
   if(t.contains("poema")||t.contains("verso")){
    String poema=montarPoema(tema);
+   // 13.4: poema so sai se CADA verso encaixar (verbo, sem
+   // desconhecida, concordancia, encaixes) - antes um verso
+   // bom carregava tres de salada.
    if(poema!=null&&tema!=null&&tocaRelacao(poema,tema)
-     &&poema.split("\\n").length>=3)return poema;
+     &&poemaCoerente(poema,tema))return poema;
    // corpus fraco: verso montado das variantes PCFG/relacao
    java.util.List<String>vs=tema==null?new ArrayList<String>()
     :variantesDe(tema,3);
@@ -704,7 +752,7 @@ public final class Motor{
   if(tema!=null&&tema.length()>0){
    double nota=notaOpiniao(tema);
    String melhor=null;double melhorNota=-1e9;
-   for(String avaliacao:new String[]{"bom","ruim"}){
+   for(String avaliacao:new String[]{nota>=0?"bom":"ruim"}){
     java.util.List<String>extras=new ArrayList<String>(extrasDoTema(tema));
     Dicionario.Verbete v=dicionario.buscar(avaliacao);
     if(v!=null&&v.significado!=null)extras.add(v.significado);
@@ -731,7 +779,7 @@ public final class Motor{
    // (antes so !variantes usava). Candidata PCFG passa pelo
    // mesmo filtro de coerencia/concordancia e entra no reranking.
    variacaoConversa++;
-   for(String avaliacao:new String[]{"bom","ruim"}){
+   for(String avaliacao:new String[]{nota>=0?"bom":"ruim"}){
     for(String g:variantes.opiniao(tema,avaliacao,
       variante.candidatas,ultimasDuasRespostas(),variacaoConversa)){
      if(!opiniaoCoerente(g,tema,avaliacao))continue;
@@ -768,6 +816,17 @@ public final class Motor{
    ||palavras.contains("ruim")||palavras.contains("legal")
    ||palavras.contains("chato")||palavras.contains("chata");
   if(!temAvaliacao)return false;
+  // 13.4: avaliacao repetida ("boa ... e bom escuta") e motivo
+  // solto ("porque eu entendi") sao o torto que sobrava.
+  int avaliacoes=0;
+  for(String x:w)if(x.equals("bom")||x.equals("boa")||x.equals("ruim")
+    ||x.equals("legal")||x.equals("chato")||x.equals("chata"))avaliacoes++;
+  if(avaliacoes>1)return false;
+  String cg=Normalizador.canonico(g);
+  if(cg.contains("porque eu "))return false;
+  for(int i=0;i+1<w.size();i++)
+   if(w.get(i).equals("e")&&(w.get(i+1).equals("bom")
+     ||w.get(i+1).equals("boa")))return false;
   // palavra de outro assunto quente vazando pra opiniao = fora
   java.util.Set<String>doTema=new java.util.HashSet<String>(
    Montador.palavras(tema));

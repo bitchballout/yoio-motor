@@ -1561,6 +1561,37 @@ public final class TesteMotor{
   System.out.println("13.3 bateria pessoa normal: "+bateria133.placar());
   checar(bateria133.passaram>=45,
    "13.3 bateria continua >=45/50 ("+bateria133.placar()+")");
+  // 13.4 bem-te-vi-1 preparo: poema/opiniao/discordancia
+  Motor m134=new Motor();
+  String poema134=m134.responderLocal("faz um poema sobre chuva");
+  System.out.println("13.4 poema chuva: "
+   +String.valueOf(poema134).replace("\n"," / "));
+  checar(poema134!=null&&poema134.toLowerCase().contains("chuva")
+   &&m134.poemaCoerente(poema134,"chuva"),
+   "13.4 poema verso a verso coerente e no tema");
+  String opiniao134=m134.responderLocal("o que voce acha de musica pop?");
+  System.out.println("13.4 opiniao musica: "+opiniao134);
+  checar(opiniao134!=null&&opiniao134.toLowerCase().contains("musica")
+   &&!opiniao134.toLowerCase().contains("ruim")
+   &&m134.opiniaoCoerente(
+     opiniao134.substring(0,opiniao134.length()-1),"musica pop","bom"),
+   "13.4 opiniao sem avaliacao repetida nem motivo solto");
+  String discorda134=m134.responderLocal("nao concordo");
+  System.out.println("13.4 nao concordo: "+discorda134);
+  checar(discorda134!=null&&(discorda134.contains("discorda")
+   ||discorda134.contains("beleza")||discorda134.contains("o que pegou")),
+   "13.4 nao concordo responde discordancia de verdade");
+  checar(m134.responderLocal("eu gosto de musica pop")!=null
+   &&m134.responderLocal("do que eu gosto?").contains("musica"),
+   "13.4 gosto dito confirma e lembra");
+  checar(m134.responderLocal("ela e boa ne")!=null,
+   "13.4 pronome com avaliacao nao cai em null");
+  Bateria50.Resultado bateria134=Bateria50.rodar();
+  for(String linha:bateria134.linhas)
+   if(linha.startsWith("FALHA"))System.out.println("bateria "+linha);
+  System.out.println("13.4 bateria pessoa normal: "+bateria134.placar());
+  checar(bateria134.passaram>=49,
+   "13.4 bateria >=49/50 ("+bateria134.placar()+")");
   // asset real do dicionario gigante na Trie (se estiver no caminho)
   java.io.File assetPalavras=null;
   for(String caminho:new String[]{"assets/palavras-ptbr.txt.gz",

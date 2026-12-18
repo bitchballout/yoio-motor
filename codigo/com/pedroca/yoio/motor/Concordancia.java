@@ -90,10 +90,10 @@ public final class Concordancia{
   String t=limpar(raw);
   int i=Math.abs(giro++ + t.hashCode());
   if(tipo==Tipo.DISCORDO){
-   String[]r={"tá, tu não concorda então. me conta por quê?",
+   String[]r={"beleza, tu não concorda então. me conta por quê?",
     "beleza, discorda aí. o que pegou?",
-    "tá bom, sem concordar então. por quê?",
-    "entendi, não concorda. me explica teu lado?"};
+    "beleza, sem concordar então. o que pegou?",
+    "beleza, discorda de mim então. me explica teu lado?"};
    return r[i%r.length];}
   if(tipo==Tipo.PERGUNTA){
    String[]r={"concordo. tá certo isso aí.",
