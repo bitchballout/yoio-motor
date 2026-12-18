@@ -1617,6 +1617,12 @@ public final class TesteMotor{
    "13.5 en nega em ingles");
   checar(negEs!=null&&negEs.toLowerCase().contains("manos"),
    "13.5 es nega em espanhol");
+  // 13.6: negacao seca e satirica, curta, sem explicar
+  checar(negEbay.length()<=40&&negNetflix.length()<=40
+   &&negLoja.length()<=40&&negEn.length()<=40&&negEs.length()<=40
+   &&!negEbay.contains("🐰")&&!negEbay.contains("bot de regras")
+   &&negEbay.startsWith("não."),
+   "13.6 negacao seca curta sem explicacao");
   checar(!Maos.ehPedidoExterno("recomenda um filme bom","pt")
    &&!Maos.ehPedidoExterno("pesquisa preco de roupa barata no ebay","pt")
    &&!Maos.ehPedidoExterno("onde compro roupa barata?","pt")

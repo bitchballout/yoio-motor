@@ -5,9 +5,8 @@ import java.util.*;
  * "use o Netflix pra recomendar um filme", "controle minha
  * loja de vendas" ouve que ele tem maos pra fazer isso, em
  * qualquer lingua suportada (pt en es fr de it ja ko zh ru
- * ar hi). Sem IA: padroes por lingua + resposta montada de
- * pecas (abertura + maos + limite + alternativa), variando
- * a cada turno, nunca uma frase pronta unica.
+ * ar hi). Sem IA: padroes por lingua + negacao seca e satirica, curta:
+ * nao. voce tem mao pra isso.
  * Nao nega o que ele faz: pesquisar, recomendar por pesquisa,
  * conversar, jogo, memoria, traducao. Recomendar filme sem
  * usar a conta da pessoa continua valendo; comprar nao. */
@@ -196,116 +195,40 @@ public final class Maos{
  public static boolean ehPedidoExterno(String raw,String idioma){
   return linguaDoPedido(raw,idioma)!=null;}
 
- // pecas da resposta por lingua: abertura / maos / limite / alternativa
- private static final String[][][]PECAS={
+ // 13.6: negacao seca e satirica, curta, sem explicar
+ // que e bot, sem alternativa, sem emoji. Pedro: "nao.
+ // voce tem mao pra isso."
+ private static final String[][]SECAS={
   // pt
-  {{"pera aí","kkk pera","opa, pera","então"},
-   {"você tem mãos pra fazer isso","tu tem mão pra fazer isso",
-    "quem tem mão aqui é você","suas mãos fazem isso, as minhas não existem"},
-   {"eu sou um bot de regras, não compro, não vendo e não controlo loja nem conta de ninguém",
-    "eu não entro em conta, não pago nada e não mando mensagem por você",
-    "não tenho acesso ao seu eBay, Netflix, banco ou loja, e nem quero ter"},
-   {"mas eu pesquiso preço e recomendo filme ou roupa barata se você pedir a pesquisa",
-    "o que eu faço é pesquisar e recomendar, o clique final é seu",
-    "me pede a pesquisa que eu acho as opções, comprar é contigo"}},
+  {"não. você tem mão pra isso.","não. tu tem mão.",
+   "kkk não. usa tuas mãos.","não. mão tu tem."},
   // en
-  {{"hold on","wait a second","hmm, hold on","so"},
-   {"you have hands to do that","you've got hands for that",
-    "you're the one with hands here","your hands can do that, mine don't exist"},
-   {"i'm a rule based bot, i don't buy, sell or run anyone's store or account",
-    "i don't log into accounts, pay for things or send messages for you",
-    "i have no access to your eBay, Netflix, bank or shop, and i don't want it"},
-   {"but i can search prices and recommend a movie or cheap clothes if you ask me to search",
-    "what i do is search and recommend, the final click is yours",
-    "ask me to search and i'll find options, buying is on you"}},
+  {"no. you've got hands.","nope. use your hands.",
+   "nah. hands, you have them."},
   // es
-  {{"espera","un momento","epa, espera","entonces"},
-   {"tú tienes manos para hacer eso","tienes manos para eso",
-    "quien tiene manos aquí eres tú","tus manos hacen eso, las mías no existen"},
-   {"soy un bot de reglas, no compro, no vendo y no controlo tienda ni cuenta de nadie",
-    "no entro en cuentas, no pago nada y no mando mensajes por ti",
-    "no tengo acceso a tu eBay, Netflix, banco o tienda, y ni quiero tenerlo"},
-   {"pero busco precios y recomiendo película o ropa barata si me pides la búsqueda",
-    "lo que hago es buscar y recomendar, el clic final es tuyo",
-    "pídeme la búsqueda y encuentro opciones, comprar es contigo"}},
+  {"no. tienes manos.","no. usa tus manos.",
+   "ja, no. manos tienes."},
   // fr
-  {{"attends","une seconde","hop, attends","alors"},
-   {"tu as des mains pour faire ça","tu as les mains pour ça",
-    "c'est toi qui as des mains ici","tes mains font ça, les miennes n'existent pas"},
-   {"je suis un bot à règles, je n'achète pas, je ne vends pas et je ne gère ni boutique ni compte",
-    "je ne me connecte à aucun compte, je ne paie rien et je n'envoie pas de messages pour toi",
-    "je n'ai pas accès à ton eBay, Netflix, banque ou boutique, et je n'en veux pas"},
-   {"mais je cherche des prix et je recommande un film ou des vêtements pas chers si tu me demandes la recherche",
-    "moi je cherche et je recommande, le clic final est à toi",
-    "demande-moi la recherche et je trouve des options, acheter c'est pour toi"}},
+  {"non. tu as des mains.","non. sers-toi de tes mains.",
+   "non. tes mains, merci."},
   // de
-  {{"moment","warte mal","halt, moment","also"},
-   {"du hast Hände, um das zu machen","du hast Hände dafür",
-    "du bist hier der mit den Händen","deine Hände machen das, meine gibt es nicht"},
-   {"ich bin ein Regel-Bot, ich kaufe nichts, verkaufe nichts und steuere keinen Laden und kein Konto",
-    "ich logge mich in keine Konten ein, bezahle nichts und schicke keine Nachrichten für dich",
-    "ich habe keinen Zugriff auf dein eBay, Netflix, deine Bank oder deinen Laden, und will ihn auch nicht"},
-   {"aber ich suche Preise und empfehle einen Film oder günstige Kleidung, wenn du mich suchen lässt",
-    "ich suche und empfehle, der letzte Klick ist deiner",
-    "lass mich suchen und ich finde Optionen, kaufen ist deine Sache"}},
+  {"nein. du hast Hände.","nein. benutz deine Hände.",
+   "nö. Hände hast du."},
   // it
-  {{"aspetta","un attimo","ehi, aspetta","allora"},
-   {"tu hai le mani per farlo","hai le mani per quello",
-    "sei tu quello con le mani qui","le tue mani lo fanno, le mie non esistono"},
-   {"sono un bot a regole, non compro, non vendo e non controllo negozio né account di nessuno",
-    "non entro in nessun account, non pago niente e non mando messaggi per te",
-    "non ho accesso al tuo eBay, Netflix, banca o negozio, e non lo voglio"},
-   {"ma cerco prezzi e consiglio un film o vestiti economici se mi chiedi la ricerca",
-    "io cerco e consiglio, il clic finale è tuo",
-    "chiedimi la ricerca e trovo opzioni, comprare tocca a te"}},
+  {"no. hai le mani.","no. usa le tue mani.",
+   "no. mani ne hai."},
   // ja
-  {{"ちょっと待って","待って待って","えっと"},
-   {"それをする手は君にあるよ","手があるのは君の方だよ",
-    "君の手でできることだよ、私に手はないんだ"},
-   {"私はルールのボットで、買ったり売ったり、お店やアカウントを管理したりはしないよ",
-    "アカウントに入ったり、支払ったり、代わりにメッセージを送ったりはしないよ"},
-   {"でも検索して値段を調べたり、映画や安い服をおすすめしたりはできるよ",
-    "探しておすすめするのは私、最後に押すのは君だよ"}},
+  {"やだ。手あるじゃん。","無理。自分の手でどうぞ。"},
   // ko
-  {{"잠깐만","기다려 봐","음, 잠깐"},
-   {"그걸 할 손은 너한테 있어","손이 있는 건 너야",
-    "네 손으로 할 수 있는 일이야, 나는 손이 없어"},
-   {"나는 규칙 봇이라 사거나 팔거나 가게나 계정을 관리하지 않아",
-    "계정에 들어가거나 결제하거나 대신 메시지를 보내지 않아"},
-   {"대신 검색해서 가격을 찾거나 영화나 싼 옷을 추천해 줄 수는 있어",
-    "찾아서 추천하는 건 나, 마지막 클릭은 너야"}},
+  {"아니. 손 있잖아.","싫어. 네 손 써."},
   // zh
-  {{"等一下","等等","嗯，等一下"},
-   {"你有手可以做这件事","有手的是你",
-    "你的手能做，我根本没有手"},
-   {"我是规则机器人，不买东西、不卖东西，也不管理任何人的店或账户",
-    "我不登录账户、不付款，也不替你发消息"},
-   {"但我可以帮你搜索价格，推荐电影或便宜衣服",
-    "我负责搜索和推荐，最后点击的是你"}},
+  {"不。你有手。","不要。用你的手。"},
   // ru
-  {{"подожди","секунду","так, подожди"},
-   {"у тебя есть руки, чтобы это сделать","руки тут у тебя",
-    "твои руки это сделают, моих просто нет"},
-   {"я бот на правилах, я не покупаю, не продаю и не управляю чужими магазинами и аккаунтами",
-    "я не захожу в аккаунты, ничего не оплачиваю и не отправляю сообщения за тебя"},
-   {"но я могу поискать цены и порекомендовать фильм или недорогую одежду",
-    "я ищу и рекомендую, последний клик за тобой"}},
+  {"нет. у тебя есть руки.","нет. своими руками."},
   // ar
-  {{"لحظة","انتظر قليلًا","طيب، لحظة"},
-   {"عندك يدان لتفعل ذلك","أنت من لديه يدان هنا",
-    "يداك تفعلان ذلك، أما أنا فليس لدي يدان أصلًا"},
-   {"أنا بوت يعمل بالقواعد، لا أشتري ولا أبيع ولا أدير متجر أو حساب أحد",
-    "لا أدخل إلى الحسابات ولا أدفع شيئًا ولا أرسل رسائل بدلًا عنك"},
-   {"لكن أستطيع البحث عن الأسعار وترشيح فيلم أو ملابس رخيصة إذا طلبت البحث",
-    "أنا أبحث وأرشّح، والنقرة الأخيرة عليك"}},
+  {"لا. عندك يدان.","لا. استخدم يديك."},
   // hi
-  {{"रुको","एक मिनट","अच्छा, रुको"},
-   {"यह करने के लिए तुम्हारे पास हाथ हैं","हाथ तुम्हारे पास हैं",
-    "तुम्हारे हाथ यह कर सकते हैं, मेरे हाथ हैं ही नहीं"},
-   {"मैं नियमों वाला बॉट हूँ, मैं न खरीदता हूँ, न बेचता हूँ, न किसी की दुकान या अकाउंट चलाता हूँ",
-    "मैं अकाउंट में नहीं घुसता, कुछ भुगतान नहीं करता और तुम्हारी जगह संदेश नहीं भेजता"},
-   {"लेकिन मैं कीमत खोज सकता हूँ और फिल्म या सस्ते कपड़े सुझा सकता हूँ",
-    "मैं खोजकर सुझाता हूँ, आखिरी क्लिक तुम्हारा है"}},
+  {"नहीं। तुम्हारे पास हाथ हैं।","नहीं। अपने हाथ इस्तेमाल करो।"},
  };
 
  private static int indiceLingua(String lingua){
@@ -313,45 +236,19 @@ public final class Maos{
    if(LINGUAS[i].equals(lingua))return i;
   return 0;}
 
- /** Resposta de negacao montada, ou null se nao e pedido externo. */
+ /** Negacao seca, ou null se nao e pedido externo. */
  public static String responder(String raw,String idiomaPreferido,int variacao){
   String lingua=linguaDoPedido(raw,idiomaPreferido);
   if(lingua==null)return null;
-  String[][]pecas=PECAS[indiceLingua(lingua)];
-  int v=Math.floorMod(variacao,97);
-  String abertura=pecas[0][v%pecas[0].length];
-  String maos=pecas[1][(v/2)%pecas[1].length];
-  String limite=pecas[2][(v/3)%pecas[2].length];
-  String alternativa=pecas[3][(v/5)%pecas[3].length];
-  String frase=abertura+", "+maos+" 🐰 "+limite+". "+alternativa+".";
-  return Character.toUpperCase(frase.charAt(0))+frase.substring(1);}
+  String[]opcoes=SECAS[indiceLingua(lingua)];
+  return opcoes[Math.floorMod(variacao,opcoes.length)];}
 
  /** A resposta ja e uma negacao pronta na lingua certa?
   * O app usa pra nao traduzir de novo via MyMemory. */
  public static boolean ehNegacao(String ans){
   if(ans==null)return false;
-  String t=plano(ans);
-  if(t.contains("voce tem maos")||t.contains("tu tem mao")
-   ||t.contains("quem tem mao")||t.contains("suas maos fazem")
-   ||t.contains("you have hands")||t.contains("you ve got hands")
-   ||t.contains("one with hands")||t.contains("your hands can")
-   ||t.contains("tienes manos")||t.contains("tienes manos para")
-   ||t.contains("quien tiene manos")||t.contains("tus manos hacen")
-   ||t.contains("tu as des mains")||t.contains("tu as les mains")
-   ||t.contains("qui as des mains")||t.contains("tes mains font")
-   ||t.contains("du hast hande")||t.contains("mit den handen")
-   ||t.contains("deine hande machen")
-   ||t.contains("hai le mani")||t.contains("con le mani")
-   ||t.contains("le tue mani"))return true;
-  String cru=ans;
-  return cru.contains("君にある")||cru.contains("手があるのは君")
-   ||cru.contains("君の手で")||cru.contains("손은 너")
-   ||cru.contains("손이 있는 건 너")||cru.contains("네 손으로")
-   ||cru.contains("你有手")||cru.contains("有手的是你")
-   ||cru.contains("你的手能")||cru.contains("у тебя есть руки")
-   ||cru.contains("руки тут у тебя")||cru.contains("твои руки")
-   ||cru.contains("عندك يدان")||cru.contains("لديه يدان")
-   ||cru.contains("يداك تفعلان")
-   ||cru.contains("तुम्हारे पास हाथ")||cru.contains("हाथ तुम्हारे")
-   ||cru.contains("तुम्हारे हाथ");}
+  for(String[]opcoes:SECAS)
+   for(String o:opcoes)
+    if(ans.trim().equals(o))return true;
+  return false;}
  private Maos(){}}
