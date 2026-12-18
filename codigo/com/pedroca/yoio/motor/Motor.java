@@ -37,6 +37,11 @@ public final class Motor{
  // 13.1: variante DE MODELO (Leve/Normal/Max). Padrao Normal:
  // quem ja usava continua igual ate escolher outra.
  private VarianteModelo variante=VarianteModelo.NORMAL;
+ // 13.5: lingua da conta (app define); negacao de pedido
+ // externo sai na lingua do pedido, esta desempata.
+ private String idioma="pt";
+ public void definirIdioma(String i){if(i!=null&&i.length()>0)idioma=i;}
+ public String idioma(){return idioma;}
  public VarianteModelo variante(){return variante;}
  public void definirVariante(VarianteModelo v){
   if(v!=null)variante=v;}
@@ -138,6 +143,12 @@ public final class Motor{
   if(correcao.ensinar(raw)) return "corrigido. não erro isso de novo.";
   String perigo=Perigo.guiar(raw);
   if(perigo!=null){ ocorridos.registrar(raw); return perigo; }
+  // 13.5: pedido de acao externa/conta dos outros ("use meu
+  // eBay e compre", "controle minha loja") nega na lingua do
+  // pedido: voce tem maos pra fazer isso. Pesquisa e
+  // recomendacao sem conta nao entram aqui.
+  String maos=Maos.responder(raw,idioma,variacaoConversa);
+  if(maos!=null){variacaoConversa++;return maos;}
   String solucao=Solucoes.resolver(raw);
   if(solucao!=null&&(Normalizador.canonico(raw).contains("problema")
       ||Normalizador.canonico(raw).contains("solucao")

@@ -1592,6 +1592,45 @@ public final class TesteMotor{
   System.out.println("13.4 bateria pessoa normal: "+bateria134.placar());
   checar(bateria134.passaram>=49,
    "13.4 bateria >=49/50 ("+bateria134.placar()+")");
+  // 13.5 negacao de pedido externo: voce tem maos pra isso
+  Motor m135=new Motor();
+  String negEbay=m135.responderLocal(
+   "use meu ebay e compre roupas baratas");
+  String negNetflix=m135.responderLocal(
+   "usa meu netflix pra recomendar um filme bom");
+  String negLoja=m135.responderLocal("controle minha loja de vendas");
+  String negEn=m135.responderLocal("use my ebay and buy cheap clothes");
+  String negEs=m135.responderLocal("controla mi tienda");
+  System.out.println("13.5 ebay: "+negEbay);
+  System.out.println("13.5 netflix: "+negNetflix);
+  System.out.println("13.5 loja: "+negLoja);
+  System.out.println("13.5 en: "+negEn);
+  System.out.println("13.5 es: "+negEs);
+  checar(negEbay!=null&&Maos.ehNegacao(negEbay)
+   &&!negEbay.toLowerCase().contains("vei"),
+   "13.5 ebay nega com maos, sem vei");
+  checar(negNetflix!=null&&Maos.ehNegacao(negNetflix),
+   "13.5 netflix da pessoa nega, recomendacao por pesquisa fica");
+  checar(negLoja!=null&&Maos.ehNegacao(negLoja),
+   "13.5 controlar loja nega");
+  checar(negEn!=null&&negEn.toLowerCase().contains("hands"),
+   "13.5 en nega em ingles");
+  checar(negEs!=null&&negEs.toLowerCase().contains("manos"),
+   "13.5 es nega em espanhol");
+  checar(!Maos.ehPedidoExterno("recomenda um filme bom","pt")
+   &&!Maos.ehPedidoExterno("pesquisa preco de roupa barata no ebay","pt")
+   &&!Maos.ehPedidoExterno("onde compro roupa barata?","pt")
+   &&!Maos.ehPedidoExterno("jogo da velha","pt")
+   &&!Maos.ehPedidoExterno("recommend a good movie","en"),
+   "13.5 pesquisa/recomendacao/jogo nao negam");
+  checar(Maos.ehPedidoExterno("compra uma roupa barata pra mim","pt")
+   &&Maos.ehPedidoExterno("manda mensagem pra minha mae no whatsapp","pt")
+   &&Maos.ehPedidoExterno("can you control my store for me","en"),
+   "13.5 comprar pra mim/mensagem/loja en negam");
+  Bateria50.Resultado bateria135=Bateria50.rodar();
+  System.out.println("13.5 bateria pessoa normal: "+bateria135.placar());
+  checar(bateria135.passaram>=49,
+   "13.5 bateria >=49/50 ("+bateria135.placar()+")");
   // asset real do dicionario gigante na Trie (se estiver no caminho)
   java.io.File assetPalavras=null;
   for(String caminho:new String[]{"assets/palavras-ptbr.txt.gz",
