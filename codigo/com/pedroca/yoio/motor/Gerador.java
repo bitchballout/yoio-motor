@@ -1,0 +1,231 @@
+package com.pedroca.yoio.motor;
+import java.util.*;
+/**
+ * 13.8: o gerador proprio do yoio — ele gera sozinho, sem IA,
+ * sem LLM e sem resposta pronta. Nenhuma frase daqui foi
+ * escrita na mao: cada saida e montada na hora, em camadas.
+ *
+ * 1 Ideia:    grafo de relacoes + tema quente + memoria dizem
+ *             O QUE dizer (cafe -> acordar, tema da conversa,
+ *             gosto guardado).
+ * 2 Esqueleto: a PCFG sorteia a estrutura da frase.
+ * 3 Palavras: Markov (ordem 1 a 3 com backoff, vies de tema),
+ *             Markov bidirecional ao redor do tema, Montador
+ *             (trigrama costurado) e blocos do tabu preenchem.
+ * 4 Filtro:   concordancia, coerencia, anti-copia, anti-eco e
+ *             reranking escolhem a melhor de muitas candidatas
+ *             geradas na hora.
+ * 5 Aprendizado: a frase que passa no filtro e e nova volta
+ *             como material com peso baixo (Markov/bidirecional/
+ *             relacoes), e a conversa da pessoa alimenta o
+ *             corpus — entao ele gera combinacao que ninguem
+ *             escreveu, e a proxima geracao ja parte dela.
+ *
+ * Placar honesto: novidade e medida contra o corpus (frase
+ * gerada que nao existe la = nova), coerencia e o mesmo filtro
+ * da conversa. Frase torta nao e escondida: conta no placar.
+ */
+public final class Gerador{
+ private final Motor motor;
+ private int geradasTotal=0,novasTotal=0,coerentesTotal=0;
+ private int aprendidasGeradas=0;
+ private static final int MAX_APRENDIDAS_GERADAS=300;
+ public Gerador(Motor m){motor=m;}
+
+ /** Resultado de uma rodada de geracao, com placar honesto. */
+ public static final class Resultado{
+  public final List<String>frases=new ArrayList<String>();
+  public int candidatas=0;   // geradas na hora e avaliadas
+  public int novas=0;        // das escolhidas, nao existem no corpus
+  public int coerentes=0;    // das escolhidas, passaram no filtro
+  public String tema=null;
+  public String relacao=null;
+  public String placar(){
+   return "geradas na hora: "+frases.size()+" de "+candidatas
+    +" candidatas · novas (nao existem no corpus): "+novas
+    +"/"+frases.size()+" · coerentes no filtro: "+coerentes
+    +"/"+frases.size();}}
+
+ /** Tema da ideia: pedido > tema quente > entidade > gosto. */
+ public String temaDaIdeia(String pedido){
+  if(pedido!=null&&pedido.trim().length()>0)
+   return Normalizador.canonico(pedido).trim();
+  String quente=motor.contextoLongo.assunto();
+  if(quente!=null&&quente.length()>0)return quente;
+  String ent=motor.estado.entidade();
+  if(ent!=null&&ent.length()>0)return ent;
+  List<String>g=motor.gostos();
+  if(!g.isEmpty())return Normalizador.canonico(g.get(0));
+  List<String>gm=motor.memoriaLonga.gostos();
+  if(!gm.isEmpty())return Normalizador.canonico(gm.get(0));
+  return "conversa";}
+
+ /** Relacao verbal mais forte do tema (a ideia), ou null. */
+ public String relacaoDaIdeia(String tema){
+  for(String r:motor.relacoes.descobrir(tema))
+   if(RealizadorPt.ehInfinitivo(r))return r;
+  return null;}
+
+ /**
+  * Gera ate quantas frases novas sobre o tema, montadas na
+  * hora pelas camadas. Aprende com a melhor (peso baixo).
+  */
+ public Resultado gerar(String pedido,int quantas){
+  Treino.aplicar(motor);
+  Resultado res=new Resultado();
+  String tema=temaDaIdeia(pedido);
+  res.tema=tema;
+  String cabeca=tema.split(" ")[0];
+  List<String>relacoes=motor.relacoes.descobrir(tema);
+  res.relacao=relacaoDaIdeia(tema);
+  // vies do Markov/Montador: tema + relacoes pesam na escolha
+  List<String>vies=new ArrayList<String>();
+  vies.add(tema);vies.addAll(relacoes);
+  vies.addAll(motor.temaEntidadeSessao());
+  motor.markov.definirViesTema(vies);
+  motor.montador.definirViesTema(vies);
+
+  List<String>candidatas=new ArrayList<String>();
+  // origem da candidata pesa: esqueleto PCFG e Montador sao
+  // mais frase que Markov solto (medido: salada vinha dele)
+  Map<String,Integer>origem=new HashMap<String,Integer>();
+  // 2+3a) esqueletos PCFG realizados com cada relacao verbal
+  int verbos=0;
+  for(String rel:relacoes){
+   if(!RealizadorPt.ehInfinitivo(rel)||verbos>=3)continue;
+   verbos++;
+   for(GramaticaPCFG.Estrutura e:new GramaticaPCFG().ordenadas()){
+    String c=RealizadorPt.realizar(e,tema,rel);
+    candidatas.add(c);origem.put(limpar(c),6);}}
+  // 3b) Montador: trigrama costurado do corpus aprendido
+  for(String c:motor.montador.gerarVariacoes(
+    tema,9,Math.max(8,quantas*4),null)){
+   candidatas.add(c);origem.put(limpar(c),3);}
+  for(String c:motor.montador.gerarVariacoes(
+    tema,7,Math.max(6,quantas*3),null)){
+   candidatas.add(c);origem.put(limpar(c),3);}
+  // 3c) Markov ordem 1-3 com backoff e vies de tema/relaçao:
+  // sementes diferentes geram caminhos diferentes
+  String[]sementes={cabeca,
+   res.relacao==null?cabeca:cabeca+" "+res.relacao,
+   "eu",cabeca+" bom","a "+cabeca};
+  for(int i=0;i<quantas*4;i++){
+   String g=motor.markov.gerar(
+    sementes[i%sementes.length],9+(i%4));
+   if(g!=null)candidatas.add(g);}
+  // 3d) Markov bidirecional crescendo ao redor do tema
+  for(int i=0;i<quantas*2;i++){
+   String g=motor.bidirecional.gerarAoRedor(cabeca,4);
+   if(g!=null)candidatas.add(g);}
+  // 3e) blocos do tabu encaixando palavra/classe
+  for(int i=0;i<3;i++){
+   String g=motor.montarComBlocos(tema,"conversa");
+   if(g!=null){candidatas.add(g);origem.put(limpar(g),2);}}
+
+  // 4) filtro + reranking com novidade/fluencia
+  List<String>avaliadas=new ArrayList<String>();
+  Map<String,Double>nota=new HashMap<String,Double>();
+  Map<String,Boolean>coerente=new HashMap<String,Boolean>();
+  for(String c:candidatas){
+   if(c==null)continue;
+   String frase=limpar(c);
+   if(frase==null||avaliadas.contains(frase))continue;
+   List<String>w=Montador.palavras(frase);
+   if(w.size()<4||w.size()>12)continue;
+   if(motor.ehEco(frase,null))continue;
+   if(!w.contains(cabeca)&&!tocaRelacao(w,relacoes))continue;
+   avaliadas.add(frase);
+   double flu=motor.montador.fluencia(frase);
+   // coerente de verdade: encaixe + pares vizinhos conhecidos.
+   // So encaixe deixava salada passar como coerente (medido).
+   boolean ok=motor.fraseMontadaCoerente(frase)&&flu>=0.5;
+   coerente.put(frase,ok);
+   Integer org=origem.get(frase);
+   double n=Reranking.pontuar(frase,vies,
+     motor.ultimasDuasRespostas(),motor.blocos,motor.dicionario)
+    +motor.montador.novidade(frase)*3.0
+    +flu*10.0
+    +Math.min(motor.montador.juncoes(frase),3)*0.5
+    +(org==null?0:org.intValue())
+    +(ok?3.0:0.0)
+    -(w.size()>10?(w.size()-10)*0.8:0.0)
+    -(terminaFraca(w.get(w.size()-1))?6.0:0.0)
+    +(res.relacao!=null&&w.contains(res.relacao)?2.0:0.0)
+    +(w.indexOf(cabeca)>=0&&w.indexOf(cabeca)<=2?1.0:0.0)
+    -(motor.montador.ehCopia(frase)?6.0:0.0);
+   nota.put(frase,n);}
+  res.candidatas=avaliadas.size();
+  Collections.sort(avaliadas,new Comparator<String>(){
+   public int compare(String a,String b){
+    return Double.compare(nota.get(b),nota.get(a));}});
+  // escolhe com diversidade: nao devolve a mesma ideia 5 vezes
+  for(String frase:avaliadas){
+   if(res.frases.size()>=Math.max(1,quantas))break;
+   boolean parecida=false;
+   for(String ja:res.frases)
+    if(jaccard(frase,ja)>=0.7)parecida=true;
+   if(parecida)continue;
+   res.frases.add(frase);
+   if(!motor.montador.ehCopia(frase))res.novas++;
+   if(Boolean.TRUE.equals(coerente.get(frase)))res.coerentes++;}
+  geradasTotal+=res.frases.size();
+  novasTotal+=res.novas;
+  coerentesTotal+=res.coerentes;
+  // 5) aprendizado: a melhor frase nova e coerente volta como
+  // material de peso baixo — combinacao que ninguem escreveu
+  // vira ponto de partida da proxima geracao.
+  for(String frase:res.frases){
+   if(Boolean.TRUE.equals(coerente.get(frase))
+     &&!motor.montador.ehCopia(frase)
+     &&aprendidasGeradas<MAX_APRENDIDAS_GERADAS){
+    motor.markov.aprenderPeso(frase,1);
+    motor.bidirecional.aprender(frase);
+    motor.relacoes.aprender(frase);
+    aprendidasGeradas++;
+    break;}}
+  return res;}
+
+ /** Uma frase gerada sozinho (autonomia/silencio/!sozinho). */
+ public String gerarSozinho(String pedido){
+  Resultado r=gerar(pedido,3);
+  for(String f:r.frases)
+   if(Autonomia.natural(f))return capitalizar(f);
+  return r.frases.isEmpty()?null:capitalizar(r.frases.get(0));}
+
+ /** Placar acumulado da sessao, honesto. */
+ public String placarSessao(){
+  return "gerador nesta sessao: "+geradasTotal+" frases montadas"
+   +" na hora, "+novasTotal+" novas, "+coerentesTotal
+   +" coerentes, "+aprendidasGeradas
+   +" voltaram como material de peso baixo";}
+
+ /** Verbo transitivo solto no fim = frase cortada no meio. */
+ private static boolean terminaFraca(String w){
+  return Arrays.asList("ajuda","deixa","faz","volta","guarda",
+   "pede","combina","rende","anuncia","cheira","toca","tocou",
+   "acalma","molha","esquenta","refresca","anima","libera",
+   "puxa","traz","leva","mostra","conta","chama","enche",
+   "espanta","renova","organiza","mistura","divide","merece",
+   "precisa","quer","gosta","fica","passa","chega","comeca",
+   "termina","abre","fecha","guarda","escuta","olha").contains(w);}
+ private boolean tocaRelacao(List<String>w,List<String>relacoes){
+  for(int i=0;i<relacoes.size()&&i<6;i++)
+   if(w.contains(relacoes.get(i)))return true;
+  return false;}
+ private String limpar(String c){
+  String f=Estilo.semVei(c.replaceAll("\\s+"," ").trim());
+  f=f.replaceAll("[.!?]+$","").trim();
+  if(f.length()<8)return null;
+  String cf=Normalizador.canonico(f);
+  if(cf.contains("treinoyio"))return null; // marcador nao vaza
+  return cf;}
+ private static String capitalizar(String f){
+  if(f==null||f.isEmpty())return f;
+  String s=Character.toUpperCase(f.charAt(0))+f.substring(1);
+  return s.endsWith(".")?s:s+".";}
+ private static double jaccard(String a,String b){
+  Set<String>sa=new HashSet<String>(Montador.palavras(a));
+  Set<String>sb=new HashSet<String>(Montador.palavras(b));
+  int comum=0;for(String w:sa)if(sb.contains(w))comum++;
+  int uniao=sa.size()+sb.size()-comum;
+  return uniao==0?0:(double)comum/uniao;}}

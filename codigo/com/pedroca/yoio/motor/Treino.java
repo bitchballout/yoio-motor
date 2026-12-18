@@ -153,6 +153,133 @@ public final class Treino{
   "vc ta bem mesmo ou so falando",
   "to de boa hj sem pressa nenhuma",
   "a gente conversa depois sem falta"};
+ /** 13.8: corpus ampliado pro gerador e pro treino forte do
+  * Markov — frases proprias novas (cidade, futuro, memoria,
+  * noite, inventar, gerar), mesmo espirito: material de
+  * montagem, nao resposta pronta, sem texto de terceiros. */
+ static final String[]NOVAS138={
+  // gerar e inventar (o bot que monta sozinho)
+  "inventar frase nova combina com conversa boa",
+  "a ideia nova nasce de palavra conhecida",
+  "montar texto sozinho rende surpresa boa",
+  "a frase gerada guarda pedaco de conversa antiga",
+  "criar coisa nova comeca com tema simples",
+  "o assunto puxa palavra que puxa outra",
+  "gerar ideia boa pede memoria e calma",
+  "a combinacao nova faz a frase nascer",
+  "palavra velha em ordem nova vira frase nova",
+  "o tema quente guia a montagem da frase",
+  "pensar sozinho organiza a cabeca da gente",
+  "a memoria guarda tema pra gerar depois",
+  // cidade e rua
+  "a cidade acorda cedo com barulho de rua",
+  "andar na cidade de tarde rende historia",
+  "a praca da cidade guarda conversa e sombra",
+  "o onibus lotado atravessa a cidade devagar",
+  "a rua movimentada mistura cheiro e som",
+  "morar na cidade grande cansa e anima",
+  "a esquina conhecida guarda lembranca de infancia",
+  "o centro da cidade fervilha no fim de tarde",
+  "passear na cidade sem pressa descansa a vista",
+  "a cidade pequena conhece todo mundo pelo nome",
+  // futuro e planos
+  "o futuro chega um dia de cada vez",
+  "sonhar com o futuro ajuda a organizar o presente",
+  "o plano de amanha comeca com passo pequeno hoje",
+  "pensar no futuro sem medo deixa a cabeca leve",
+  "a semana que vem guarda chance nova",
+  "o ano novo traz plano e vontade de mudar",
+  "guardar dinheiro hoje ajuda o futuro a respirar",
+  "o caminho longo comeca na primeira esquina",
+  "amanhã a gente tenta de novo com calma",
+  "o futuro bom se constroi com tarefa pequena",
+  // memoria e lembranca
+  "a memoria guarda cheiro de cafe e chuva",
+  "lembrar do passado aquece o peito da gente",
+  "a foto antiga traz memoria boa de volta",
+  "guardar lembranca boa ajuda em dia ruim",
+  "a memoria da conversa rende assunto depois",
+  "esquecer detalhe pequeno faz parte da vida",
+  "a lembranca da escola volta com musica antiga",
+  "contar memoria boa anima a roda de amigo",
+  "o caderno guarda memoria escrita a mao",
+  "memoria boa merece ser contada com calma",
+  // noite
+  "a noite calma combina com musica baixa",
+  "olhar a lua de noite acalma a cabeca",
+  "a rua vazia de noite guarda silencio bom",
+  "conversar ate tarde rende risada e sono",
+  "a noite de sexta pede filme e pipoca",
+  "dormir com a janela aberta traz brisa boa",
+  "o ceu de noite guarda estrela e sonho",
+  "a madrugada silenciosa ajuda a pensar melhor",
+  "acordar de noite quebra o sono bom",
+  "a noite longa pede cobertor e descanso",
+  // amizade e conversa (mais)
+  "amigo de verdade aparece em dia dificil",
+  "conversar com amigo velho renova a energia",
+  "a risada de amigo contagia a casa toda",
+  "guardar segredo de amigo e questao de respeito",
+  "amigo bom divide lanche e conversa",
+  "a distancia nao apaga amizade de verdade",
+  "chamar amigo pra passear anima o fim de semana",
+  "ouvir amigo com atencao fortalece a amizade",
+  // natureza e tempo
+  "o vento da tarde balanca a cortina da janela",
+  "a arvore grande guarda sombra pra todo mundo",
+  "o rio calmo atravessa a mata devagar",
+  "a flor nova abre quando o sol aparece",
+  "o tempo muda rapido no fim de tarde",
+  "a nuvem pesada anuncia chuva boa",
+  "o passarinho canta cedo na janela do quarto",
+  "a terra molhada guarda cheiro de chuva",
+  "o sol forte pede agua e sombra",
+  "a brisa leve refresca a tarde quente",
+  // casa e rotina (mais)
+  "arrumar a mesa pro jantar junta a familia",
+  "a cozinha cheira a comida caseira boa",
+  "lavar a louca depois do almoco vira rotina",
+  "o sofa macio chama depois do trabalho",
+  "abrir a janela renova o ar do quarto",
+  "a casa arrumada deixa o dia mais leve",
+  "cozinhar arroz soltinho pede calma e agua certa",
+  "o banho morno relaxa depois de dia longo",
+  // estudo e trabalho (mais)
+  "revisar o resumo na vespera ajuda na prova",
+  "o trabalho em equipe rende mais que sozinho",
+  "aprender com erro faz parte do caminho",
+  "a tarefa dificil fica leve dividindo em partes",
+  "estudar de manha fixa melhor a materia",
+  "o projeto novo comeca com ideia simples",
+  "terminar o trabalho cedo libera a noite toda",
+  "perguntar duvida na aula ajuda a turma toda",
+  // musica e festa (mais)
+  "a musica pop nova gruda na cabeca facil",
+  "dancar na festa com amigo rende foto boa",
+  "o album novo mistura saudade e festa",
+  "cantar no chuveiro anima a manha toda",
+  "a playlist calma combina com estudo e cafe",
+  "ouvir musica alta no quarto espanta o sono",
+  "a letra triste guarda verdade escondida",
+  "o show ao vivo guarda energia diferente",
+  // sentimento (mais)
+  "a alegria simples mora em conversa boa",
+  "chorar um pouco alivia o peito apertado",
+  "o medo passa quando a gente conversa",
+  "a saudade de casa aperta no domingo",
+  "rir ate doer a barriga faz bem demais",
+  "a calma volta depois de respirar fundo",
+  "o carinho da familia segura a gente",
+  "ficar triste um dia nao apaga o resto",
+  // celular e internet (mais)
+  "o celular descarrega bem na hora errada",
+  "pesquisar assunto novo abre mundo diferente",
+  "o video engracado rende risada no grupo",
+  "guardar foto no celular guarda memoria viva",
+  "a internet lenta testa a paciencia da gente",
+  "jogar online com amigo vira rotina boa",
+  "o aplicativo novo organiza a semana toda",
+  "desligar a tela um pouco descansa a cabeca"};
  /** Frases de treino com giria/abreviacao pro HMM/POS: a forma
   * normalizada (pre-POS) e que etiqueta, o original fica. */
  static final String[]GIRIA={
@@ -164,29 +291,38 @@ public final class Treino{
   "vc ouviu a musica nova tb",
   "pq vc nao me contou antes",
   "agr sim eu entendi tudo direito"};
- public static int totalFrases(){return FRASES.length;}
+ public static int totalFrases(){return FRASES.length+NOVAS138.length;}
  public static int totalPalavras(){
   int n=0;for(String f:FRASES)n+=Normalizador.tokens(f).size();
+  for(String f:NOVAS138)n+=Normalizador.tokens(f).size();
   return n;}
  /** Aplica o treino no motor uma vez (flag no proprio motor via
   * corpus: se a primeira frase ja esta, nao reaplica). Devolve
   * quantas frases novas entraram no corpus do Montador. */
  public static int aplicar(Motor m){
   if(m==null)return 0;
-  if(m.montador.conhece("treinoyio3"))return 0;
+  if(m.montador.conhece("treinoyio38"))return 0;
   int antes=m.montador.tamanhoCorpus();
   int i=0;
-  for(String frase:FRASES){
+  // 13.8: quem ja tinha o treino antigo so recebe as novas,
+  // sem dobrar a contagem do Markov nas frases velhas.
+  String[][]lotes=m.montador.conhece("treinoyio3")
+   ?new String[][]{NOVAS138}:new String[][]{FRASES,NOVAS138};
+  int loteIdx=0;
+  for(String[]lote:lotes){loteIdx++;
+   for(String frase:lote){
    m.montador.aprender(frase);
-   m.markov.aprender(frase);
+   m.markov.aprenderPeso(frase,3); // 13.8 treino forte
    m.bidirecional.aprender(frase);
    m.relacoes.aprender(frase);
    m.blocos.aprender(frase,m.dicionario);
    // HMM: subconjunto (1 a cada 4) + giria abaixo — treinar
    // tudo a cada motor novo pesava no aparelho e no teste.
-   if(i++%4==0)m.hmm.aprender(m.blocos.analisar(
-    Normalizador.fraseParaPos(frase),"conversa",null,null,
-    m.dicionario,null).palavras);}
+   // HMM fica no subconjunto antigo: corpus novo e do
+   // gerador/Markov, nao muda a etiquetagem ja provada
+   if(loteIdx==1&&lotes.length>1&&i++%4==0)m.hmm.aprender(
+    m.blocos.analisar(Normalizador.fraseParaPos(frase),
+    "conversa",null,null,m.dicionario,null).palavras);}}
   for(String frase:GIRIA){
    m.blocos.aprender(frase,m.dicionario);
    m.hmm.aprender(m.blocos.analisar(
@@ -194,4 +330,5 @@ public final class Treino{
     m.dicionario,null).palavras);}
   // marcador de treino aplicado (palavra fora do uso comum)
   m.montador.aprender("treinoyio3 marca o corpus de fabrica");
+  m.montador.aprender("treinoyio38 marca o gerador proprio");
   return m.montador.tamanhoCorpus()-antes;}}

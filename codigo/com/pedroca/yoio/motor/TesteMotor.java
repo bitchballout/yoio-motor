@@ -1683,6 +1683,53 @@ public final class TesteMotor{
    &&Maos.ehPedidoExterno("kundige mein abo bitte","de")
    &&Maos.ehPedidoExterno("annulla il mio abbonamento","it"),
    "13.7 variantes novas negam");
+  // 13.8: gerador proprio em camadas + treino forte do Markov
+  Motor mg=new Motor();Treino.aplicar(mg);mg.semearDicionario();
+  checar(Treino.totalFrases()>=230&&mg.markov.transicoes()>2000
+   &&mg.markov.vocabulario()>400,
+   "13.8 treino forte: "+Treino.totalFrases()+" frases, Markov "
+   +mg.markov.transicoes()+" transicoes ordem 1-3, vocab "
+   +mg.markov.vocabulario());
+  String[]temas138={"cafe","musica","mar","chuva","estudar","sono",
+   "amigo","casa","livro","jogo","saudade","noite","escola",
+   "historia","cidade","futuro","memoria","natureza","conversa",
+   "amizade"};
+  int ger138=0,nov138=0,coe138=0;
+  for(String tema138:temas138){
+   Gerador.Resultado r138=mg.gerar(tema138,1);
+   if(r138.frases.isEmpty())continue;
+   ger138++;nov138+=r138.novas;coe138+=r138.coerentes;}
+  System.out.println("13.8 gerador 20 temas: geradas="+ger138
+   +" novas="+nov138+" coerentes="+coe138);
+  checar(ger138>=18&&nov138>=16&&coe138>=12,
+   "13.8 gerador gera novo e coerente ("+ger138+"/"+nov138
+   +"/"+coe138+")");
+  String cmdGera=mg.responderLocal("!gera cafe");
+  checar(cmdGera!=null&&cmdGera.contains("gerando sozinho")
+   &&cmdGera.contains("novas (nao existem no corpus)"),
+   "13.8 !gera cafe com placar de novidade");
+  String sozinho138=mg.gerarSozinho("noite");
+  checar(sozinho138!=null&&sozinho138.length()>8
+   &&!Normalizador.canonico(sozinho138).contains("vei"),
+   "13.8 gerarSozinho monta fala propria: "+sozinho138);
+  // aprendizado da conversa alimenta o Markov (peso 2)
+  Motor mc138=new Motor();
+  mc138.aprenderFrase("o gato preto dorme no sofa macio");
+  checar(mc138.markov.vocabulario()>=6
+   &&mc138.markov.probabilidade(
+     java.util.Arrays.asList("o","gato"),"preto")>0,
+   "13.8 conversa treina o Markov");
+  // vies de tema: transicao pro tema pesa mais
+  Motor mv=new Motor();Treino.aplicar(mv);
+  java.util.List<String>vies138=new java.util.ArrayList<String>();
+  vies138.add("cafe");vies138.addAll(mv.relacoes.descobrir("cafe"));
+  mv.markov.definirViesTema(vies138);
+  checar(mv.markov.temVies("cafe")&&mv.markov.temVies("acordar"),
+   "13.8 vies de tema/relacao no Markov");
+  Bateria50.Resultado bateria138=Bateria50.rodar();
+  System.out.println("13.8 bateria pessoa normal: "+bateria138.placar());
+  checar(bateria138.passaram>=49,
+   "13.8 bateria >=49/50 ("+bateria138.placar()+")");
   Bateria50.Resultado bateria135=Bateria50.rodar();
   System.out.println("13.5 bateria pessoa normal: "+bateria135.placar());
   checar(bateria135.passaram>=49,

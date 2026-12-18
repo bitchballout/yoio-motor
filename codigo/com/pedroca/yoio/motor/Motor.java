@@ -26,6 +26,9 @@ public final class Motor{
  public final Relacoes relacoes=new Relacoes();
  public final MarkovBidirecional bidirecional=new MarkovBidirecional();
  public final Variantes variantes=new Variantes(relacoes,bidirecional);
+ // 13.8: gerador proprio em camadas (ideia->esqueleto->palavras
+ // ->filtro->aprendizado), gera sozinho sem resposta pronta
+ public final Gerador gerador=new Gerador(this);
  public final PalavrasPtBr palavrasPtBr=new PalavrasPtBr();
  public final Estilo estilo=new Estilo();
  public final Ocorridos ocorridos=new Ocorridos();
@@ -74,6 +77,7 @@ public final class Motor{
  private void aplicarViesSessao(){
   java.util.List<String>vies=temaEntidadeSessao();
   montador.definirViesTema(vies);
+  markov.definirViesTema(vies); // 13.8 Markov no tema
   if(markovifyCache!=null)markovifyCache.definirViesTema(vies);}
  public void aprenderGosto(String gosto){
   if(gosto==null||gosto.trim().length()==0)return;
@@ -96,7 +100,7 @@ public final class Motor{
   // "o que voce faz?" voltava como resposta e "capital" vazava
   // pra opiniao seguinte.
   boolean pergunta=frase!=null&&frase.trim().endsWith("?");
-  if(!pergunta)markov.aprender(frase);
+  if(!pergunta)markov.aprenderPeso(frase,2); // 13.8 conversa treina o Markov
   // Fato pessoal e memoria, nao material de montagem ("meu nome e X"
   // viraria verso torto): corpus do montador so recebe conversa/pesquisa.
   String cf=Normalizador.canonico(frase);
@@ -180,6 +184,23 @@ public final class Motor{
     +montador.tamanhoCorpus()+" frases"
     +(novas>0?" (+"+novas+" agora)":"")
     +". Isso alimenta a montagem, nao e resposta pronta.";}
+  if(t0.equals("gera")||t0.startsWith("gera ")){
+   // 13.8 prova do gerador: frases montadas na hora + placar
+   String tema=raw.replaceFirst("(?i)^!?gera\\s+(de\\s+|sobre\\s+)?","").trim();
+   Gerador.Resultado r=gerador.gerar(
+    tema.length()==0?null:tema,variante.variantesFrase);
+   if(r.frases.isEmpty())return "nao encaixou gerar sobre \""
+    +(tema.length()==0?"isso":tema)
+    +"\" ainda — conversa comigo sobre isso que eu aprendo material.";
+   StringBuilder sb=new StringBuilder("gerando sozinho sobre "
+    +r.tema+(r.relacao==null?"":" (ideia: "+r.tema+" -> "+r.relacao+")")
+    +", montado na hora, sem frase pronta:");
+   for(String f:r.frases)
+    sb.append("\n- ").append(Character.toUpperCase(f.charAt(0)))
+     .append(f.substring(1)).append(".");
+   sb.append("\n").append(r.placar());
+   sb.append("\n").append(gerador.placarSessao());
+   return sb.toString();}
   if(t0.startsWith("variantes")){ // canonico tira o "!": !variantes cafe
    String tema=raw.replaceFirst("(?i)^!?variantes\\s+(de\\s+)?","").trim();
    if(tema.length()==0)tema="cafe";
@@ -557,6 +578,12 @@ public final class Motor{
    java.util.regex.Matcher m=java.util.regex.Pattern.compile("(\\d+)\\s*palavras").matcher(t);
    if(m.find())n=Integer.parseInt(m.group(1));
    if(t.contains("frase")&&!t.contains("palavras"))n=8;
+   // 13.8: frase pedida nasce no gerador em camadas
+   if(!t.contains("palavras")&&tema!=null){
+    Gerador.Resultado rg=gerador.gerar(tema,3);
+    for(String f:rg.frases)
+     if(fraseMontadaCoerente(f)&&tocaRelacao(f,tema))
+      return f+".";}
    String montada=montarTexto(tema,n);
    if(t.contains("palavras"))return montada; // contagem exata manda
    // 13.3: frase montada torta/sem tema nao vai — variante da
@@ -577,7 +604,14 @@ public final class Motor{
  public int aprenderPesquisa(String texto){
   blocos.aprenderTexto(texto,dicionario);
   relacoes.aprenderTexto(texto);bidirecional.aprenderTexto(texto);
+  markov.aprenderTexto(texto,1); // 13.8 pesquisa alimenta o Markov
   return montador.aprenderTexto(texto);}
+ /** 13.8: gera frases novas na hora pelo gerador em camadas. */
+ public Gerador.Resultado gerar(String tema,int quantas){
+  return gerador.gerar(tema,quantas);}
+ /** 13.8: uma fala gerada sozinho (autonomia/!sozinho/silencio). */
+ public String gerarSozinho(String tema){
+  return gerador.gerarSozinho(tema);}
  /** YIO-3: variantes da mesma ideia (!variantes cafe), reranqueadas
   * e sem repetir as ultimas respostas. */
  public java.util.List<String>variantesDe(String tema,int quantas){
@@ -881,7 +915,7 @@ public final class Motor{
   String avaliacao=nota>=0?(feminino?"boa":"bom"):"ruim";
   String[]motivosBom={"combina com conversa boa e fica na cabeça",
    "tem um jeito próprio que gruda",
-   "ajuda a conversa a render assunto",
+   "fica na cabeça o dia inteiro",
    "guarda uma vibe que eu curto"};
   String[]motivosRuim={"quebra o ritmo e confunde mais que ajuda",
    "não combina com o que eu guardo de bom",
