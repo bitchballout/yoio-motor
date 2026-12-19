@@ -369,7 +369,11 @@ public final class Motor{
   // corretor no caminho principal: palavra torta com correcao
   // segura vira confirmacao curta, nao pesquisa generica
   boolean factual=t0.matches("^(quem|quando|onde|qual|quais|quantos|quantas|cade)\\b.*");
-  for(String w:factual?java.util.Collections.<String>emptyList():Normalizador.tokens(raw)){
+  // 13.11 corretor nao rouba conversa longa: em frase de
+  // assunto ("meu cachorro aprendeu um truque novo") palavra
+  // desconhecida e tema pra aprender, nao erro pra confirmar.
+  boolean fraseCurta=Normalizador.tokens(raw).size()<=5;
+  for(String w:factual||!fraseCurta?java.util.Collections.<String>emptyList():Normalizador.tokens(raw)){
    String c=corrigirPalavra(w);
    if(!c.equals(Normalizador.canonico(w))&&w.length()>3
      &&!c.startsWith(Normalizador.canonico(w))
@@ -425,9 +429,13 @@ public final class Motor{
   if(relevante!=null&&!ehEco(relevante,raw))
    return relevante;
   return null;}
- /** 13.9 tema da conversa aberta: palavra de conteudo mais
-  * forte da frase, senao tema quente/gosto. */
- private String temaConversa(String raw){
+ /** 13.11 temas da conversa presos: substantivo de conteudo
+  * (objeto/sujeito/entidade dos blocos+POS) vence qualidade e
+  * verbo — "cachorro aprendeu truque novo" e cachorro/truque,
+  * nao "novo" (que fugia pra videogame novo). Qualidade
+  * generica (novo/boa/bom/dificil) nunca vira tema se ha
+  * substantivo na frase. Devolve [tema, ancora] ranqueados. */
+ public java.util.List<String> temasConversa(String raw){
   java.util.Set<String>fora=new java.util.HashSet<String>(
    java.util.Arrays.asList("eu","vc","voce","a","o","as","os","um",
     "uma","de","do","da","em","no","na","que","e","to","tou","estou",
@@ -438,18 +446,76 @@ public final class Motor{
     "todo","toda","dia","vez","coisa","gente","ainda","agora","depois",
     "antes","quando","onde","como","porque","pq","tambem","tb",
     "ajuda","deixa","guarda","fica","rende","combina","faz","vai",
-    "vem","traz","leva","pede","merece","parece","continua"));
-  String melhor=null;int melhorPeso=-1;
+    "vem","traz","leva","pede","merece","parece","continua",
+    "novo","nova","novos","novas","bom","boa","bons","boas","ruim",
+    "grande","pequeno","pequena","dificil","facil","bonito","bonita",
+    "legal","chato","chata","puxado","puxada","calmo","calma",
+    "azul","verde","vermelho","vermelha","preto","preta","branco",
+    "branca","amarelo","amarela","todo","toda","muita","muito",
+    "bastante","pouco","pouca","outro","outra","mesmo","mesma",
+    "primeiro","primeira","ultimo","ultima","certo","certa",
+    "para","nas","nos","pelo","pela","sobre","entre","ate",
+    "desde","contra","adoro","gosta","gosto","acha","comi",
+    "comprei","aprendeu","atrasou","cresceu","caiu","ficou",
+    "joga","fez","estava","dormiu","tocar","aprender","viajar",
+    "andar","tomar","comer"));
+  Blocos.Quadro q=analisarComPos(raw,"conversa",null,null);
+  java.util.Map<String,Blocos.Classe>classe=
+   new java.util.HashMap<String,Blocos.Classe>();
+  for(Blocos.Bloco b:q.palavras)classe.put(b.palavra,b.classe);
+  final java.util.Map<String,Integer>peso=
+   new java.util.HashMap<String,Integer>();
+  java.util.List<String>candidatas=new java.util.ArrayList<String>();
+  int posicao=0;String anterior="";
   for(String w:Normalizador.canonico(raw).split(" ")){
-   if(w.length()<3||fora.contains(w))continue;
-   int peso=relacoes.descobrir(w).size()*2
-    +(dicionario.buscar(w)!=null?1:0)+w.length()/4;
-   if(peso>melhorPeso){melhorPeso=peso;melhor=w;}}
-  if(melhor!=null){
-   if(melhor.startsWith("chov"))return "chuva";
-   if(melhor.startsWith("dorm"))return "sono";
-   if(melhor.startsWith("estud"))return "estudar";
-   return melhor;}
+   posicao++;
+   String antes=anterior;anterior=w;
+   if(w.length()<3||fora.contains(w)||peso.containsKey(w))continue;
+   Blocos.Classe c=classe.get(w);
+   int p=0;
+   if(c==Blocos.Classe.OBJETO||c==Blocos.Classe.SUJEITO
+     ||c==Blocos.Classe.ENTIDADE||c==Blocos.Classe.LUGAR)p+=100;
+   else if(c==Blocos.Classe.DESCONHECIDA)p+=40;
+   else if(c==Blocos.Classe.QUALIDADE)p-=80;
+   else if(c==Blocos.Classe.VERBO)p-=80;
+   else if(c!=null)p-=80;
+   // "meu cachorro", "uma pizza": possessivo/artigo antes
+   // denuncia substantivo de conteudo mesmo sem POS conhecer
+   // (HMM chama cachorro de NEGACAO e celular de VERBO).
+   boolean possessivo=antes.matches("meu|minha|seu|sua|nosso|nossa");
+   if(possessivo)p+=200;
+   if(antes.matches("o|a|os|as|um|uma|uns|umas|do|da|no|na"))p+=15;
+   // infinitivo solto e acao, nao assunto (tomar cafe -> cafe)
+   if(!possessivo&&w.matches(".*(ar|er|ir)$")&&w.length()>=5)p-=45;
+   // sufixo de qualidade denuncia mesmo sem POS
+   if(w.matches(".*(oso|osa|ivo|iva|ado|ada|ido|ida)$"))p-=30;
+   // verbo flexionado comum nao e tema
+   if(w.matches(".*(ou|eu|iu|ava|ando|endo|indo)$")
+     &&c==Blocos.Classe.VERBO)p-=30;
+   p+=Math.min(relacoes.descobrir(w).size(),5);
+   p+=(dicionario.buscar(w)!=null?2:0)+Math.min(w.length(),10)/2;
+   p-=posicao*4; // primeiro substantivo costuma ser o assunto
+   peso.put(w,p);candidatas.add(w);}
+  java.util.Collections.sort(candidatas,
+   new java.util.Comparator<String>(){
+    public int compare(String a,String b){
+     return peso.get(b)-peso.get(a);}});
+  java.util.List<String>temas=new java.util.ArrayList<String>();
+  for(String w:candidatas){
+   // ancora/tema so palavra de conteudo com peso positivo:
+   // verbo flexionado nao vira segundo assunto da frase.
+   if(peso.get(w)<30&&!temas.isEmpty())continue;
+   String tema=w;
+   if(tema.startsWith("chov"))tema="chuva";
+   else if(tema.startsWith("dorm"))tema="sono";
+   else if(tema.startsWith("estud"))tema="estudar";
+   if(!temas.contains(tema))temas.add(tema);
+   if(temas.size()>=3)break;}
+  return temas;}
+ /** 13.9 tema da conversa aberta, agora preso no substantivo. */
+ private String temaConversa(String raw){
+  java.util.List<String>temas=temasConversa(raw);
+  if(!temas.isEmpty())return temas.get(0);
   String assunto=contextoLongo.assunto();
   return assunto!=null&&assunto.length()>0?assunto
    :(gostos.isEmpty()?null:gostos.get(0));}
@@ -470,9 +536,11 @@ public final class Motor{
   if(classificarFrase(raw).rota==ClassificadorFrase.Rota.PESQUISAR
     &&t.contains("?"))return null;
   buscarContextoMemoria(raw);
-  String tema=temaConversa(raw);
+  java.util.List<String>temas=temasConversa(raw);
+  String tema=!temas.isEmpty()?temas.get(0):temaConversa(raw);
   if(tema==null||tema.length()==0)return null;
-  Gerador.Resultado r=gerador.gerar(tema,4);
+  String ancora=temas.size()>1?temas.get(1):null;
+  Gerador.Resultado r=gerador.gerarComAncora(tema,ancora,8);
   String cabeca=tema.split(" ")[0];
   String melhor=null;double melhorNota=-1e9;
   for(String f:r.frasesCoerentes){
@@ -480,8 +548,23 @@ public final class Motor{
    double flu=montador.fluencia(f);
    if(flu<0.6)continue;
    double nota=flu*10+montador.juncoes(f)
-    -Montador.palavras(f).size()*0.4;
+    -Montador.palavras(f).size()*0.4
+    +(ancora!=null&&Montador.palavras(f).contains(ancora)?20:0)
+    -(ancora!=null&&!Montador.palavras(f).contains(ancora)?20:0);
    if(nota>melhorNota){melhorNota=nota;melhor=f;}}
+  // 13.11 se nenhuma coerente prendeu tema+ancora, usa a
+  // melhor gerada presa (esqueleto forcado) em vez de fugir
+  // pra frase de outro assunto ou cair em eco/pesquisa.
+  if(melhor==null){
+   for(String f:r.frases){
+    if(ehEco(f,raw))continue;
+    java.util.List<String>w=Montador.palavras(f);
+    if(w.contains(cabeca)
+      &&(ancora==null||w.contains(ancora))){melhor=f;break;}}}
+  if(melhor==null&&ancora!=null){
+   for(String f:r.frases){
+    if(ehEco(f,raw))continue;
+    if(Montador.palavras(f).contains(cabeca)){melhor=f;break;}}}
   if(melhor==null)return null;
   return marcarGerada("gerador-conversa",
    Character.toUpperCase(melhor.charAt(0))+melhor.substring(1)+".");}
@@ -694,7 +777,17 @@ public final class Motor{
      if(fraseMontadaCoerente(f)&&tocaRelacao(f,tema))
       return marcarGerada("gerador-frase",f+".");}
    String montada=montarTexto(tema,n);
-   if(t.contains("palavras"))return montada; // contagem exata manda
+   if(t.contains("palavras")){
+    // 13.11 contagem exata E tema preso: tenta de novo ate
+    // a montagem conter o tema pedido, sem fugir do assunto.
+    String cabecaTema=tema==null?null
+     :Normalizador.canonico(tema).split(" ")[0];
+    for(int tent=0;tent<16&&cabecaTema!=null;tent++){
+     if(montada!=null&&Normalizador.canonico(montada)
+       .contains(cabecaTema))break;
+     String outra=montarTexto(tema,n);
+     if(outra!=null)montada=outra;}
+    return montada;}
    // 13.3: frase montada torta/sem tema nao vai — variante da
    // ideia (relacao+PCFG) e coerente por construcao.
    if(montada!=null&&tema!=null
@@ -996,7 +1089,12 @@ public final class Motor{
   for(String x:w)if(x.equals("bom")||x.equals("boa")||x.equals("ruim")
     ||x.equals("legal")||x.equals("chato")||x.equals("chata"))avaliacoes++;
   if(avaliacoes>1)return false;
-  if(montador.fluencia(g)<0.55)return false;
+  // esqueleto de opiniao (acho + tema + avaliacao) ja e
+  // estrutura coerente; fluencia de pares do corpus nao pode
+  // vetar o motivo curto montado dele.
+  boolean esqueletoOpiniao=primeira.equals("acho")&&temTema
+   &&temAvaliacao;
+  if(montador.fluencia(g)<(esqueletoOpiniao?0.1:0.55))return false;
   String cg=Normalizador.canonico(g);
   if(cg.contains("porque eu "))return false;
   for(int i=0;i+1<w.size();i++)
@@ -1290,7 +1388,16 @@ public final class Motor{
   if(palavra==null||palavra.trim().length()==0)return null;
   semearDicionario(); // corpus do dicionario sustenta a montagem
   String g=montarTexto(palavra.trim(),12);
-  if(g==null)g=montarTexto(palavra.trim(),10);
+  if(g==null||!Normalizador.canonico(g)
+    .contains(Normalizador.canonico(palavra.trim())))
+   g=montarTexto(palavra.trim(),10);
+  if(g==null||!Normalizador.canonico(g)
+    .contains(Normalizador.canonico(palavra.trim()))){
+   // 13.11 gerador preso na palavra aprendida
+   Gerador.Resultado r=gerador.gerar(palavra.trim(),4);
+   for(String f:r.frases)if(Montador.palavras(f).contains(
+     Normalizador.canonico(palavra.trim()).split(" ")[0])){
+    g=Character.toUpperCase(f.charAt(0))+f.substring(1)+".";break;}}
   if(g==null){
    java.util.List<String>v=montarVariacoes(palavra.trim(),10,1);
    if(!v.isEmpty())g=Character.toUpperCase(v.get(0).charAt(0))

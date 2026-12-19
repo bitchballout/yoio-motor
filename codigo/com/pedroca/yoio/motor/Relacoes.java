@@ -56,7 +56,17 @@ public final class Relacoes{
   ligar("plano","organizar",4);ligar("tarefa","terminar",4);
   ligar("dor","descansar",4);ligar("cabeca","pensar",4);
   ligar("coracao","sentir",4);ligar("alegria","rir",5);
-  ligar("medo","conversar",3);ligar("vergonha","conversar",3);}
+  ligar("medo","conversar",3);ligar("vergonha","conversar",3);
+  // 13.11 semente forte nao perde pra co-ocorrencia do
+  // corpus de treino maior (mar->nadar, cafe->acordar).
+  ligar("mar","nadar",20);ligar("cafe","acordar",20);
+  ligar("estudar","aprender",20);ligar("musica","ouvir",15);
+  ligar("livro","ler",15);ligar("chuva","molhar",15);
+  ligar("escola","estudar",15);ligar("prova","estudar",15);
+  ligar("cachorro","passear",15);ligar("gato","dormir",15);
+  ligar("pizza","comer",15);ligar("bicicleta","andar",15);
+  ligar("violao","tocar",15);ligar("futebol","jogar",15);
+  ligar("praia","nadar",15);ligar("celular","mexer",15);}
  public void ligar(String a,String b,int peso){
   if(a==null||b==null||a.equals(b))return;
   Map<String,Integer>m=grafo.get(a);

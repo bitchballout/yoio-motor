@@ -30,7 +30,17 @@ public final class Gerador{
  private int geradasTotal=0,novasTotal=0,coerentesTotal=0;
  private int aprendidasGeradas=0;
  private static final int MAX_APRENDIDAS_GERADAS=300;
+ // 13.11 ancora da conversa: segunda palavra de conteudo da
+ // mensagem da pessoa. Candidata sem tema+ancora perde feio.
+ private String ancoraAtual=null;
  public Gerador(Motor m){motor=m;}
+ /** 13.11 gera preso no tema E na ancora da conversa. */
+ public Resultado gerarComAncora(String tema,String ancora,
+   int quantas){
+  ancoraAtual=(ancora!=null&&ancora.length()>0
+   &&!ancora.equals(tema))?ancora:null;
+  try{return gerar(tema,quantas);}
+  finally{ancoraAtual=null;}}
 
  /** Resultado de uma rodada de geracao, com placar honesto. */
  public static final class Resultado{
@@ -82,6 +92,7 @@ public final class Gerador{
   // vies do Markov/Montador: tema + relacoes pesam na escolha
   List<String>vies=new ArrayList<String>();
   vies.add(tema);vies.addAll(relacoes);
+  if(ancoraAtual!=null)vies.add(ancoraAtual);
   vies.addAll(motor.temaEntidadeSessao());
   motor.markov.definirViesTema(vies);
   motor.montador.definirViesTema(vies);
@@ -109,7 +120,9 @@ public final class Gerador{
   // sementes diferentes geram caminhos diferentes
   String[]sementes={cabeca,
    res.relacao==null?cabeca:cabeca+" "+res.relacao,
-   "eu",cabeca+" bom","a "+cabeca};
+   "eu",cabeca+" bom","a "+cabeca,
+   ancoraAtual==null?cabeca:cabeca+" "+ancoraAtual,
+   ancoraAtual==null?cabeca:ancoraAtual+" "+cabeca};
   for(int i=0;i<quantas*4;i++){
    String g=motor.markov.gerar(
     sementes[i%sementes.length],9+(i%4));
@@ -140,14 +153,62 @@ public final class Gerador{
         ||qual.endsWith("ida")))
      qual=qual.substring(0,qual.length()-1)+"o";
     String c;
-    switch(i%4){
+    // verbo do esqueleto: relacao do tema ou verbo comum —
+    // sorteio raro do dicionario soava torto ("guapear").
+    String[]comuns={"lembrar","guardar","ajudar","combinar",
+     "cuidar","aprender","contar","mostrar","segurar","chamar"};
+    String verboComum=res.relacao!=null?res.relacao
+     :comuns[(int)Math.abs(sem)%comuns.length];
+    // 13.11 com ancora, o esqueleto forca tema+ancora juntos:
+    // se nenhuma candidata prender sozinha, essa prende.
+    if(ancoraAtual!=null){
+     switch(i%4){
+      case 0:c=tema+" combina com "+ancoraAtual+" "+qual;break;
+      case 1:c=ancoraAtual+" lembra "+tema+" de verdade";break;
+      case 2:c=tema+" ajuda a "+verboComum+" com "+ancoraAtual;break;
+      default:c="eu quero "+tema+" porque preciso "+verboComum
+       +" com "+ancoraAtual;break;}}
+    else switch(i%4){
      case 0:c=tema+" combina com "+obj+" "+qual;break;
-     case 1:c="eu quero "+tema+" porque preciso "+verbo;break;
-     case 2:c=tema+" ajuda a "+verbo+" com "+obj;break;
+     case 1:c="eu quero "+tema+" porque preciso "+verboComum;break;
+     case 2:c=tema+" ajuda a "+verboComum+" com "+obj;break;
      default:c=obj+" "+qual+" lembra "+tema+" de verdade";break;}
-    candidatas.add(c);origem.put(limpar(c),14);
+    candidatas.add(c);origem.put(limpar(c),6);
     vocabCandidatas.add(limpar(c));
-    motor.markov.aprenderPeso(c,1);}}
+    motor.markov.aprenderPeso(c,1);}
+   // 13.11 forma flexionada por regra entra em frase e treina
+   // o Markov: tema + forma conjugada sorteada das novas.
+   for(int i=0;i<quantas*2;i++){
+    long sem=(tema+"#flex#"+i+"#"+geradasTotal).hashCode();
+    String flex=motor.palavrasPtBr.sortear("flexionada",tema,sem);
+    if(flex==null)continue;
+    String c=(ancoraAtual!=null
+      ?tema+" "+flex+" com "+ancoraAtual
+      :tema+" "+flex+" de verdade");
+    candidatas.add(c);origem.put(limpar(c),4);
+    vocabCandidatas.add(limpar(c));
+    motor.markov.aprenderPeso(c,1);}
+   // 13.11 ingles basico: tema em ingles gera em ingles simples
+   if(motor.palavrasPtBr.conheceIngles(cabeca)){
+    for(int i=0;i<quantas*2;i++){
+     long sem=(tema+"#en#"+i+"#"+geradasTotal).hashCode();
+     String en=motor.palavrasPtBr.sortear("ingles",tema,sem);
+     if(en==null)continue;
+     String c=tema+" and "+en+" together feel good";
+     candidatas.add(c);origem.put(limpar(c),25);
+     vocabCandidatas.add(limpar(c));
+     motor.markov.aprenderPeso(c,1);}}}
+  // esqueleto minimo sempre: tema desconhecido (palavra
+  // aprendida) tambem gera frase com ele, sem depender do
+  // dicionario gigante carregado.
+  String[]comunsBase={"lembrar","guardar","ajudar","combinar"};
+  String vb=res.relacao!=null?res.relacao
+   :comunsBase[Math.abs(tema.hashCode())%comunsBase.length];
+  candidatas.add(tema+" combina com conversa boa");
+  candidatas.add(tema+" ajuda a "+vb+" de verdade");
+  if(ancoraAtual!=null){
+   candidatas.add(tema+" combina com "+ancoraAtual+" de verdade");
+   candidatas.add(ancoraAtual+" lembra "+tema+" de verdade");}
   // 3e) blocos do tabu encaixando palavra/classe
   for(int i=0;i<3;i++){
    String g=motor.montarComBlocos(tema,"conversa");
@@ -164,6 +225,9 @@ public final class Gerador{
    List<String>w=Montador.palavras(frase);
    if(w.size()<4||w.size()>12)continue;
    if(motor.ehEco(frase,null))continue;
+   // 13.11 preso no tema: com ancora da conversa, relacao
+   // sozinha nao basta — tem que conter a cabeca do tema.
+   if(ancoraAtual!=null&&!w.contains(cabeca))continue;
    if(!w.contains(cabeca)&&!tocaRelacao(w,relacoes))continue;
    avaliadas.add(frase);
    double flu=motor.montador.fluencia(frase);
@@ -186,6 +250,10 @@ public final class Gerador{
     -(terminaFraca(w.get(w.size()-1))?6.0:0.0)
     +(res.relacao!=null&&w.contains(res.relacao)?2.0:0.0)
     +(w.indexOf(cabeca)>=0&&w.indexOf(cabeca)<=2?1.0:0.0)
+    // 13.11 ancora: com ela sobe muito, sem ela cai muito —
+    // candidata de outro tema nao ganha da presa no assunto.
+    +(ancoraAtual!=null&&w.contains(ancoraAtual)?18.0:0.0)
+    -(ancoraAtual!=null&&!w.contains(ancoraAtual)?18.0:0.0)
     -(motor.montador.ehCopia(frase)?6.0:0.0);
    nota.put(frase,n);}
   res.candidatas=avaliadas.size();
@@ -234,7 +302,10 @@ public final class Gerador{
    +" palavras ensinadas (objeto "
    +motor.palavrasPtBr.objetosGerador()+", qualidade "
    +motor.palavrasPtBr.qualidadesGerador()+", verbo "
-   +motor.palavrasPtBr.verbosGerador()+") · gerador nesta sessao: "
+   +motor.palavrasPtBr.verbosGerador()+", flexionada nova "
+   +motor.palavrasPtBr.flexionadasGerador()+", ingles "
+   +motor.palavrasPtBr.inglesGerador()+", giria "
+   +motor.palavrasPtBr.giriasGerador()+") · gerador nesta sessao: "
    +geradasTotal+" frases montadas"
    +" na hora, "+novasTotal+" novas, "+coerentesTotal
    +" coerentes, "+aprendidasGeradas

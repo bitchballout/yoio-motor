@@ -38,7 +38,36 @@ public final class Giria{
    {"combinado","concordância: acertado entre a gente"},
    {"discordo","o contrário de concordo: não acho que sim"},
    {"tô cagando","não tô nem aí"},{"to cagando","não tô nem aí"},
-   {"me machuquei","se feriu, precisa de cuidado"},{"socorro","pedido de ajuda urgente"}
+   {"me machuquei","se feriu, precisa de cuidado"},{"socorro","pedido de ajuda urgente"},
+   {"vc","você"},{"vcs","vocês"},{"tb","também"},{"tbm","também"},{"pq","porque"},
+   {"hj","hoje"},{"agr","agora"},{"dps","depois"},{"blz","beleza, tudo certo"},
+   {"vlw","valeu, obrigado"},{"obg","obrigado"},{"pfv","por favor"},{"sdds","saudades"},
+   {"affs","que chato, que saco"},{"aff","que chato"},{"mdss","meu Deus"},
+   {"kkkk","risada"},{"rsrs","risada"},{"divo","maravilhoso, estrela"},
+   {"diva","maravilhosa, estrela"},{"fofo","bonitinho, carinhoso"},
+   {"fofinho","muito bonitinho"},{"kawaiizinho","fofinho estilo kawaii"},
+   {"queridinho","fofo, amado"},{"bixa","amiga, na intimidade"},
+   {"amiga","amiga"},{"miga","amiga"},{"best","melhor amiga"},
+   {"flop","fracasso"},{"hit","sucesso"},{"viral","que se espalha muito"},
+   {"editado","montado em vídeo ou foto"},{"fancam","vídeo focado em alguém"},
+   {"stanear","ser fã obcecado"},{"shippar","torcer por casal"},
+   {"crushzinho","paixãozinha"},{"rolezinho","saída com amigos"},
+   {"bailezao","festa grande"},{"quebradinha","bairro, comunidade"},
+   {"cria da quebrada","quem é do lugar"},{"mandrakinho","moleque estiloso"},
+   {"zueira","brincadeira, bagunça"},{"zoeira","brincadeira, bagunça"},
+   {"baguncinha","bagunça leve"},{"treta boa","confusão divertida"},
+   {"corre corre","trabalho, esforço"},{"grana curta","pouco dinheiro"},
+   {"sem grana","sem dinheiro"},{"to duro","sem dinheiro"},
+   {"ta ligado","entendeu, percebeu"},{"se liga","presta atenção"},
+   {"papo reto","verdade, falando sério"},{"fala tu","conta aí"},
+   {"conta ai","me conta"},{"me conta","me conta"},{"e ai","e aí, como vai"},
+   {"suave","tranquilo"},{"tranquilo","calmo, tudo certo"},
+   {"de boa","tranquilo, sem problema"},{"na moral","falando sério"},
+   {"serio mesmo","de verdade"},{"de verdade","verdade mesmo"},
+   {"euem mesmo","estranhamento seco"},{"sei la","não sei"},
+   {"sla mesmo","sei lá mesmo"},{"tanto faz","indiferente"},
+   {"to nem ai","não me importo"},{"nem ai","não me importo"},
+   {"cagando","não ligando pra nada"},{"to cagando e andando","não ligando pra nada"}
   };
   for(String[] p:pares) M.put(p[0],p[1]);
  }
@@ -52,5 +81,8 @@ public final class Giria{
   return M.get(Normalizador.canonico(palavra));
  }
  public static int total(){ return M.size(); }
+ /** 13.11: palavras de giria/abreviacao pro vocabulario do gerador. */
+ public static java.util.List<String> palavras(){
+  return new java.util.ArrayList<String>(M.keySet());}
  private Giria(){}
 }

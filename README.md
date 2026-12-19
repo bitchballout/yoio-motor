@@ -80,3 +80,20 @@ Corpus de treino bem maior: 558 frases próprias, 3.227
 palavras; Markov 6.023 transições, vocabulário 923, relações
 787. 50 temas: 50 geradas, 50 novas, 46 coerentes.
 Bateria50: 50/50. TesteMotor: 403 checks.
+
+13.10: vocabulário gigante no gerador: dicionário pt-BR
+classificado por forma (objeto/qualidade/verbo) ensinando o
+Markov, 249.213 palavras distintas sorteáveis por classe com
+viés de tema. Bateria50: 50/50. TesteMotor: 408 checks.
+
+13.11: tema preso + ensino máximo. `Motor.temasConversa`
+extrai substantivo de conteúdo (blocos/POS, possessivo/artigo
+antes) vencendo qualidade e verbo; segunda palavra vira
+âncora em `Gerador.gerarComAncora`, candidata de outro tema
+perde no reranking e o esqueleto força tema+âncora.
+Vocabulário distinto ao gerador: 422.190 palavras, sem
+duplicata (dicionário inteiro classificado 200.130/43.580/
+18.312, 159.151 conjugações novas por regra fora do
+dicionário, 1.020 inglês básico, 63 gírias/abreviações).
+Corpus de treino: 1.038 frases próprias. 50 temas: 50/50 no
+tema, 45 coerentes. Bateria50: 50/50. TesteMotor: 415 checks.

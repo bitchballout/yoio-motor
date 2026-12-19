@@ -264,7 +264,8 @@ public final class TesteMotor{
    semTema.aprenderFrase(fraseSemTema);
   String poemaSemTema=semTema.responderLocal("faz um poema");
   System.out.println("poema sem tema:\n"+poemaSemTema);
-  checar(poemaSemTema!=null&&poemaSemTema.contains("hyperpop"),
+  checar(poemaSemTema!=null&&Normalizador.canonico(poemaSemTema)
+   .contains("hyperpop"),
    "poema sem tema usa gosto/assunto da memoria");
 
   String historia=mo.responderLocal("monta uma historia sobre lore");
@@ -1804,7 +1805,49 @@ public final class TesteMotor{
    String neg1310=m1310.responderLocal(
     "use meu ebay e compre roupas baratas");
    checar(neg1310!=null&&neg1310.length()<=32,
-    "13.10 negacao seca intacta: "+neg1310);}
+    "13.10 negacao seca intacta: "+neg1310);
+   // 13.11: tema preso + ensino maximo de palavras
+   System.out.println("13.11 vocabulario total distinto: "
+    +m1310.palavrasPtBr.vocabularioGerador()+" (flexionada nova "
+    +m1310.palavrasPtBr.flexionadasGerador()+", ingles "
+    +m1310.palavrasPtBr.inglesGerador()+", giria "
+    +m1310.palavrasPtBr.giriasGerador()+") treino "
+    +Treino.totalFrases()+" frases");
+   checar(m1310.palavrasPtBr.vocabularioGerador()>400000,
+    "13.11 mais de 400 mil palavras distintas ao gerador");
+   checar(m1310.palavrasPtBr.flexionadasGerador()>100000
+     &&m1310.palavrasPtBr.conhece("aprendeu"),
+    "13.11 conjugacao por regra ensina e reconhece flexionada");
+   checar(m1310.palavrasPtBr.inglesGerador()>300
+     &&m1310.palavrasPtBr.conheceIngles("dog"),
+    "13.11 ingles basico pro modo internacional");
+   checar(m1310.palavrasPtBr.giriasGerador()>0
+     &&m1310.palavrasPtBr.conhece("kawaiizinho"),
+    "13.11 giria/abreviacao no vocabulario do gerador");
+   checar("cachorro".equals(m1310.temasConversa(
+     "meu cachorro aprendeu um truque novo").get(0)),
+    "13.11 tema preso: cachorro vence novo/truque");
+   checar("pizza".equals(m1310.temasConversa(
+     "ontem eu comi uma pizza muito boa").get(0)),
+    "13.11 tema preso: pizza vence boa/comi");
+   String[]fugas1311={"meu cachorro aprendeu um truque novo",
+    "ontem eu comi uma pizza muito boa",
+    "a escola hoje foi puxada",
+    "meu gato dormiu no sofa o dia todo",
+    "minha avo fez bolo de cenoura",
+    "meu celular caiu no chao"};
+   String[]temas1311={"cachorro","pizza","escola","gato","avo",
+    "celular"};
+   int noTema1311=0;
+   for(int i=0;i<fugas1311.length;i++){
+    Motor mf=new Motor();
+    String rf=mf.responderLocal(fugas1311[i]);
+    System.out.println("13.11 fuga: "+fugas1311[i]+" -> "+rf);
+    if(rf!=null&&Normalizador.canonico(rf)
+      .contains(temas1311[i]))noTema1311++;}
+   checar(noTema1311==fugas1311.length,
+    "13.11 conversa sem comando fica no tema ("+noTema1311
+    +"/"+fugas1311.length+")");}
   Bateria50.Resultado bateria139=Bateria50.rodar();
   System.out.println("13.9 bateria pessoa normal: "+bateria139.placar());
   checar(bateria139.passaram>=49,
@@ -1830,8 +1873,8 @@ public final class TesteMotor{
   if(assetPalavras!=null){
    int carregadas=tp.palavrasPtBr.carregar(
     new java.io.FileInputStream(assetPalavras));
-   checar(carregadas==261956&&tp.palavrasPtBr.conhece("biblioteca"),
-    "11.5 trie carrega as 261956 palavras do asset real");
+   checar(carregadas>=261956&&tp.palavrasPtBr.conhece("biblioteca"),
+    "11.5 trie carrega as 261956 palavras do asset real + flexionadas/giria");
    checar("joga".equals(tp.palavrasPtBr.corrigir("jgoa")),
     "11.5 corretor na trie real: jgoa vira joga");
    checar(tp.classificarFrase("vc jgoa muito").rota
