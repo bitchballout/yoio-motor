@@ -244,6 +244,9 @@ public final class Maos{
     return par[0];
   String t=plano(raw);
   if(t.length()==0)return null;
+  // 13.18 Microlink: previa de link e print de site sao
+  // pesquisa, nao acao externa/conta: nunca nega.
+  if(ResumoLink.ehPreviaDeLink(raw))return null;
   // 13.15 blacklist com contexto: conversa/historia/opiniao/
   // texto longo bloqueia a lista inteira, mesmo com verbo e
   // objeto da blacklist espalhados no assunto.

@@ -2148,6 +2148,28 @@ public final class TesteMotor{
     "11.5 comando !prefixo completa na trie real");
    System.out.println("trie real: palavras="+carregadas
     +" nos="+tp.palavrasPtBr.nos());}
+  // 13.18 Microlink: previa de link e print de site
+  checar(ResumoLink.api("https://yoio.is-a.bot",true)
+    .equals("https://api.microlink.io/?url=https%3A%2F%2Fyoio.is-a.bot&screenshot=true"),
+   "13.18 api microlink com screenshot codifica a url");
+  checar(ResumoLink.api("https://example.com")
+    .equals("https://api.microlink.io/?url=https%3A%2F%2Fexample.com"),
+   "13.18 api microlink sem screenshot");
+  checar(ResumoLink.ehSoLink("https://yoio.is-a.bot")
+    &&ResumoLink.ehSoLink("olha isso https://yoio.is-a.bot")
+    &&!ResumoLink.ehSoLink("me conta uma historia longa sobre https://yoio.is-a.bot e o que voce acha"),
+   "13.18 link solto vira previa, conversa longa nao");
+  checar("https://yoio.is-a.bot".equals(
+    ResumoLink.extrairLink("ve https://yoio.is-a.bot.")),
+   "13.18 extrai link sem pontuacao final");
+  checar(ResumoLink.ehPedidoPrint("manda print do site yoio.is-a.bot")
+    &&ResumoLink.ehPedidoPrint("tira um screenshot dessa pagina https://example.com")
+    &&!ResumoLink.ehPedidoPrint("olha o print que eu mandei"),
+   "13.18 pedido de print mira site/pagina/link");
+  checar(!Maos.ehPedidoExterno("manda print do site yoio.is-a.bot","pt")
+    &&!Maos.ehPedidoExterno("https://yoio.is-a.bot","pt")
+    &&Maos.ehPedidoExterno("use meu ebay e compre roupas baratas","pt"),
+   "13.18 previa/print nao nega, acao externa continua negando");
   System.out.println("OK");}
 
  static boolean velhaDificilNuncaPerde(int[] t){
