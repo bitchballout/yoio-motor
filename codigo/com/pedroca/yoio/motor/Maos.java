@@ -182,6 +182,22 @@ public final class Maos{
     return par[0];
   String t=plano(raw);
   if(t.length()==0)return null;
+  // 13.13 pergunta longa de conversa/opiniao nao e pedido
+  // externo: "o que voce acha de tudo isso e o que voce
+  // faria no meu lugar amanha de manha" gera prosa no tema.
+  // So nega se houver conta/servico da pessoa com verbo de
+  // acesso de verdade no mesmo pedido.
+  boolean opiniao=casa(t,
+   "o que voce acha|o que vc acha|o que voce faria|"
+   +"o que vc faria|o que voce pensa|o que voce acha disso|"
+   +"what do you think|what would you do|"
+   +"que piensas|que harias|que opinas|"
+   +"qu en penses tu|que ferais tu|"
+   +"was denkst du|was wurdest du|"
+   +"cosa pensi|cosa faresti");
+  if(opiniao&&!(casa(t,CONTA_SERVICO)&&casa(t,VERBO_ACESSO)
+    &&casa(t,"meu|minha|my|mi|mon|ma|mein|mio|mia")))
+   return null;
   int melhor=-1;int melhorNota=0;
   for(int i=0;i<LATINAS.length;i++){
    String verbos=junta(VERBOS[i]);

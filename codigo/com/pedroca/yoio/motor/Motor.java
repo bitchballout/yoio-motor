@@ -129,6 +129,7 @@ public final class Motor{
  public void aprenderResposta(String resposta){
   if(resposta==null||resposta.trim().length()==0)return;
   ultimasRespostas.add(resposta.trim());
+  gerador.registrarMolde(resposta);
   while(ultimasRespostas.size()>2)ultimasRespostas.remove(0);
   contextoLongo.observarResposta(resposta);
   String quente=contextoLongo.assunto();
@@ -887,7 +888,8 @@ public final class Motor{
    // baixa) mas frase completa: nao veta pelo par
    if(flu<0.6&&notaProsa(f)<80)continue;
    double nota=flu*10+montador.juncoes(f)+notaProsa(f)*0.8
-    -posicaoCoerente*1.5
+    -posicaoCoerente*7.0
+    -gerador.penalidadeMolde(f)
     -Montador.palavras(f).size()*0.4
     +(ancora!=null&&Montador.palavras(f).contains(ancora)?20:0)
     -(ancora!=null&&!Montador.palavras(f).contains(ancora)?20:0);
@@ -1372,7 +1374,7 @@ public final class Motor{
     String cand="acho "+tema+" "+avaliacaoCoerente(tema,nota)
      +" porque "+g;
     if(!opiniaoCoerente(cand,tema,nota>=0?"bom":"ruim"))continue;
-    double notaCandidato=3.0+montador.fluencia(cand)*2.0
+    double notaCandidato=9.0+montador.fluencia(cand)*2.0
      +notaProsa(cand)*0.05
      +Reranking.pontuar(cand,temaEntidadeSessao(),
        ultimasDuasRespostas(),blocos,dicionario);

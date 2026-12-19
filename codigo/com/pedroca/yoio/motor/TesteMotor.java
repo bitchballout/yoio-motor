@@ -1942,6 +1942,40 @@ public final class TesteMotor{
     "use meu ebay e compre roupas baratas");
    checar(neg1312!=null&&neg1312.length()<=32,
     "13.12 negacao seca intacta: "+neg1312);}
+  // 13.13 treino maior + anti-molde
+  checar(Treino.totalFrases()>=1900,
+   "13.13 corpus maior: "+Treino.totalFrases()+" frases");
+  {Motor m13=new Motor();
+   String[]conv13={"meu cachorro aprendeu um truque novo",
+    "ontem eu comi uma pizza muito boa","a escola hoje foi puxada",
+    "meu gato dormiu no sofa o dia todo",
+    "minha avo fez bolo de cenoura","meu celular caiu no chao",
+    "hoje choveu muito na minha rua","meu irmao comprou uma bicicleta nova",
+    "a praia estava cheia no domingo","minha mae fez sopa de legumes",
+    "o onibus atrasou de novo hoje","meu amigo mudou de cidade",
+    "a aula de matematica foi dificil","eu plantei um pe de tomate",
+    "o filme de ontem foi muito bom","minha cachorra fugiu pelo portao"};
+   int combina13=0,prosa13=0;String ant13="";
+   for(String f13:conv13){
+    String r13=m13.responderLocal(f13);
+    if(r13!=null)m13.aprenderResposta(r13);
+    System.out.println("13.13 conversa: "+f13+" -> "+r13);
+    if(r13!=null&&!r13.contains("\n"))prosa13++;
+    String rc13=r13==null?"":r13.toLowerCase();
+    if(rc13.contains("combina com")&&ant13.contains("combina com"))combina13++;
+    ant13=rc13;}
+   checar(combina13==0,"13.13 molde combina nao repete em seguida");
+   checar(prosa13>=14,"13.13 conversa em prosa ("+prosa13+"/16)");
+   checar(m13.relacoes.peso("cachorro","latir")>0
+     &&m13.relacoes.peso("pizza","queijo")>0,
+    "13.13 relacoes do dia a dia ampliadas");
+   String longa13=m13.responderLocal("eu estava pensando na minha vida esses dias e em tudo que aconteceu comigo ultimamente o que voce acha de tudo isso e o que voce faria no meu lugar amanha de manha");
+   System.out.println("13.13 pergunta longa opiniao: "+longa13);
+   checar(longa13!=null&&longa13.length()>32&&!longa13.contains("\n"),
+    "13.13 pergunta longa de opiniao gera prosa, sem negacao seca");
+   String neg13=m13.responderLocal("use meu ebay e compre roupas baratas");
+   checar(neg13!=null&&neg13.length()<=32,
+    "13.13 negacao seca intacta: "+neg13);}
   Bateria50.Resultado bateria139=Bateria50.rodar();
   System.out.println("13.9 bateria pessoa normal: "+bateria139.placar());
   checar(bateria139.passaram>=49,

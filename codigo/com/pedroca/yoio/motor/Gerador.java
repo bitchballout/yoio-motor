@@ -40,6 +40,63 @@ public final class Gerador{
  // 13.11 ancora da conversa: segunda palavra de conteudo da
  // mensagem da pessoa. Candidata sem tema+ancora perde feio.
  private String ancoraAtual=null;
+ // 13.13 anti-molde: assinatura dos esqueletos recentes.
+ // Molde repetido em conversa seguida perde feio no reranking.
+ private final List<String>moldesRecentes=new ArrayList<String>();
+ /** Assinatura do molde: palavras de estrutura (verbo de
+  * ligacao, fecho, abertura), sem o tema/ancora da vez. */
+ static String molde(String frase){
+  StringBuilder b=new StringBuilder();
+  for(String w:Montador.palavras(frase))
+   if(ESTRUTURA.contains(w))b.append(w).append(' ');
+  return b.toString().trim();}
+ private static final java.util.Set<String>ESTRUTURA=
+  new HashSet<String>(Arrays.asList("combina","deixa","rende",
+   "ajuda","lembro","quero","preciso","guardei","conversa",
+   "leve","boa","ontem","amanha","quando","penso","porque",
+   "mas","e","com","de","em","pra","sem","muito","hoje",
+   "sempre","nunca","ainda","ja","tambem","so","bem","mal",
+   "conta","me","eu","voce","tu","a","o","um","uma","que",
+   "se","foi","era","esta","tava","fiquei","achei","vi",
+   "depois","ficou","cabeca","conta","mais","assunto","rendeu",
+   "pede","jeito","tarde","calma","metade","graca","toda",
+   "curioso","semana","juntos","ontem","rir","sozinho","perde"));
+ /** Penalidade anti-molde: frase de estrutura igual/parecida
+  * com resposta recente (sessao + ultimas do motor) cai. */
+ /** Registra molde da resposta que saiu de verdade. */
+ public void registrarMolde(String resposta){
+  if(resposta==null)return;
+  moldesRecentes.add(molde(Normalizador.canonico(resposta)));
+  while(moldesRecentes.size()>8)moldesRecentes.remove(0);}
+ public double penalidadeMolde(String frase){
+  String m=molde(frase);
+  if(m.length()==0)return 0;
+  double pen=0;
+  List<String>recentes=new ArrayList<String>(moldesRecentes);
+  for(String r:motor.ultimasDuasRespostas())
+   recentes.add(molde(Normalizador.canonico(r)));
+  // molde conhecido repetido: proibido em conversa seguida
+  String f=Normalizador.canonico(frase);
+  for(String r:motor.ultimasDuasRespostas()){
+   String rc=Normalizador.canonico(r);
+   if(f.contains("combina com")&&rc.contains("combina com"))pen+=70;
+   if(f.contains("deixa a conversa leve")
+     &&rc.contains("deixa a conversa leve"))pen+=70;
+   if(f.contains("rende conversa boa")
+     &&rc.contains("rende conversa boa"))pen+=60;
+   if(f.startsWith("eu lembro de")&&rc.startsWith("eu lembro de"))pen+=50;
+   if(f.startsWith("ontem eu")&&rc.startsWith("ontem eu"))pen+=50;
+   if(f.contains("porque preciso")&&rc.contains("porque preciso"))pen+=50;}
+  Set<String>sm=new HashSet<String>(Arrays.asList(m.split(" ")));
+  for(String r:recentes){
+   if(r==null||r.length()==0)continue;
+   Set<String>sr=new HashSet<String>(Arrays.asList(r.split(" ")));
+   int comum=0;for(String w:sm)if(sr.contains(w))comum++;
+   int uniao=sm.size()+sr.size()-comum;
+   double j=uniao==0?0:(double)comum/uniao;
+   if(j>=0.85)pen+=95;else if(j>=0.65)pen+=55;
+   else if(j>=0.5)pen+=28;}
+  return pen;}
  public Gerador(Motor m){motor=m;}
  /** 13.11 gera preso no tema E na ancora da conversa. */
  public Resultado gerarComAncora(String tema,String ancora,
@@ -149,7 +206,7 @@ public final class Gerador{
   // Ensina o Markov na hora com peso baixo: a transicao nova
   // (combina com X, ajuda a VERBO) entra no treino.
   Set<String>vocabCandidatas=new HashSet<String>();
-  if(motor.palavrasPtBr.vocabularioGerador()>0){
+  if(true){ // 13.13 esqueleto variado sempre, dicionario ou nao
    for(int i=0;i<quantas*4;i++){
     long sem=(tema+"#"+i+"#"+geradasTotal).hashCode();
     String obj=motor.palavrasPtBr.sortear("objeto",tema,sem);
@@ -173,8 +230,16 @@ public final class Gerador{
     String qualDic=qual;
     qual=qualComuns[(int)Math.abs(sem+7)%qualComuns.length];
     String verbo=motor.palavrasPtBr.sortear("verbo",tema,sem+13);
-    if(obj==null||qual==null||verbo==null)continue;
+    if(obj==null)obj="conversa";if(qual==null)qual="boa";
+    if(verbo==null)verbo="lembrar";
     // concordancia de genero qualidade x objeto (o/a)
+    java.util.Set<String>masc=new HashSet<String>(Arrays.asList(
+     "sorvete","suco","cafe","livro","filme","parque","mercado",
+     "quarto","album","ritmo","clipe","bolo","pao","queijo",
+     "leite","pastel","bairro","amigo"));
+    if(masc.contains(obj)&&qual.endsWith("a")
+      &&!qual.equals("leve"))
+     qual=qual.substring(0,qual.length()-1)+"o";
     if(obj.endsWith("a")&&qual.endsWith("o"))
      qual=qual.substring(0,qual.length()-1)+"a";
     if(!obj.endsWith("a")&&qual.endsWith("a")
@@ -191,32 +256,61 @@ public final class Gerador{
      :comuns[(int)Math.abs(sem)%comuns.length];
     // 13.11 com ancora, o esqueleto forca tema+ancora juntos:
     // se nenhuma candidata prender sozinha, essa prende.
+    // 13.13 estruturas variadas: molde antigo e 1 de 12
+    int est=Math.floorMod(i+geradasTotal,12);
     if(ancoraAtual!=null){
-     switch(i%4){
+     switch(est){
       case 0:c=tema+" combina com "+ancoraAtual
        +" e deixa a conversa leve";break;
       case 1:c="eu lembro de "+tema+" quando penso em "
        +ancoraAtual;break;
-      case 2:c=tema+" ajuda a "+verboComum+" com "+ancoraAtual
-       +" e rende conversa boa";break;
-      default:c="eu quero "+tema+" porque preciso "+verboComum
-       +" com "+ancoraAtual;break;}}
-    else switch(i%4){
+      case 2:c=tema+" e "+ancoraAtual
+       +" juntos rendem assunto pra semana toda";break;
+      case 3:c="me conta mais de "+tema+" com "+ancoraAtual
+       +" que fiquei curioso";break;
+      case 4:c="ontem "+tema+" com "+ancoraAtual
+       +" me fez rir sozinho";break;
+      case 5:c=tema+" sem "+ancoraAtual
+       +" perde metade da graca toda";break;
+      case 6:c="quem gosta de "+tema+" entende "+ancoraAtual
+       +" sem precisar explicar";break;
+      case 7:c=ancoraAtual+" depois de "+tema
+       +" virou meu assunto favorito";break;
+      case 8:c="eu nao esperava "+tema+" junto de "+ancoraAtual
+       +" mas deu certo";break;
+      case 9:c=tema+" pede "+ancoraAtual
+       +" do jeito que a tarde pede calma";break;
+      case 10:c="se "+tema+" aparece "+ancoraAtual
+       +" vem logo atras sempre";break;
+      default:c="guardei "+tema+" com "+ancoraAtual
+       +" na memoria pra contar depois";break;}}
+    else switch(est){
      case 0:c=tema+" combina com "+obj+" "+qual
       +" e deixa a conversa leve";break;
      case 1:c="eu quero "+tema+" porque preciso "+verboComum
       +" com "+obj;break;
-     case 2:c=tema+" ajuda a "+verboComum+" com "+obj
-      +" e rende conversa boa";break;
-     default:c=obj+" "+qual+" lembra "+tema
-      +" e combina com conversa boa";break;}
+     case 2:c=tema+" hoje me lembrou "+obj+" "+qual
+      +" do nada";break;
+     case 3:c="me conta mais de "+tema
+      +" que o assunto rendeu aqui";break;
+     case 4:c="ontem "+tema+" apareceu e mudou meu dia todo";break;
+     case 5:c=tema+" sem pressa nenhuma rende mais que correndo";break;
+     case 6:c="quem conhece "+tema+" sabe do que eu falo";break;
+     case 7:c=obj+" "+qual+" depois de "+tema
+      +" ficou na minha cabeca";break;
+     case 8:c="eu nao esperava gostar tanto de "+tema
+      +" assim nao";break;
+     case 9:c=tema+" pede calma do jeito que "+obj
+      +" pede tempo";break;
+     case 10:c="se "+tema+" aparece meu humor melhora na hora";break;
+     default:c="guardei "+tema+" na memoria pra nao esquecer depois";break;}
     candidatas.add(c);
-    origem.put(limpar(c),(i%4)==moldePreferido%4?22:5);
+    origem.put(limpar(c),est==moldePreferido?34:26);
     vocabCandidatas.add(limpar(c));
     motor.markov.aprenderPeso(c,1);
     if(objDic!=null&&qualDic!=null){
-     String cDic=tema+" combina com "+objDic+" "+qualDic
-      +" e deixa a conversa leve";
+     String cDic=tema+" com "+objDic+" "+qualDic
+      +" rende assunto novo pra gente";
      candidatas.add(cDic);origem.put(limpar(cDic),-8);
      vocabCandidatas.add(limpar(cDic));
      motor.markov.aprenderPeso(cDic,1);}}
@@ -241,21 +335,21 @@ public final class Gerador{
     String c=null;
     switch(i%6){
      case 0:if(pret!=null)c="ontem eu "+pret+" "+tema+" com "
-       +alvo+" e guardei a conversa";break;
+       +alvo+" e ri sozinho depois";break;
      case 1:if(fut!=null)c="amanha eu "+fut+" "+tema+" com "
        +alvo+" sem pressa nenhuma";break;
      case 2:if(cond!=null)c="eu "+cond+" "+tema+" com "+alvo
        +" se a conversa pedisse";break;
      case 3:if(plural!=null)c="eu guardo "+plural+" de "+tema
        +" e lembro de "+alvo;break;
-     case 4:if(mente!=null)c=tema+" combina "+mente+" com "
-       +alvo+" e rende conversa boa";break;
+     case 4:if(mente!=null)c=tema+" aparece "+mente+" quando "+alvo
+       +" entra na conversa";break;
      default:if(conj!=null&&flex!=null)
        c="eu aprendi "+conj+" e "+flex+" com "+tema
        +" e "+alvo;break;}
     if(c==null)continue;
     candidatas.add(c);
-    origem.put(limpar(c),(i%6)==moldePreferido?22:6);
+    origem.put(limpar(c),(i%6)==moldePreferido?24:18);
     vocabCandidatas.add(limpar(c));
     motor.markov.aprenderPeso(c,1);}
    // 13.11 ingles basico: tema em ingles gera em ingles simples
@@ -274,16 +368,15 @@ public final class Gerador{
   String[]comunsBase={"lembrar","guardar","ajudar","combinar"};
   String vb=res.relacao!=null?res.relacao
    :comunsBase[Math.abs(tema.hashCode())%comunsBase.length];
-  candidatas.add(tema+" combina com conversa boa"
-   +" e deixa o assunto leve");
-  candidatas.add(tema+" ajuda a "+vb+" e rende conversa boa");
-  candidatas.add("eu lembro de "+tema
-   +" quando penso na conversa de hoje");
+  candidatas.add(tema+" rende assunto bom pra gente conversar");
+  candidatas.add(tema+" ajuda a "+vb+" sem fazer barulho nenhum");
+  candidatas.add("me conta mais de "+tema
+   +" que fiquei curioso aqui");
   if(ancoraAtual!=null){
-   candidatas.add(tema+" combina com "+ancoraAtual
-    +" e deixa a conversa leve");
-   candidatas.add("eu lembro de "+tema+" quando penso em "
-    +ancoraAtual);}
+   candidatas.add(tema+" e "+ancoraAtual
+    +" juntos rendem assunto pra semana toda");
+   candidatas.add("guardei "+tema+" com "+ancoraAtual
+    +" na memoria pra contar depois");}
   // 3e) blocos do tabu encaixando palavra/classe
   for(int i=0;i<3;i++){
    String g=motor.montarComBlocos(tema,"conversa");
@@ -333,7 +426,8 @@ public final class Gerador{
     // candidata de outro tema nao ganha da presa no assunto.
     +(ancoraAtual!=null&&w.contains(ancoraAtual)?18.0:0.0)
     -(ancoraAtual!=null&&!w.contains(ancoraAtual)?18.0:0.0)
-    -(motor.montador.ehCopia(frase)?6.0:0.0);
+    -(motor.montador.ehCopia(frase)?6.0:0.0)
+    -penalidadeMolde(frase);
    nota.put(frase,n);}
   res.candidatas=avaliadas.size();
   Collections.sort(avaliadas,new Comparator<String>(){
@@ -350,6 +444,9 @@ public final class Gerador{
    if(!motor.montador.ehCopia(frase))res.novas++;
    if(Boolean.TRUE.equals(coerente.get(frase))){
     res.coerentes++;res.frasesCoerentes.add(frase);}}
+  if(!res.frases.isEmpty()){
+   moldesRecentes.add(molde(res.frases.get(0)));
+   while(moldesRecentes.size()>6)moldesRecentes.remove(0);}
   geradasTotal+=res.frases.size();
   novasTotal+=res.novas;
   coerentesTotal+=res.coerentes;
