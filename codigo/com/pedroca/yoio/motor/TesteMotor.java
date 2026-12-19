@@ -2066,6 +2066,44 @@ public final class TesteMotor{
      &&!Maos.ehPedidoExterno(
        "ontem minha mae pediu pra eu baixar o volume do celular e eu fiquei pensando na prova de amanha, voce acha que eu devo dormir","pt"),
     "13.15 recomendar e historia com palavra da lista nao negam");}
+
+  // 13.16 cinco solucoes pra gerar sozinho
+  {Motor g16=new Motor();Treino.aplicar(g16);
+   checar(Treino.totalFrases()>=2800,
+    "13.16 corpus maior de conversa ("+Treino.totalFrases()+" frases)");
+   GramaticaPCFG pcfg16=new GramaticaPCFG(7);
+   pcfg16.aprender(g16.montador.frasesCorpus());
+   double soma16=0;for(GramaticaPCFG.Estrutura e:pcfg16.producoesAprendidas())soma16+=e.prob;
+   System.out.println("13.16 pcfg aprendida: estruturas="+pcfg16.estruturasAprendidas()
+    +" frases="+pcfg16.frasesAprendidas()+" soma="+soma16);
+   checar(pcfg16.estruturasAprendidas()>=30&&Math.abs(soma16-1.0)<0.01,
+    "13.16 PCFG aprendida da conversa com probabilidade real");
+   String bi16=null;
+   for(int i=0;i<30&&bi16==null;i++)
+    bi16=g16.bidirecional.gerarAoRedor("cachorro","truque",4);
+   System.out.println("13.16 bidirecional tema+ancora: "+bi16);
+   checar(bi16!=null&&bi16.contains("cachorro"),
+    "13.16 Markov bidirecional ponderado ao redor do tema");
+   checar("a".equals(RealizadorPt.artigoCerto("noite"))
+     &&"o".equals(RealizadorPt.artigoCerto("dia"))
+     &&"da".equals(RealizadorPt.contrair("de","noite"))
+     &&"no".equals(RealizadorPt.contrair("em","quarto"))
+     &&"boa".equals(RealizadorPt.concordarAdj("bom","musica"))
+     &&"bons".equals(RealizadorPt.concordarAdj("bom","livros"))
+     &&"caes".equals(RealizadorPt.plural("cao"))
+     &&"animais".equals(RealizadorPt.plural("animal")),
+    "13.16 realizador: artigo, contracao, concordancia, plural");
+   Gerador.Resultado r16=g16.gerador.gerarComAncora("cachorro","truque",5);
+   System.out.println("13.16 gerador: "+r16.placar()+" -> "+r16.frases);
+   checar(r16.candidatas>=40&&!r16.frases.isEmpty(),
+    "13.16 dezenas de candidatas reranqueadas ("+r16.candidatas+")");
+   String longa16=g16.responderLocal("ontem a noite eu fiquei acordado ate tarde ouvindo musica no celular, minha mae reclamou do barulho, meu irmao pediu pra eu baixar o volume, eu fiquei pensando na prova de historia de amanha, no jogo de futebol do fim de semana com meus amigos na quadra do bairro, e tambem no meu gato que dormiu o dia todo no sofa e so acordou pra comer, agora eu to com sono mas tambem to animado, voce acha que eu devo dormir agora ou ficar mais um pouco acordado pensando na vida");
+   System.out.println("13.16 texto longo: "+longa16);
+   checar(longa16!=null&&!Maos.ehNegacao(longa16),
+    "13.16 texto longo nao nega, blacklist com contexto intacta");
+   String curta16=g16.responderLocal("use meu ebay e compre roupas baratas");
+   checar(curta16!=null&&Maos.ehNegacao(curta16),
+    "13.16 curta externa continua negando seco: "+curta16);}
   Bateria50.Resultado bateria139=Bateria50.rodar();
   System.out.println("13.9 bateria pessoa normal: "+bateria139.placar());
   checar(bateria139.passaram>=49,

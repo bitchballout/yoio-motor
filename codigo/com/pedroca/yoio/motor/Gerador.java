@@ -192,14 +192,26 @@ public final class Gerador{
    "eu",cabeca+" bom","a "+cabeca,
    ancoraAtual==null?cabeca:cabeca+" "+ancoraAtual,
    ancoraAtual==null?cabeca:ancoraAtual+" "+cabeca};
-  for(int i=0;i<quantas*4;i++){
+  for(int i=0;i<quantas*6;i++){
    String g=motor.markov.gerar(
     sementes[i%sementes.length],9+(i%4));
    if(g!=null)candidatas.add(g);}
-  // 3d) Markov bidirecional crescendo ao redor do tema
-  for(int i=0;i<quantas*2;i++){
-   String g=motor.bidirecional.gerarAoRedor(cabeca,4);
-   if(g!=null)candidatas.add(g);}
+  // 3d) 13.16 Markov bidirecional ponderado crescendo ao
+  // redor do tema E da ancora (solucao 1)
+  for(int i=0;i<quantas*4;i++){
+   String g=motor.bidirecional.gerarAoRedor(cabeca,ancoraAtual,4);
+   if(g!=null){candidatas.add(g);origem.put(limpar(g),2);}}
+  // 3g) 13.16 gramatica PCFG aprendida da conversa
+  // (solucao 2): estrutura sorteada da distribuicao real do
+  // corpus, preenchida pelo realizador reforçado (solucao 5)
+  GramaticaPCFG pcfgAprendida=new GramaticaPCFG(
+   (tema+"|"+geradasTotal).hashCode());
+  pcfgAprendida.aprender(motor.montador.frasesCorpus());
+  for(int i=0;i<quantas*6;i++){
+   String c=RealizadorPt.realizarAprendida(
+    pcfgAprendida.sortearAprendida(),tema,ancoraAtual,res.relacao);
+   if(c!=null&&c.length()>8){
+    candidatas.add(c);origem.put(limpar(c),4);}}
   // 3f) 13.10 vocabulario gigante: palavra do dicionario que
   // ele nunca viu no corpus, sorteada pela classe certa com
   // vies de tema (mesma inicial), encaixada no esqueleto.
@@ -413,7 +425,7 @@ public final class Gerador{
    double n=Reranking.pontuar(frase,vies,
      motor.ultimasDuasRespostas(),motor.blocos,motor.dicionario)
     +motor.montador.novidade(frase)*1.5
-    +flu*20.0
+    +flu*36.0-(1.0-flu)*28.0
     +prosa*0.55
     +Math.min(motor.montador.juncoes(frase),4)*2.0
     +(org==null?0:org.intValue())
