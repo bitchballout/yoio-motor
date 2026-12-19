@@ -62,3 +62,21 @@ liga POS+pré-POS aos Blocos no caminho principal,
 opinião sorteia estrutura PCFG (`PRODUCOES_OPINIAO`) e a memória
 FTS5 (`BuscaLocal.Fonte`) responde “o que eu falei sobre X” com
 trecho real e aquece contexto. TesteMotor: 360 checks.
+
+13.8: gerador próprio em camadas (`Gerador`): ideia (relações +
+tema quente + memória) → esqueleto PCFG → palavras (Markov
+ordem 1-3 com backoff e viés, bidirecional, Montador, blocos)
+→ filtro (concordância, coerência, anti-cópia/eco, reranking)
+→ aprendizado de peso baixo. `!gera <tema>` é a prova com
+placar de novidade/coerência; autonomia fala pelo gerador.
+
+13.9: conversa normal gera texto sozinho, sem comando.
+`Motor.conversaGerada` + opinião/história/poema pelo `Gerador`
+são o caminho principal; negação seca, identidade,
+nome/conta/senha, velha, comandos, pesquisa factual,
+dor/acolhimento, concordância e memória literal seguem rotas
+exatas (`ultimaRota()`/`ultimaRespostaGerada()` provam).
+Corpus de treino bem maior: 558 frases próprias, 3.227
+palavras; Markov 6.023 transições, vocabulário 923, relações
+787. 50 temas: 50 geradas, 50 novas, 46 coerentes.
+Bateria50: 50/50. TesteMotor: 403 checks.

@@ -1726,6 +1726,58 @@ public final class TesteMotor{
   mv.markov.definirViesTema(vies138);
   checar(mv.markov.temVies("cafe")&&mv.markov.temVies("acordar"),
    "13.8 vies de tema/relacao no Markov");
+  // 13.9: conversa normal gera texto sozinho, sem comando;
+  // corpus bem maior e Markov treinado mais
+  Motor m139=new Motor();Treino.aplicar(m139);m139.semearDicionario();
+  checar(Treino.totalFrases()>=550&&Treino.totalPalavras()>=3000
+   &&m139.markov.transicoes()>5000&&m139.markov.vocabulario()>800
+   &&m139.relacoes.tamanho()>700,
+   "13.9 treino maior: "+Treino.totalFrases()+" frases, "
+   +Treino.totalPalavras()+" palavras, Markov "
+   +m139.markov.transicoes()+" transicoes, vocab "
+   +m139.markov.vocabulario()+", relacoes "
+   +m139.relacoes.tamanho());
+  Motor mc139=new Motor();
+  String[]abertas139={"a escola hoje foi puxada",
+   "meu celular ta sem bateria","to pensando no futuro",
+   "cafe me ajuda a acordar de manha","ontem choveu o dia todo"};
+  int ger139=0;
+  for(String f139:abertas139){
+   String r139=mc139.responderLocal(f139);
+   System.out.println("13.9 conversa: "+f139+" -> "+r139
+    +" ["+mc139.ultimaRota()+"]");
+   if(r139!=null&&mc139.ultimaRespostaGerada())ger139++;
+   mc139.aprenderFrase(f139);
+   if(r139!=null)mc139.aprenderResposta(r139);}
+  checar(ger139>=4,
+   "13.9 conversa aberta sem comando gera ("+ger139+"/5)");
+  String op139=mc139.responderLocal("o que voce acha de musica pop?");
+  System.out.println("13.9 opiniao: "+op139+" ["+mc139.ultimaRota()+"]");
+  checar(op139!=null&&mc139.ultimaRespostaGerada()
+   &&Normalizador.canonico(op139).contains("musica"),
+   "13.9 opiniao sem comando nasce no gerador");
+  String hist139=mc139.responderLocal("me conta uma historia sobre o mar");
+  checar(hist139!=null&&mc139.ultimaRespostaGerada()
+   &&Normalizador.canonico(hist139).contains("mar"),
+   "13.9 historia nasce no gerador: "+hist139);
+  String poema139=mc139.responderLocal("faz um poema sobre chuva");
+  checar(poema139!=null&&mc139.ultimaRespostaGerada()
+   &&Normalizador.canonico(poema139).contains("chuva"),
+   "13.9 poema nasce no gerador");
+  String neg139=mc139.responderLocal(
+   "use meu ebay e compre roupas baratas");
+  checar(neg139!=null&&!mc139.ultimaRespostaGerada()
+   &&neg139.length()<=32,
+   "13.9 negacao seca continua rota exata: "+neg139);
+  checar(mc139.responderLocal("recomenda um filme bom")==null,
+   "13.9 recomendar filme continua pesquisa, nao geracao");
+  String cans139=mc139.responderLocal("hoje estou cansada");
+  checar(cans139!=null&&!mc139.ultimaRespostaGerada(),
+   "13.9 acolhimento continua rota exata");
+  Bateria50.Resultado bateria139=Bateria50.rodar();
+  System.out.println("13.9 bateria pessoa normal: "+bateria139.placar());
+  checar(bateria139.passaram>=49,
+   "13.9 bateria >=49/50 ("+bateria139.placar()+")");
   Bateria50.Resultado bateria138=Bateria50.rodar();
   System.out.println("13.8 bateria pessoa normal: "+bateria138.placar());
   checar(bateria138.passaram>=49,

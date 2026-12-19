@@ -35,6 +35,7 @@ public final class Gerador{
  /** Resultado de uma rodada de geracao, com placar honesto. */
  public static final class Resultado{
   public final List<String>frases=new ArrayList<String>();
+  public final List<String>frasesCoerentes=new ArrayList<String>();
   public int candidatas=0;   // geradas na hora e avaliadas
   public int novas=0;        // das escolhidas, nao existem no corpus
   public int coerentes=0;    // das escolhidas, passaram no filtro
@@ -143,9 +144,9 @@ public final class Gerador{
    Integer org=origem.get(frase);
    double n=Reranking.pontuar(frase,vies,
      motor.ultimasDuasRespostas(),motor.blocos,motor.dicionario)
-    +motor.montador.novidade(frase)*3.0
-    +flu*10.0
-    +Math.min(motor.montador.juncoes(frase),3)*0.5
+    +motor.montador.novidade(frase)*1.5
+    +flu*20.0
+    +Math.min(motor.montador.juncoes(frase),4)*2.0
     +(org==null?0:org.intValue())
     +(ok?3.0:0.0)
     -(w.size()>10?(w.size()-10)*0.8:0.0)
@@ -167,7 +168,8 @@ public final class Gerador{
    if(parecida)continue;
    res.frases.add(frase);
    if(!motor.montador.ehCopia(frase))res.novas++;
-   if(Boolean.TRUE.equals(coerente.get(frase)))res.coerentes++;}
+   if(Boolean.TRUE.equals(coerente.get(frase))){
+    res.coerentes++;res.frasesCoerentes.add(frase);}}
   geradasTotal+=res.frases.size();
   novasTotal+=res.novas;
   coerentesTotal+=res.coerentes;

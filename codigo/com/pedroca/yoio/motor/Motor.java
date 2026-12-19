@@ -37,6 +37,16 @@ public final class Motor{
  private final List<String>ultimasRespostas=new ArrayList<String>();
  // 12.5: roda as variantes de acolhimento/saudacao entre turnos
  private int variacaoConversa=0;
+ // 13.9: a ultima resposta nasceu no Gerador (conversa sem
+ // comando) ou foi rota exata (negacao, identidade, memoria,
+ // dor, comando, pesquisa)? Prova/teste leem daqui.
+ private boolean ultimaGerada=false;
+ private String ultimaRota="exata";
+ public boolean ultimaRespostaGerada(){return ultimaGerada;}
+ public String ultimaRota(){return ultimaRota;}
+ private String marcarGerada(String rota,String texto){
+  if(texto!=null){ultimaGerada=true;ultimaRota=rota;}
+  return texto;}
  // 13.1: variante DE MODELO (Leve/Normal/Max). Padrao Normal:
  // quem ja usava continua igual ate escolher outra.
  private VarianteModelo variante=VarianteModelo.NORMAL;
@@ -143,6 +153,7 @@ public final class Motor{
   contexto.limpar();memoriaLonga.limpar();gostos.clear();blocos.limparAprendido();}
  /** Resposta local, ou null quando precisa pesquisar fora. */
  public String responderLocal(String raw){
+  ultimaGerada=false;ultimaRota="exata";
   estilo.observar(raw);
   if(correcao.ensinar(raw)) return "corrigido. não erro isso de novo.";
   String perigo=Perigo.guiar(raw);
@@ -361,7 +372,9 @@ public final class Motor{
      &&blocos.analisar(w,"conversa",null,null,dicionario,null)
        .palavras.get(0).classe==Blocos.Classe.DESCONHECIDA)
     return "vc quis dizer "+c+"? 🐰 entendi assim — me conta mais.";}
-  String montado=montarPedido(raw);if(montado!=null)return montado;
+  String montado=montarPedido(raw);
+  if(montado!=null)return ultimaGerada?montado
+   :marcarGerada("gerador-montagem",montado);
   String concordancia=Concordancia.responder(raw);
   if(concordancia!=null)return concordancia;
   String reacao=ReacaoCurta.responder(raw);if(reacao!=null)return reacao;
@@ -389,6 +402,12 @@ public final class Motor{
    if(opiniao!=null)return opiniao;
    String porBlocos=montarComBlocos(temaOpiniao(raw),"opiniao");
    if(porBlocos!=null)return porBlocos;}
+  // 13.9: conversa aberta sem comando gera texto sozinho pelo
+  // Gerador em camadas (ideia->esqueleto->palavras->filtro),
+  // em vez de null/pesquisa ou eco de frase aprendida. Fato e
+  // recomendacao/pesquisa continuam fora: null = pesquisar.
+  String conversa=conversaGerada(raw);
+  if(conversa!=null)return conversa;
   // Eco de frase aprendida só com semelhança alta: limiar baixo devolvia
   // frase solta da conversa como se fosse resposta, que é o erro chato.
   String parecida=tfidf.maisParecido(raw,0.65);
@@ -400,6 +419,66 @@ public final class Motor{
   if(relevante!=null&&!ehEco(relevante,raw))
    return relevante;
   return null;}
+ /** 13.9 tema da conversa aberta: palavra de conteudo mais
+  * forte da frase, senao tema quente/gosto. */
+ private String temaConversa(String raw){
+  java.util.Set<String>fora=new java.util.HashSet<String>(
+   java.util.Arrays.asList("eu","vc","voce","a","o","as","os","um",
+    "uma","de","do","da","em","no","na","que","e","to","tou","estou",
+    "ta","tava","hj","hoje","ontem","amanha","muito","mais","bem",
+    "mal","so","ja","pra","pro","com","sem","meu","minha","seu","sua",
+    "isso","esse","essa","foi","era","ser","ter","quero","queria",
+    "acho","pensando","pensar","falar","conta","me","te","ai","ne",
+    "todo","toda","dia","vez","coisa","gente","ainda","agora","depois",
+    "antes","quando","onde","como","porque","pq","tambem","tb",
+    "ajuda","deixa","guarda","fica","rende","combina","faz","vai",
+    "vem","traz","leva","pede","merece","parece","continua"));
+  String melhor=null;int melhorPeso=-1;
+  for(String w:Normalizador.canonico(raw).split(" ")){
+   if(w.length()<3||fora.contains(w))continue;
+   int peso=relacoes.descobrir(w).size()*2
+    +(dicionario.buscar(w)!=null?1:0)+w.length()/4;
+   if(peso>melhorPeso){melhorPeso=peso;melhor=w;}}
+  if(melhor!=null){
+   if(melhor.startsWith("chov"))return "chuva";
+   if(melhor.startsWith("dorm"))return "sono";
+   if(melhor.startsWith("estud"))return "estudar";
+   return melhor;}
+  String assunto=contextoLongo.assunto();
+  return assunto!=null&&assunto.length()>0?assunto
+   :(gostos.isEmpty()?null:gostos.get(0));}
+ /** 13.9 conversa aberta: gera texto sozinho, sem comando.
+  * Null quando e fato/pesquisa/recomendacao (app pesquisa com
+  * fonte) ou quando o gerador nao encaixa nada coerente. */
+ public String conversaGerada(String raw){
+  if(raw==null)return null;
+  String t=Normalizador.canonico(raw);
+  if(t.length()==0||raw.trim().startsWith("!"))return null;
+  // fato e pesquisa nao viram geracao livre
+  if(t.matches("^(quem|quando|onde|qual|quais|quantos|quantas|cade)\\b.*"))
+   return null;
+  if(t.matches("^(como|porque|por que)\\b.*")&&t.contains("?"))
+   return null;
+  if(t.matches(".*\\b(recomenda|recomendar|indica|indicar|pesquisa|pesquisar|procura|procurar|busca|buscar)\\b.*"))
+   return null;
+  if(classificarFrase(raw).rota==ClassificadorFrase.Rota.PESQUISAR
+    &&t.contains("?"))return null;
+  buscarContextoMemoria(raw);
+  String tema=temaConversa(raw);
+  if(tema==null||tema.length()==0)return null;
+  Gerador.Resultado r=gerador.gerar(tema,4);
+  String cabeca=tema.split(" ")[0];
+  String melhor=null;double melhorNota=-1e9;
+  for(String f:r.frasesCoerentes){
+   if(ehEco(f,raw)||!Montador.palavras(f).contains(cabeca))continue;
+   double flu=montador.fluencia(f);
+   if(flu<0.6)continue;
+   double nota=flu*10+montador.juncoes(f)
+    -Montador.palavras(f).size()*0.4;
+   if(nota>melhorNota){melhorNota=nota;melhor=f;}}
+  if(melhor==null)return null;
+  return marcarGerada("gerador-conversa",
+   Character.toUpperCase(melhor.charAt(0))+melhor.substring(1)+".");}
  /** 12.5 bonus pessoa normal: "oi, tudo bem?" responde o tudo bem
   * e usa o nome que ela deu, sem soar atendimento. */
  public String saudacao(String raw){
@@ -523,6 +602,17 @@ public final class Motor{
    String assunto=contextoLongo.assunto();
    tema=assunto!=null&&assunto.length()>0?assunto:(gostos.isEmpty()?null:gostos.get(0));}
   if(t.contains("poema")||t.contains("verso")){
+   // 13.9: poema nasce no Gerador (versos gerados na hora)
+   if(tema!=null){
+    Gerador.Resultado rg=gerador.gerar(tema,4);
+    java.util.List<String>versos=new ArrayList<String>();
+    for(String f:rg.frasesCoerentes)
+     if(montador.fluencia(f)>=0.65)versos.add(f);
+    if(versos.size()>=3){
+     StringBuilder sb=new StringBuilder();
+     for(String f:versos){if(sb.length()>0)sb.append('\n');
+      sb.append(Character.toUpperCase(f.charAt(0))).append(f.substring(1));}
+     return marcarGerada("gerador-poema",sb.toString());}}
    String poema=montarPoema(tema);
    // 13.4: poema so sai se CADA verso encaixar (verbo, sem
    // desconhecida, concordancia, encaixes) - antes um verso
@@ -540,6 +630,19 @@ public final class Motor{
    String verso=montarTexto(tema,8);
    return verso==null?null:verso+"\n"+montarTexto(tema,7);}
   if(t.contains("historia")||t.contains("conto")){
+   // 13.9: historia nasce no Gerador (frases geradas na hora)
+   if(tema!=null){
+    Gerador.Resultado rg=gerador.gerar(tema,
+     Math.max(3,variante.frasesHistoria));
+    java.util.List<String>frasesHist=new ArrayList<String>();
+    for(String f:rg.frasesCoerentes)
+     if(montador.fluencia(f)>=0.65)frasesHist.add(f);
+    if(frasesHist.size()>=3){
+     StringBuilder sb=new StringBuilder();
+     for(String f:frasesHist){if(sb.length()>0)sb.append(' ');
+      sb.append(Character.toUpperCase(f.charAt(0)))
+       .append(f.substring(1)).append('.');}
+     return marcarGerada("gerador-historia",sb.toString());}}
    String hist=montarHistoria(tema);
    // 13.3: historia fraca (1 frase curta, ex. "Mar faz com
    // historia.") nao passa — variantes PCFG/relacao assumem.
@@ -583,7 +686,7 @@ public final class Motor{
     Gerador.Resultado rg=gerador.gerar(tema,3);
     for(String f:rg.frases)
      if(fraseMontadaCoerente(f)&&tocaRelacao(f,tema))
-      return f+".";}
+      return marcarGerada("gerador-frase",f+".");}
    String montada=montarTexto(tema,n);
    if(t.contains("palavras"))return montada; // contagem exata manda
    // 13.3: frase montada torta/sem tema nao vai — variante da
@@ -788,6 +891,14 @@ public final class Motor{
   * o corpus sustenta melhor (nota do tema + fluencia/novidade da
   * montagem). A avaliacao aparece dentro da frase montada e varia
   * com o que ele aprendeu — nao e resposta pronta ensaiada. */
+ /** Avaliacao flexionada pro candidato do Gerador virar opiniao. */
+ private String avaliacaoCoerente(String tema,double nota){
+  String cabeca=tema.split(" ")[0];
+  boolean fem=cabeca.endsWith("a")||cabeca.endsWith("e")
+   &&java.util.Arrays.asList("noite","saudade","amizade","cidade",
+     "fome","sede","vontade","verdade","liberdade").contains(cabeca);
+  if(nota>=0)return fem?"boa":"bom";
+  return "ruim";}
  public String montarOpiniao(String raw){
   semearDicionario();
   String tema=temaOpiniao(raw);
@@ -833,12 +944,24 @@ public final class Motor{
       +Reranking.pontuar(g,temaEntidadeSessao(),ultimasDuasRespostas(),
         blocos,dicionario);
      if(notaCandidato>melhorNota){melhorNota=notaCandidato;melhor=g;}}}
+   // 13.9: opiniao tambem nasce no Gerador em camadas, nao so
+   // no Montador/PCFG soltos — candidatas geradas entram no
+   // mesmo filtro de coerencia e no reranking.
+   for(String g:gerador.gerar(tema,4).frasesCoerentes){
+    String cand="acho "+tema+" "+avaliacaoCoerente(tema,nota)
+     +": "+g;
+    if(!opiniaoCoerente(cand,tema,nota>=0?"bom":"ruim"))continue;
+    double notaCandidato=3.0+montador.fluencia(cand)*2.0
+     +Reranking.pontuar(cand,temaEntidadeSessao(),
+       ultimasDuasRespostas(),blocos,dicionario);
+    if(notaCandidato>melhorNota){melhorNota=notaCandidato;melhor=cand;}}
    if(melhor!=null)
-    return Character.toUpperCase(melhor.charAt(0))+melhor.substring(1)+".";
+    return marcarGerada("gerador-opiniao",
+     Character.toUpperCase(melhor.charAt(0))+melhor.substring(1)+".");
    // Nenhuma candidata coerente: opiniao curta montada do tema e
    // da nota, com motivo ligado ao tema. Sem inventar fato e sem
    // devolver a frase quebrada so porque foi a que o Markov deu.
-   return opiniaoCurta(tema,nota);}
+   return marcarGerada("gerador-opiniao",opiniaoCurta(tema,nota));}
   String g=montarTexto(tema,12);
   if(g==null)g=montarTexto(tema,10);
   return g;}
@@ -867,6 +990,7 @@ public final class Motor{
   for(String x:w)if(x.equals("bom")||x.equals("boa")||x.equals("ruim")
     ||x.equals("legal")||x.equals("chato")||x.equals("chata"))avaliacoes++;
   if(avaliacoes>1)return false;
+  if(montador.fluencia(g)<0.55)return false;
   String cg=Normalizador.canonico(g);
   if(cg.contains("porque eu "))return false;
   for(int i=0;i+1<w.size();i++)
