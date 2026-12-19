@@ -364,32 +364,6 @@ public final class Montador{
    if(g!=null&&!out.contains(g))out.add(g);}
   return out;}
 
- /**
-  * Poema montado verso a verso: cada verso e geracao nova sobre o
-  * tema, sem repetir verso, preferindo rima de sufixo com o anterior
-  * quando o corpus oferece. Null se nao der pra montar os versos.
-  */
- public String gerarPoema(String tema,int versos,int palavrasPorVerso,
-   Collection<String>extras){
-  List<String>linhas=new ArrayList<String>();
-  List<Set<String>>conjuntos=new ArrayList<Set<String>>();
-  for(int v=0;v<versos;v++){
-   String melhor=null;double melhorNota=-1e9;
-   for(int t=0;t<24;t++){
-    int tam=palavrasPorVerso+(t<12?0:(t%2==0?1:-1));
-    String linha=gerar(tema,Math.max(4,tam),extras);
-    if(linha==null||linhas.contains(linha))continue;
-    double nota=novidade(linha);
-    Set<String>a=new HashSet<String>(palavras(linha));
-    for(Set<String>outra:conjuntos){ // verso parecido demais: penaliza
-     int comum=0;for(String w:outra)if(a.contains(w))comum++;
-     nota-=comum*0.35;}
-    if(!linhas.isEmpty()&&rima(linhas.get(linhas.size()-1),linha))nota+=2.5;
-    if(nota>melhorNota){melhorNota=nota;melhor=linha;}}
-   if(melhor==null)return linhas.isEmpty()?null:juntarLinhas(linhas);
-   linhas.add(melhor);conjuntos.add(new HashSet<String>(palavras(melhor)));}
-  return juntarLinhas(linhas);}
-
  /** Avaliacao em massa: quantas montagens, copias, novidade media. */
  public String avaliar(String tema,int palavras,int vezes,Collection<String>extras){
   int montou=0,copias=0;double nov=0,flu=0;int junc=0;
@@ -410,13 +384,6 @@ public final class Montador{
  public void desserializar(String dados){
   if(dados==null)return;
   for(String linha:dados.split("\n"))aprender(linha);}
- public static boolean rima(String a,String b){
-  List<String>wa=palavras(a),wb=palavras(b);
-  if(wa.isEmpty()||wb.isEmpty())return false;
-  String x=wa.get(wa.size()-1),y=wb.get(wb.size()-1);
-  if(x.equals(y)||x.length()<3||y.length()<3)return false;
-  return x.substring(x.length()-2).equals(y.substring(y.length()-2));}
-
  private static Set<String>shingles(List<String>w){
   Set<String>s=new HashSet<String>();
   for(int i=0;i+2<w.size();i++)s.add(w.get(i)+" "+w.get(i+1)+" "+w.get(i+2));
@@ -424,8 +391,4 @@ public final class Montador{
  private static String juntar(List<String>w){
   StringBuilder sb=new StringBuilder();
   for(String x:w){if(sb.length()>0)sb.append(' ');sb.append(x);}
-  return sb.toString();}
- private static String juntarLinhas(List<String>linhas){
-  StringBuilder sb=new StringBuilder();
-  for(String l:linhas){if(sb.length()>0)sb.append('\n');sb.append(l);}
   return sb.toString();}}

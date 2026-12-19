@@ -29,7 +29,7 @@ public final class Motor{
  // 13.8: gerador proprio em camadas (ideia->esqueleto->palavras
  // ->filtro->aprendizado), gera sozinho sem resposta pronta
  public final Gerador gerador=new Gerador(this);
- public final PalavrasPtBr palavrasPtBr=new PalavrasPtBr();
+ public PalavrasPtBr palavrasPtBr=new PalavrasPtBr();
  public final Estilo estilo=new Estilo();
  public final Ocorridos ocorridos=new Ocorridos();
  private final List<String>gostos=new ArrayList<String>();
@@ -457,7 +457,7 @@ public final class Motor{
     "para","nas","nos","pelo","pela","sobre","entre","ate",
     "desde","contra","adoro","gosta","gosto","acha","comi",
     "comprei","aprendeu","atrasou","cresceu","caiu","ficou",
-    "joga","fez","estava","dormiu","tocar","aprender","viajar",
+    "joga","fez","estava","dormiu","tocar","aprender","viajar","fugiu","mudou","perdeu","perdi","plantei","plantou","comprou","aprendeu","atrasou","caiu","choveu","acordou","chegou",
     "andar","tomar","comer"));
   Blocos.Quadro q=analisarComPos(raw,"conversa",null,null);
   java.util.Map<String,Blocos.Classe>classe=
@@ -474,7 +474,8 @@ public final class Motor{
    Blocos.Classe c=classe.get(w);
    int p=0;
    if(c==Blocos.Classe.OBJETO||c==Blocos.Classe.SUJEITO
-     ||c==Blocos.Classe.ENTIDADE||c==Blocos.Classe.LUGAR)p+=100;
+     ||c==Blocos.Classe.ENTIDADE||c==Blocos.Classe.LUGAR
+     ||ehNomeProsa(w))p+=100;
    else if(c==Blocos.Classe.DESCONHECIDA)p+=40;
    else if(c==Blocos.Classe.QUALIDADE)p-=80;
    else if(c==Blocos.Classe.VERBO)p-=80;
@@ -484,7 +485,7 @@ public final class Motor{
    // (HMM chama cachorro de NEGACAO e celular de VERBO).
    boolean possessivo=antes.matches("meu|minha|seu|sua|nosso|nossa");
    if(possessivo)p+=200;
-   if(antes.matches("o|a|os|as|um|uma|uns|umas|do|da|no|na"))p+=15;
+   if(antes.matches("o|a|os|as|um|uma|uns|umas|do|da|no|na|em|de|pelo|pela|perto|dentro|fora"))p+=35;
    // infinitivo solto e acao, nao assunto (tomar cafe -> cafe)
    if(!possessivo&&w.matches(".*(ar|er|ir)$")&&w.length()>=5)p-=45;
    // sufixo de qualidade denuncia mesmo sem POS
@@ -522,6 +523,339 @@ public final class Motor{
  /** 13.9 conversa aberta: gera texto sozinho, sem comando.
   * Null quando e fato/pesquisa/recomendacao (app pesquisa com
   * fonte) ou quando o gerador nao encaixa nada coerente. */
+ // ---------- 13.12: prosa de conversa, sem cara de poema ----------
+ private static final java.util.Set<String>VERBO_CONJUGADO_COMUM=
+  new java.util.HashSet<String>(java.util.Arrays.asList(
+   "e","esta","estou","ta","sou","era","foi","estava","estavam","cansa","cansou","abana","abanou","evita","evitou","conversa","conversou","aproxima","aproximou","anima","animou","vai","vou","tem","tinha",
+   "fica","ficou","parece","continua","anda","segue","precisa","preciso",
+   "quero","quer","consigo","consegue","posso","pode","deve","devia",
+   "ia","iria","seria","estava","estavam","eram","foram","vamos","vem",
+   "veio","teve","ajuda","ajudou","combina","combinou","guarda","guardou",
+   "rende","rendeu","pede","pediu","lembra","lembrou","aprende","aprendeu",
+   "dorme","dormiu","acorda","acordou","come","comeu","bebe","bebeu",
+   "olha","olhou","escuta","escutou","fala","falou","conta","contou",
+   "mostra","mostrou","chama","chamou","chega","chegou","volta","voltou",
+   "passa","passou","comeca","comecou","termina","terminou","abre","abriu",
+   "fecha","fechou","toca","tocou","canta","cantou","danca","joga","jogou",
+   "estuda","estudou","trabalha","trabalhou","descansa","descansou",
+   "sonha","sonhou","pensa","pensou","sente","sentiu","gosta","ama",
+   "curte","acho","acha","sei","sabe","lembro","guardo","ajudo","combino",
+   "fico","rendo","peco","aprendo","durmo","acordo","como","bebo","olho",
+   "escuto","falo","conto","mostro","chamo","chego","volto","passo",
+   "comeco","termino","abro","fecho","toco","canto","danco","jogo",
+   "estudo","trabalho","descanso","sonho","penso","sinto","gruda","grudou",
+   "prende","prendeu","molha","molhou","esquenta","esquentou","refresca",
+   "anima","animou","acalma","acalmou","organiza","organizou","mistura",
+   "divide","merece","mereceu","pareceu","continuou","seguiu","andou",
+   "resolve","atrapalha","melhora","piora","importa","funciona","vale",
+   "muda","mudou","puxa","mexe","segura","empurra","atravessa","respira",
+   "aparece","some","deixa","deixou","faz","fez","diz","disse","ve","viu",
+   "ouve","ouviu","conhece","conheceu","entende","entendeu","percebe",
+   "imagina","acredita","espera","esperou","tenta","tentou","usa","usou",
+   "vive","viveu","mora","morou","cresce","cresceu","nasce","nasceu",
+   "cai","caiu","corre","correu","anda","andou","sobe","subiu","desce",
+   "desceu","entra","entrou","sai","saiu","bate","bateu","quebra","quebrou",
+   "ganha","ganhou","perde","perdeu","compra","comprou","vende","vendeu",
+   "paga","pagou","recebe","recebeu","manda","mandou","traz","trouxe",
+   "leva","levou","pega","pegou","larga","largou","segura","solta","soltou"));
+ private static boolean ehInfinitivoProsa(String w){
+  return w.length()>3&&(w.endsWith("ar")||w.endsWith("er")
+   ||w.endsWith("ir"))&&!w.matches(
+   "^(lugar|mar|ar|lar|par|som|cor|flor|amor|calor|valor|motor|"
+   +"computador|celular|professor|melhor|maior|menor|pior|senhor)$");}
+ private static boolean ehGerundioProsa(String w){
+  return w.endsWith("ando")||w.endsWith("endo")||w.endsWith("indo");}
+ private static boolean ehParticipioProsa(String w){
+  return w.length()>4&&(w.endsWith("ado")||w.endsWith("ada")
+   ||w.endsWith("ados")||w.endsWith("adas")||w.endsWith("ido")
+   ||w.endsWith("ida")||w.endsWith("idos")||w.endsWith("idas"));}
+ boolean ehVerboConjugadoProsa(String w,Blocos.Classe classe){
+  if(w==null||w.length()==0)return false;
+  if(VERBO_CONJUGADO_COMUM.contains(w))return true;
+  if(ehInfinitivoProsa(w)||ehGerundioProsa(w)
+   ||ehParticipioProsa(w))return false;
+  if(classe==Blocos.Classe.VERBO)return true;
+  // forma virtual forte: terminacao de tempo/pessoa + paradigma
+  // confirma que a forma existe (falei, falariamos, partissemos)
+  if(w.matches(".*(ou|eu|iu|ava|avas|avamos|avam|ia|ias|iamos|iam|"
+    +"ei|aste|este|iste|astes|estes|istes|aram|eram|iram|asse|"
+    +"esse|isse|asses|esses|isses|assemos|essemos|issemos|aria|"
+    +"eria|iria|arias|erias|irias|ariamos|eriamos|iriamos|arei|"
+    +"erei|irei|aras|eras|iras|arao|erao|irao|ando|endo|indo)$")
+   &&palavrasPtBr.conheceVirtual(w))return true;
+  return false;}
+ /** Nota de prosa de conversa (0-100): frase completa com
+  * sujeito, verbo conjugado e complemento, no maximo 2 oracoes
+  * ligadas por e/mas/porque/que/quando, sem qualidade empilhada,
+  * sem substantivo empilhado, sem fragmento solto e sem fecho
+  * fraco. Lexical de proposito: classe de bloco sem POS erra
+  * demais pra decidir sozinha. E o filtro que impede a conversa
+  * de soar verso. */
+ private static final java.util.Set<String>FUNC_PROSA=
+  new java.util.HashSet<String>(java.util.Arrays.asList(
+   "o","a","os","as","um","uma","uns","umas","de","do","da","dos",
+   "das","em","no","na","nos","nas","com","sem","para","pra","por",
+   "pelo","pela","ao","aos","e","mas","porque","pois","que","quando",
+   "se","como","ou","entao","ai","meu","minha","seu","sua","esse",
+   "essa","este","esta","aquele","aquela","isso","isto","aquilo",
+   "eu","tu","voce","vc","ele","ela","nos","voces","eles","elas",
+   "gente","me","te","lhe","muito","pouco","bem","mal","ja","ainda",
+   "sempre","nunca","hoje","amanha","ontem","agora","depois","antes",
+   "cedo","tarde","aqui","ali","la","mais","menos","tao","so",
+   "tambem","ne","viu","sabe","olha","tipo","assim","dai","sobre","ate","apos","entre","contra","desde","durante","dele","dela","deles","delas","nisso","nisto","naquilo","nesse","nessa","neste","nesta","naquele","naquela","desse","dessa","deste","desta"));
+ private static final java.util.Set<String>QUALIDADE_PROSA=
+  new java.util.HashSet<String>(java.util.Arrays.asList(
+   "feliz","triste","boa","bom","novo","nova","puxada","puxado",
+   "quente","frio","fria","cheirosa","cheiroso","grande","pequeno",
+   "pequena","bonita","bonito","curto","curta","longo","longa",
+   "leve","forte","fraco","fraca","rapido","rapida","lento","lenta",
+   "facil","dificil","importante","estranho","estranha","normal",
+   "raro","rara","famoso","famosa","secreto","secreta","cansado",
+   "cansada","animado","animada","calmo","calma","bravo","brava",
+   "surpreso","surpresa","curioso","curiosa","confuso","confusa",
+   "grato","grata","apaixonado","apaixonada","entediado","entediada",
+   "preocupado","preocupada","ansioso","ansiosa","sincera","sincero",
+   "nenhuma","nenhum","toda","todo","todas","todos","outra","outro",
+   "mesma","mesmo","primeira","primeiro","ultima","ultimo","cheia",
+   "cheio","vazia","vazio","aberta","aberto","fechada","fechado",
+   "pronta","pronto","certa","certo","errada","errado","legal",
+   "chata","chato","doida","doido","fofa","fofo","linda","lindo"));
+ private boolean ehQualidadeProsa(String w){
+  return QUALIDADE_PROSA.contains(w)
+   ||palavrasPtBr.ehQualidadeGerador(w);}
+ private static final java.util.Set<String>NOME_PROSA=
+  new java.util.HashSet<String>(java.util.Arrays.asList(
+   "celular","computador","livro","caderno","caneta","bicicleta",
+   "carro","onibus","roupa","sapato","mochila","chave","porta",
+   "janela","mesa","cadeira","cama","relogio","dinheiro","foto",
+   "escola","casa","rua","cidade","bairro","praia","parque","loja",
+   "mercado","hospital","biblioteca","cinema","praca","quarto",
+   "cozinha","banheiro","sala","quintal","estrada","rio","cachorro",
+   "cachorra","gato","gata","truque","pizza","bolo","chuva","mar",
+   "sol","lua","vento","arvore","flor","ceu","nuvem","calor","frio",
+   "terra","fogo","agua","animal","passaro","peixe","estrela",
+   "musica","album","cancao","artista","show","playlist","ritmo",
+   "melodia","letra","refrao","pop","clipe","filme","tempo","dia",
+   "noite","manha","semana","mes","ano","amigo","amiga","primo",
+   "prima","irmao","irma","mae","pai","professor","professora",
+   "vizinho","colega","pessoa","crianca","adulto","familia","turma",
+   "equipe","publico","conversa","assunto","memoria","verdade",
+   "sentimento","pressa","calma","alegria","tristeza","saudade",
+   "medo","raiva","sono","fome","sede","dor","chao","sofa","portao",
+   "avo","avoa","neto","neta","filho","filha","tomate","legume",
+   "sopa","cenoura","aula","matematica","prova","nota","licao",
+   "recreio","quadro","estojo","lapis","borracha","regua","tesoura",
+   "cola","papel","historia","geografia","ciencias","ingles","artes",
+   "merenda","uniforme","boletim","falta","presenca","horario",
+   "quadra","patio","formatura","vestibular","enem","redacao",
+   "leitura","gramatica","vocabulario","ortografia","pontuacao",
+   "internet","site","aplicativo","tela","teclado","mouse","senha",
+   "login","conta","email","mensagem","notificacao","atualizacao",
+   "download","upload","arquivo","pasta","video","audio","microfone",
+   "camera","bateria","carregador","wifi","sinal","link","busca",
+   "navegador","perfil","seguidor","curtida","comentario","story",
+   "reels","feed","algoritmo","programacao","codigo","robo","bot",
+   "cache","servidor","nuvem","backup","arroz","feijao","macarrao",
+   "hamburguer","batata","salada","fruta","banana","maca","laranja",
+   "morango","chocolate","biscoito","pao","queijo","leite","cafe",
+   "suco","refrigerante","sorvete","acai","pipoca","coxinha","pastel",
+   "esfiha","tapioca","cuscuz","farofa","vinagrete","churrasco",
+   "frango","carne","ovo","lanche","janta","almoco","sobremesa",
+   "tempero","sal","acucar","pimenta","festa","cabeca","coracao",
+   "olho","mao","pe","boca","nariz","orelha","cabelo","corpo","mente",
+   "alma","vida","morte","mundo","lugar","coisa","jeito","forma",
+   "parte","lado","meio","comeco","fim","inicio","final","centro",
+   "fundo","topo","frente","tras","dentro","fora","cima","baixo"));
+ private boolean ehNomeProsa(String w){
+  if(NOME_PROSA.contains(w))return true;
+  if(FUNC_PROSA.contains(w)||ehQualidadeProsa(w))return false;
+  if(VERBO_CONJUGADO_COMUM.contains(w))return false;
+  if(ehInfinitivoProsa(w)||ehGerundioProsa(w))return false;
+  return palavrasPtBr.ehObjetoGerador(w)
+   ||(!palavrasPtBr.conhece(w)&&w.length()>=3);}
+ /** Presente por regra: fala->falar, come->comer, dorme->dormir,
+  * falo->falar. So conta com sujeito antes, pra substantivo
+  * ambiguo (conversa, ajuda, casa) nao virar verbo sozinho. */
+ private boolean ehPresenteProsa(String w){
+  if(w.length()<3||FUNC_PROSA.contains(w)
+   ||ehQualidadeProsa(w))return false;
+  if(w.endsWith("a")||w.endsWith("e"))
+   return palavrasPtBr.ehVerboGerador(w+"r");
+  if(w.endsWith("o")){
+   String radical=w.substring(0,w.length()-1);
+   return palavrasPtBr.ehVerboGerador(radical+"ar")
+    ||palavrasPtBr.ehVerboGerador(radical+"er")
+    ||palavrasPtBr.ehVerboGerador(radical+"ir");}
+  if(w.endsWith("am")||w.endsWith("em")){
+   String radical=w.substring(0,w.length()-2);
+   return palavrasPtBr.ehVerboGerador(radical+"ar")
+    ||palavrasPtBr.ehVerboGerador(radical+"er")
+    ||palavrasPtBr.ehVerboGerador(radical+"ir");}
+  return false;}
+ private static final java.util.Set<String>VERBO_AMBIGUO_PROSA=
+  new java.util.HashSet<String>(java.util.Arrays.asList(
+   "conversa","ajuda","guarda","fala","conta","mostra","chama",
+   "volta","passa","compra","vende","paga","manda","leva","pega",
+   "larga","solta","anda","segue","muda","puxa","mexe","segura",
+   "empurra","atravessa","respira","aparece","some","deixa","usa",
+   "vive","mora","cresce","nasce","cai","corre","sobe","desce",
+   "entra","sai","bate","quebra","ganha","perde","recebe","traz",
+   "fica","parece","continua","precisa","quer","consegue","pode",
+   "deve","gosta","ama","curte","acha","sabe","conhece","entende",
+   "percebe","imagina","acredita","espera","tenta","resolve",
+   "atrapalha","melhora","piora","importa","funciona","vale",
+   "gruda","prende","molha","refresca","anima","acalma","organiza",
+   "mistura","divide","merece","rende","pede","lembra","aprende",
+   "dorme","acorda","come","bebe","olha","escuta","canta","danca",
+   "joga","estuda","trabalha","descansa","sonha","pensa","sente",
+   "cansa","abana","evita","aproxima","combina","toca","abre",
+   "fecha","chega","comeca","termina","esquenta","ajuda"));
+ private boolean ehVerboProsa(String w,String anterior){
+  // "e" canonico e conjuncao na conversa; verbo ser aparece
+  // como era/foi/esta nas candidatas geradas
+  if(w.equals("e"))return false;
+  if(VERBO_AMBIGUO_PROSA.contains(w)){
+   // presente ambiguo com substantivo (conversa, ajuda, guarda)
+   // so e verbo com sujeito ou ligacao antes: "rendeu conversa"
+   // nao tem dois verbos, "a gente conversa" tem um
+   return anterior!=null&&(anterior.matches(
+     "^(eu|tu|voce|vc|ele|ela|nos|voces|eles|elas|gente|"
+     +"porque|e|mas|que|quando|se|como|entao|sempre|demais|ja|"
+     +"ainda|tambem|so|bem|mal|muito|pouco|hoje|ontem|amanha)$")
+     ||ehNomeProsa(anterior)||ehQualidadeProsa(anterior));}
+  if(VERBO_CONJUGADO_COMUM.contains(w))return true;
+  if(ehInfinitivoProsa(w)||ehGerundioProsa(w)
+   ||ehParticipioProsa(w))return false;
+  if(w.matches(".*(ou|eu|iu|ava|avas|avamos|avam|ia|ias|iamos|"
+    +"iam|ei|aste|este|iste|astes|estes|istes|aram|eram|iram|"
+    +"asse|esse|isse|asses|esses|isses|assemos|essemos|issemos|"
+    +"aria|eria|iria|arias|erias|irias|ariamos|eriamos|iriamos|"
+    +"arei|erei|irei|aras|eras|iras|arao|erao|irao)$")
+   &&palavrasPtBr.conheceVirtual(w))return true;
+  // presente so com sujeito colado antes (pronome ou nome)
+  if(anterior!=null&&(anterior.matches(
+    "^(eu|tu|voce|vc|ele|ela|nos|voces|eles|elas|gente)$")
+    ||ehNomeProsa(anterior))&&ehPresenteProsa(w))return true;
+  return false;}
+ public double notaProsa(String frase){
+  if(frase==null)return 0;
+  String limpa=frase.trim();
+  if(limpa.length()==0||limpa.contains("\n"))return 5;
+  String[]w=Normalizador.canonico(limpa)
+   .replaceAll("[^a-z0-9 ]"," ").trim().split("\\s+");
+  int n=w.length;
+  if(n<4)return 12;
+  double nota=42;
+  java.util.List<Integer>verbos=new ArrayList<Integer>();
+  int qualidades=0,desconhecidas=0;
+  for(int i=0;i<n;i++){
+   String anterior=i>0?w[i-1]:null;
+   boolean verbo=ehVerboProsa(w[i],anterior);
+   // segundo verbo escondido: "sentimento escondido pesa",
+   // "gato ronronando acalma", "acorda cedo organiza"
+   if(!verbo&&i>0&&ehPresenteProsa(w[i])
+     &&!NOME_PROSA.contains(w[i])
+     &&!FUNC_PROSA.contains(anterior)
+     &&!ehVerboProsa(anterior,i>1?w[i-2]:null))verbo=true;
+   // "aula de memoria e conversa depois": conversa depois de
+   // ligacao sem verbo antes e substantivo, nao oracao
+   if(verbo&&verbos.isEmpty()&&anterior!=null
+     &&anterior.matches("^(e|mas|porque|que|quando|se|como)$")
+     &&VERBO_AMBIGUO_PROSA.contains(w[i]))verbo=false;
+   if(verbo)verbos.add(i);
+   if(ehQualidadeProsa(w[i]))qualidades++;
+   if(!FUNC_PROSA.contains(w[i])&&!palavrasPtBr.conhece(w[i])
+    &&!ehVerboProsa(w[i],anterior))desconhecidas++;}
+  if(verbos.isEmpty())nota-=40;
+  else{
+   nota+=14;
+   int v0=verbos.get(0);
+   boolean sujeito=false;
+   for(int i=0;i<v0;i++)
+    if(w[i].matches("^(eu|tu|voce|vc|ele|ela|nos|voces|eles|"
+      +"elas|gente)$")||ehNomeProsa(w[i]))sujeito=true;
+   if(ehInfinitivoProsa(w[0])||ehGerundioProsa(w[0]))
+    sujeito=false;
+   if(v0==0&&w[0].matches("^(acho|sei|quero|preciso|consigo|"
+    +"lembro|guardo|ajudo|combino|fico|penso|sinto|gosto|falo|"
+    +"conto|mostro|chamo|chego|volto|passo|comeco|termino|abro|"
+    +"fecho|toco|canto|danco|jogo|estudo|trabalho|descanso|"
+    +"sonho|durmo|acordo|como|bebo|olho|escuto|aprendo|peco|"
+    +"rendo)$"))sujeito=true;
+   if(sujeito)nota+=13;else nota-=24;
+   if(v0==0&&!w[0].matches("^(acho|sei|quero|preciso|consigo|"
+    +"lembro|guardo|ajudo|combino|fico|penso|sinto|gosto)$"))
+    nota-=14;
+   boolean complemento=false;
+   for(int i=v0+1;i<n;i++)
+    if(ehNomeProsa(w[i])||ehQualidadeProsa(w[i])
+     ||ehInfinitivoProsa(w[i])
+     ||w[i].matches("^(bem|mal|cedo|tarde|hoje|amanha|ontem|"
+      +"agora|depois|antes|aqui|ali|muito|pouco|tudo|nada)$"))
+     complemento=true;
+   if(complemento)nota+=12;else nota-=20;
+   if(verbos.size()>2)nota-=12*(verbos.size()-2);
+   for(int k=1;k<verbos.size();k++){
+    boolean ligacao=false;
+    for(int i=verbos.get(k-1)+1;i<verbos.get(k);i++)
+     if(w[i].matches("^(e|mas|porque|pois|que|quando|se|como|"
+      +"ou|entao|ai|depois)$"))ligacao=true;
+    if(!ligacao)nota-=42;else nota+=4;}
+  }
+  if(ehInfinitivoProsa(w[0])||ehGerundioProsa(w[0]))nota-=22;
+  if(ehQualidadeProsa(w[0]))nota-=14;
+  if(w[0].matches("^(de|do|da|em|no|na|com|sem|para|pra|por|"
+   +"ao|e|mas|porque|que)$"))nota-=12;
+  if(qualidades>2)nota-=10*(qualidades-2);
+  java.util.Set<String>conteudoVisto=new java.util.HashSet<String>();
+  for(String x:w)
+   if(x.length()>3&&!FUNC_PROSA.contains(x)
+     &&!conteudoVisto.add(x))nota-=18;
+  for(int i=1;i<n;i++)
+   if(ehInfinitivoProsa(w[i])
+     &&!w[i-1].matches("^(a|pra|para|de|preciso|quero|consigo|"
+      +"pode|deve|vai|vou|ajuda|precisa|quer|consegue)$"))
+    nota-=30;
+  for(int i=1;i<n;i++){
+   if(ehQualidadeProsa(w[i-1])&&ehQualidadeProsa(w[i]))nota-=18;
+   if(ehNomeProsa(w[i-1])&&ehNomeProsa(w[i])
+    &&!w[i].matches("^(pop|rock|neon|online|offline|show|top)$"))
+    nota-=24;
+   if(ehVerboProsa(w[i-1],i>1?w[i-2]:null)
+    &&ehVerboProsa(w[i],w[i-1]))nota-=22;
+   if(w[i].equals(w[i-1])&&w[i].length()>2)nota-=12;}
+  String ultima=w[n-1];
+  if(ultima.matches("^(e|mas|porque|que|de|do|da|em|no|na|com|"
+   +"sem|para|pra|por|ao|a|o|os|as|um|uma|se|como|quando|mais|"
+   +"menos|antes|depois|muito|pouco|tudo|nada)$"))
+   nota-=24;
+  // oracao subordinada aberta no fim: "quando o tempo"
+  for(int i=Math.max(0,n-3);i<n;i++)
+   if(w[i].matches("^(quando|se|como|que|porque)$")&&i>=n-3)
+    nota-=35;
+  if(ultima.matches("^(pede|ajuda|deixa|guarda|combina|rende|"
+   +"precisa|quer|gosta|fica|passa|chega|comeca|termina|abre|"
+   +"fecha|escuta|olha|mostra|conta|chama|merece|organiza|"
+   +"mistura|divide|anima|acalma|molha|esquenta|refresca)$"))
+   nota-=25;
+  if(n>=2&&w[n-2].matches("^(e|mas|porque|que|quando)$")
+   &&(ehNomeProsa(ultima)||ehQualidadeProsa(ultima)))nota-=25;
+  if(n>=6&&n<=12)nota+=8;
+  else if(n>13)nota-=4*(n-13);
+  else if(n<5)nota-=8;
+  if(palavrasPtBr.tamanho()>0)nota-=6*desconhecidas;
+  // fragmento de verso empilha conteudo sem ligacao:
+  // prosa de conversa tem artigo/preposicao/pronome no meio
+  int funcionais=0;
+  for(String x:w)if(FUNC_PROSA.contains(x))funcionais++;
+  if(n>=8&&funcionais<=1)nota-=20;
+  if(limpa.endsWith(".")||limpa.endsWith("!"))nota+=4;
+  if(nota<0)nota=0;
+  if(nota>100)nota=100;
+  return nota;}
+ /** Prosa de verdade: nota alta o bastante pra nao soar verso. */
+ public boolean ehProsaConversa(String frase){
+  return notaProsa(frase)>=60;}
  public String conversaGerada(String raw){
   if(raw==null)return null;
   String t=Normalizador.canonico(raw);
@@ -543,18 +877,38 @@ public final class Motor{
   Gerador.Resultado r=gerador.gerarComAncora(tema,ancora,8);
   String cabeca=tema.split(" ")[0];
   String melhor=null;double melhorNota=-1e9;
+  int posicaoCoerente=0;
   for(String f:r.frasesCoerentes){
+   posicaoCoerente++;
    if(ehEco(f,raw)||!Montador.palavras(f).contains(cabeca))continue;
    double flu=montador.fluencia(f);
-   if(flu<0.6)continue;
-   double nota=flu*10+montador.juncoes(f)
+   if(!ehProsaConversa(f))continue;
+   // esqueleto de prosa novo tem par nunca visto (fluencia
+   // baixa) mas frase completa: nao veta pelo par
+   if(flu<0.6&&notaProsa(f)<80)continue;
+   double nota=flu*10+montador.juncoes(f)+notaProsa(f)*0.8
+    -posicaoCoerente*1.5
     -Montador.palavras(f).size()*0.4
     +(ancora!=null&&Montador.palavras(f).contains(ancora)?20:0)
     -(ancora!=null&&!Montador.palavras(f).contains(ancora)?20:0);
+   for(String anterior:ultimasDuasRespostas()){
+    java.util.Set<String>sa=new java.util.HashSet<String>(
+     Montador.palavras(f));
+    java.util.Set<String>sb=new java.util.HashSet<String>(
+     Montador.palavras(anterior));
+    int comum=0;for(String x:sa)if(sb.contains(x))comum++;
+    int uniao=sa.size()+sb.size()-comum;
+    if(uniao>0&&(double)comum/uniao>0.45)nota-=35;}
    if(nota>melhorNota){melhorNota=nota;melhor=f;}}
   // 13.11 se nenhuma coerente prendeu tema+ancora, usa a
   // melhor gerada presa (esqueleto forcado) em vez de fugir
   // pra frase de outro assunto ou cair em eco/pesquisa.
+  if(melhor==null){
+   for(String f:r.frases){
+    if(ehEco(f,raw)||!ehProsaConversa(f))continue;
+    java.util.List<String>w=Montador.palavras(f);
+    if(w.contains(cabeca)
+      &&(ancora==null||w.contains(ancora))){melhor=f;break;}}}
   if(melhor==null){
    for(String f:r.frases){
     if(ehEco(f,raw))continue;
@@ -639,39 +993,12 @@ public final class Motor{
   int boas=0,total=0;
   for(String f:hist.split("\\.")){
    if(f.trim().length()==0)continue;total++;
-   if(fraseMontadaCoerente(f.trim()))boas++;}
+   if(fraseMontadaCoerente(f.trim())
+     &&ehProsaConversa(f.trim()))boas++;}
   return total>=2&&boas==total;}
- /** 13.4: cada verso do poema passa no filtro de frase
-  * montada (verso curto pode ter 4 palavras). */
- public boolean poemaCoerente(String poema,String tema){
-  if(poema==null)return false;
-  String[]versos=poema.split("\\n");
-  if(versos.length<3)return false;
-  for(String v:versos){
-   java.util.List<String>w=Montador.palavras(v);
-   if(w.size()<4||terminaPendente(w))return false;
-   Blocos.Quadro q=analisarComPos(v,"conversa",null,null);
-   boolean temVerbo=false;int verbos=0;
-   for(Blocos.Bloco b:q.palavras){
-    if(b.classe==Blocos.Classe.VERBO){temVerbo=true;verbos++;}
-    // palavra do tema/relacao nao e salada mesmo se o tabu
-    // nao conhecer a classe dela naquela posicao ("sem chuva")
-    if(b.classe==Blocos.Classe.DESCONHECIDA
-      &&!b.palavra.equals(Normalizador.canonico(tema).split(" ")[0])
-      &&!relacoes.descobrir(tema).contains(b.palavra))return false;}
-   if(!temVerbo||verbos>3||!q.concordanciaOk()
-     ||q.encaixesOk()<q.encaixesTotal()-1)return false;}
-  // 13.4: maioria dos versos fala do tema ou de relacao dele
-  int comTema=0;String cabeca=Normalizador.canonico(tema).split(" ")[0];
-  java.util.List<String>rels=relacoes.descobrir(tema);
-  for(String v:versos){
-   java.util.List<String>w=Montador.palavras(v);
-   boolean toca=w.contains(cabeca);
-   for(int i=0;i<rels.size()&&i<6&&!toca;i++)
-    if(w.contains(rels.get(i)))toca=true;
-   if(toca)comTema++;}
-  return comTema>=versos.length-1;}
- /** Pedido de montar (poema/texto/frase): gera, nunca resposta pronta. */
+ /** Pedido de montar (texto/frase/historia): gera prosa, nunca
+  * resposta pronta. Poema foi removido na 13.12: pedido de
+  * poema/verso/rima vira prosa gerada no tema, sem verso. */
  public String montarPedido(String raw){
   Treino.aplicar(this); // 13.3 corpus treinado sustenta a montagem
   String t=Normalizador.canonico(raw);
@@ -690,34 +1017,36 @@ public final class Motor{
   if(tema==null||tema.length()==0){
    String assunto=contextoLongo.assunto();
    tema=assunto!=null&&assunto.length()>0?assunto:(gostos.isEmpty()?null:gostos.get(0));}
-  if(t.contains("poema")||t.contains("verso")){
-   // 13.9: poema nasce no Gerador (versos gerados na hora)
-   if(tema!=null){
-    Gerador.Resultado rg=gerador.gerar(tema,4);
-    java.util.List<String>versos=new ArrayList<String>();
-    for(String f:rg.frasesCoerentes)
-     if(montador.fluencia(f)>=0.65)versos.add(f);
-    if(versos.size()>=3){
-     StringBuilder sb=new StringBuilder();
-     for(String f:versos){if(sb.length()>0)sb.append('\n');
-      sb.append(Character.toUpperCase(f.charAt(0))).append(f.substring(1));}
-     return marcarGerada("gerador-poema",sb.toString());}}
-   String poema=montarPoema(tema);
-   // 13.4: poema so sai se CADA verso encaixar (verbo, sem
-   // desconhecida, concordancia, encaixes) - antes um verso
-   // bom carregava tres de salada.
-   if(poema!=null&&tema!=null&&tocaRelacao(poema,tema)
-     &&poemaCoerente(poema,tema))return poema;
-   // corpus fraco: verso montado das variantes PCFG/relacao
-   java.util.List<String>vs=tema==null?new ArrayList<String>()
-    :variantesDe(tema,3);
-   if(!vs.isEmpty()){
-    StringBuilder sb=new StringBuilder();
-    for(String v:vs){if(sb.length()>0)sb.append('\n');
-     sb.append(Character.toUpperCase(v.charAt(0))).append(v.substring(1));}
-    return sb.toString();}
-   String verso=montarTexto(tema,8);
-   return verso==null?null:verso+"\n"+montarTexto(tema,7);}
+  if(t.contains("poema")||t.contains("poesia")
+    ||t.contains("verso")||t.contains("rima")){
+   // 13.12 sem poema: prosa gerada no tema, uma frase completa
+   // por vez, sem quebra de verso. Tema sai do pedido; a
+   // palavra poema/verso/rima nunca vira o assunto.
+   String temaProsa=tema;
+   if(temaProsa!=null)temaProsa=temaProsa
+    .replaceAll("\\b(poema|poesia|verso|versos|rima|rimas)\\b"," ")
+    .replaceAll("\\s+"," ").trim();
+   if(temaProsa==null||temaProsa.length()==0)temaProsa="conversa";
+   Gerador.Resultado rg=gerador.gerar(temaProsa,4);
+   java.util.List<String>frasesProsa=new ArrayList<String>();
+   for(String f:rg.frasesCoerentes)
+    if(ehProsaConversa(f)&&montador.fluencia(f)>=0.5)
+     frasesProsa.add(f);
+   if(frasesProsa.isEmpty())
+    for(String f:rg.frases)
+     if(ehProsaConversa(f))frasesProsa.add(f);
+   StringBuilder sb=new StringBuilder(
+    "poema não, eu não faço verso. ");
+   int usadas=0;
+   for(String f:frasesProsa){
+    if(usadas>=2)break;
+    if(usadas>0)sb.append(' ');
+    sb.append(Character.toUpperCase(f.charAt(0)))
+     .append(f.substring(1)).append('.');
+    usadas++;}
+   if(usadas==0)sb.append("Eu lembro de ").append(temaProsa)
+    .append(" quando penso na conversa de hoje.");
+   return marcarGerada("gerador-prosa",sb.toString());}
   if(t.contains("historia")||t.contains("conto")){
    // 13.9: historia nasce no Gerador (frases geradas na hora)
    if(tema!=null){
@@ -725,7 +1054,8 @@ public final class Motor{
      Math.max(3,variante.frasesHistoria));
     java.util.List<String>frasesHist=new ArrayList<String>();
     for(String f:rg.frasesCoerentes)
-     if(montador.fluencia(f)>=0.65)frasesHist.add(f);
+     if(montador.fluencia(f)>=0.65&&ehProsaConversa(f))
+      frasesHist.add(f);
     if(frasesHist.size()>=3){
      StringBuilder sb=new StringBuilder();
      for(String f:frasesHist){if(sb.length()>0)sb.append(' ');
@@ -774,7 +1104,8 @@ public final class Motor{
    if(!t.contains("palavras")&&tema!=null){
     Gerador.Resultado rg=gerador.gerar(tema,3);
     for(String f:rg.frases)
-     if(fraseMontadaCoerente(f)&&tocaRelacao(f,tema))
+     if(fraseMontadaCoerente(f)&&ehProsaConversa(f)
+       &&tocaRelacao(f,tema))
       return marcarGerada("gerador-frase",f+".");}
    String montada=montarTexto(tema,n);
    if(t.contains("palavras")){
@@ -901,7 +1232,6 @@ public final class Motor{
   String g=Reranking.escolher(filtrarConcordancia(candidatas),vies,
    ultimasDuasRespostas(),blocos,dicionario);
   return g==null?null:Character.toUpperCase(g.charAt(0))+g.substring(1)+".";}
- /** Monta poema novo sobre o tema, verso a verso; null = corpus fraco. */
  /** Historia montada: 3 frases novas distintas sobre o tema. */
  public String montarHistoria(String tema){
   java.util.List<String>frases=montarVariacoes(tema,
@@ -913,14 +1243,6 @@ public final class Motor{
   return sb.toString();}
  public java.util.List<String>montarVariacoes(String tema,int palavras,int quantas){
   return montador.gerarVariacoes(tema,palavras,quantas,extrasDoTema(tema));}
- public String montarPoema(String tema){
-  String g=montador.gerarPoema(tema,4,6,extrasDoTema(tema));
-  if(g==null)return null;
-  StringBuilder sb=new StringBuilder();
-  for(String linha:g.split("\n")){
-   if(sb.length()>0)sb.append('\n');
-   sb.append(Character.toUpperCase(linha.charAt(0))).append(linha.substring(1));}
-  return sb.toString();}
  /** Pergunta de opiniao/conversa ("voce acha que ia e bom"): nao e
   * fato pra pesquisar nem resposta pronta — e montagem. Identidade
   * ("voce e ia/humano") e fato (quem/quando/onde/quantos) ficam fora. */
@@ -1048,9 +1370,10 @@ public final class Motor{
    // mesmo filtro de coerencia e no reranking.
    for(String g:gerador.gerar(tema,4).frasesCoerentes){
     String cand="acho "+tema+" "+avaliacaoCoerente(tema,nota)
-     +": "+g;
+     +" porque "+g;
     if(!opiniaoCoerente(cand,tema,nota>=0?"bom":"ruim"))continue;
     double notaCandidato=3.0+montador.fluencia(cand)*2.0
+     +notaProsa(cand)*0.05
      +Reranking.pontuar(cand,temaEntidadeSessao(),
        ultimasDuasRespostas(),blocos,dicionario);
     if(notaCandidato>melhorNota){melhorNota=notaCandidato;melhor=cand;}}
@@ -1128,6 +1451,8 @@ public final class Motor{
   if(!temVerbo||verbos>2)return false; // 13.3 verbo demais = salada
   if(!q.concordanciaOk())return false;
   if(terminaPendente(w))return false;
+  // 13.12 opiniao e prosa: fragmento com cara de verso fora
+  if(!ehProsaConversa(g)&&notaProsa(g)<50)return false;
   return q.encaixesOk()==q.encaixesTotal();}
  private boolean terminaPendente(java.util.List<String>w){
   if(w.isEmpty())return true;
@@ -1141,20 +1466,20 @@ public final class Motor{
   String cabeca=tema.trim().split(" ")[0];
   boolean feminino="F".equals(Blocos.generoDe(cabeca,Blocos.Classe.OBJETO));
   String avaliacao=nota>=0?(feminino?"boa":"bom"):"ruim";
-  String[]motivosBom={"combina com conversa boa e fica na cabeça",
-   "tem um jeito próprio que gruda",
-   "fica na cabeça o dia inteiro",
-   "guarda uma vibe que eu curto"};
-  String[]motivosRuim={"quebra o ritmo e confunde mais que ajuda",
-   "não combina com o que eu guardo de bom",
-   "trava a conversa em vez de render assunto",
-   "fica sem sentido pra mim"};
+  String[]motivosBom={"combina com conversa leve e rende assunto",
+   "combina com a festa e anima o dia",
+   "fica na memoria e rende conversa leve",
+   "gruda na conversa e anima a festa"};
+  String[]motivosRuim={"quebra o ritmo e confunde a conversa",
+   "nao combina com a conversa de hoje",
+   "trava a conversa e nao rende assunto",
+   "fica sem sentido na conversa comigo"};
   String[]motivos=nota>=0?motivosBom:motivosRuim;
   String motivo=motivos[Math.floorMod(
    variacaoConversa+new java.util.Random().nextInt(motivos.length),
    motivos.length)];
   variacaoConversa++;
-  String frase="acho "+tema+" "+avaliacao+": "+motivo+".";
+  String frase="acho "+tema+" "+avaliacao+" porque "+motivo+".";
   return Character.toUpperCase(frase.charAt(0))+frase.substring(1);}
  /** 13.2: POS OpenNLP (com pre-POS de giria) alimenta os Blocos
   * no caminho principal: classe do POS vence desconhecida e

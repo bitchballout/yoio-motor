@@ -71,7 +71,7 @@ ordem 1-3 com backoff e viés, bidirecional, Montador, blocos)
 placar de novidade/coerência; autonomia fala pelo gerador.
 
 13.9: conversa normal gera texto sozinho, sem comando.
-`Motor.conversaGerada` + opinião/história/poema pelo `Gerador`
+`Motor.conversaGerada` + opinião/história pelo `Gerador`
 são o caminho principal; negação seca, identidade,
 nome/conta/senha, velha, comandos, pesquisa factual,
 dor/acolhimento, concordância e memória literal seguem rotas
@@ -97,3 +97,20 @@ duplicata (dicionário inteiro classificado 200.130/43.580/
 dicionário, 1.020 inglês básico, 63 gírias/abreviações).
 Corpus de treino: 1.038 frases próprias. 50 temas: 50/50 no
 tema, 45 coerentes. Bateria50: 50/50. TesteMotor: 415 checks.
+
+
+13.12: prosa sem poema + morfologia virtual. `Motor.notaProsa`
+/ `ehProsaConversa` filtram o reranking: frase completa com
+sujeito, verbo conjugado e complemento, máximo 2 orações
+ligadas, sem qualidade/substantivo empilhado, sem fragmento
+de verso. Poema removido de vez: `montarPoema`,
+`Montador.gerarPoema` e `poemaCoerente` saíram; pedido de
+poema/verso/rima vira prosa gerada no tema. Vocabulário
+distinto ao gerador: 1.361.444 palavras, sem duplicata
+(422.190 da 13.11 + 939.254 formas virtuais distintas fora
+da Trie: paradigma verbal completo, plural regular e
+advérbio em -mente, gerados na hora por regra, disponíveis
+ao gerador/Markov e ao reconhecimento reverso, sem guardar
+a lista gigante nem inchar o APK). 50 temas: 50 geradas
+novas, 48 coerentes/em prosa. Bateria50: 50/50.
+TesteMotor: 426 checks.

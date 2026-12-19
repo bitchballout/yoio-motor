@@ -203,13 +203,19 @@ public final class TesteMotor{
   checar(montado!=null&&mo.montador.fluencia(montado)>=0.5,
    "montagem costura par conhecido, nao sorteia palavra");
   String poema=mo.responderLocal("faz um poema sobre neon");
-  System.out.println("poema montado:\n"+poema);
-  checar(poema!=null&&poema.split("\n").length>=3,"monta poema em versos");
-  checar(poema!=null&&!mo.montador.ehCopia(poema.replace("\n"," ")),"poema nao e frase pronta");
+  System.out.println("pedido de poema virou prosa: "+poema);
+  checar(poema!=null&&!poema.contains("\n")
+   &&Normalizador.canonico(poema).contains("neon"),
+   "13.12 pedido de poema vira prosa no tema, sem verso");
+  checar(poema!=null&&!mo.montador.ehCopia(poema),
+   "13.12 prosa do pedido nao e frase pronta");
   Motor fraco=new Motor();
   fraco.aprenderFrase("o mundo e o planeta terra onde a gente vive");
   checar(fraco.montarTexto("mundo",10)==null,"corpus fraco: recusa ensaiar, pede aprender/pesquisar");
-  checar(new Motor().montarPoema("neon")==null,"sem corpus nao inventa poema");
+  String poemaSemCorpus=new Motor().responderLocal(
+   "faz um poema sobre neon");
+  checar(poemaSemCorpus!=null&&!poemaSemCorpus.contains("\n"),
+   "13.12 sem corpus pedido de poema tambem e prosa");
   Motor pesq=new Motor();
   int cortadas=pesq.aprenderPesquisa(
    "O hyperpop mistura pop eletronico com exagero digital. "
@@ -222,8 +228,11 @@ public final class TesteMotor{
   checar(cortadas==5,"pesquisa cortada em frases pro corpus");
   checar(daPesquisa!=null&&daPesquisa.split(" ").length==9&&!pesq.montador.ehCopia(daPesquisa),
    "monta a partir da pesquisa sem copiar a fonte");
-  checar(Montador.rima("brilha na tela verde","guarda a memoria verde")==false
-   &&Montador.rima("brilha na tela verde","a memoria nao se perde")==true,"rima por sufixo detectada");
+  checar(mo.ehProsaConversa(
+     "O cachorro aprendeu um truque novo e ficou feliz.")
+   &&!mo.ehProsaConversa(
+     "Truque cachorro feliz abana rabo todo mundo em prateleira."),
+   "13.12 filtro de prosa aceita frase completa e rejeita fragmento");
 
   java.util.List<String>variacoes=mo.montarVariacoes("lore",10,3);
   System.out.println("variacoes: "+variacoes);
@@ -263,18 +272,20 @@ public final class TesteMotor{
    "o exagero digital combina com hyperpop e neon"})
    semTema.aprenderFrase(fraseSemTema);
   String poemaSemTema=semTema.responderLocal("faz um poema");
-  System.out.println("poema sem tema:\n"+poemaSemTema);
-  checar(poemaSemTema!=null&&Normalizador.canonico(poemaSemTema)
-   .contains("hyperpop"),
-   "poema sem tema usa gosto/assunto da memoria");
+  System.out.println("pedido de poema sem tema virou prosa: "
+   +poemaSemTema);
+  checar(poemaSemTema!=null&&!poemaSemTema.contains("\n")
+   &&Normalizador.canonico(poemaSemTema).contains("hyperpop"),
+   "13.12 pedido de poema sem tema usa gosto em prosa");
 
   String historia=mo.responderLocal("monta uma historia sobre lore");
   System.out.println("historia montada: "+historia);
   checar(historia!=null&&historia.split("\\.").length>=3&&historia.contains("lore"),
    "monta historia em frases novas sobre o tema");
 
-  checar(mo.responderLocal("escreve um poema de neon")!=null,
-   "pedido escreve poema de X tambem monta");
+  String escrevePoema=mo.responderLocal("escreve um poema de neon");
+  checar(escrevePoema!=null&&!escrevePoema.contains("\n"),
+   "13.12 escreve poema de X vira prosa sem verso");
   String doze=mo.responderLocal("cria um texto de 12 palavras sobre neon");
   checar(doze!=null&&doze.split(" ").length==12,"cria texto de 12 palavras exatas");
   Motor giria=new Motor();
@@ -1562,21 +1573,22 @@ public final class TesteMotor{
   System.out.println("13.3 bateria pessoa normal: "+bateria133.placar());
   checar(bateria133.passaram>=45,
    "13.3 bateria continua >=45/50 ("+bateria133.placar()+")");
-  // 13.4 bem-te-vi-1 preparo: poema/opiniao/discordancia
+  // 13.4 bem-te-vi-1 preparo: opiniao/discordancia (poema
+  // removido na 13.12, pedido vira prosa)
   Motor m134=new Motor();
   String poema134=m134.responderLocal("faz um poema sobre chuva");
   System.out.println("13.4 poema chuva: "
    +String.valueOf(poema134).replace("\n"," / "));
   checar(poema134!=null&&poema134.toLowerCase().contains("chuva")
-   &&m134.poemaCoerente(poema134,"chuva"),
-   "13.4 poema verso a verso coerente e no tema");
+   &&!poema134.contains("\n"),
+   "13.12 pedido de poema e prosa no tema, sem verso");
   String opiniao134=m134.responderLocal("o que voce acha de musica pop?");
   System.out.println("13.4 opiniao musica: "+opiniao134);
   checar(opiniao134!=null&&opiniao134.toLowerCase().contains("musica")
    &&!opiniao134.toLowerCase().contains("ruim")
-   &&m134.opiniaoCoerente(
-     opiniao134.substring(0,opiniao134.length()-1),"musica pop","bom"),
-   "13.4 opiniao sem avaliacao repetida nem motivo solto");
+   &&!opiniao134.contains("\n")
+   &&m134.ehProsaConversa(opiniao134),
+   "13.12 opiniao em prosa, sem verso nem motivo solto");
   String discorda134=m134.responderLocal("nao concordo");
   System.out.println("13.4 nao concordo: "+discorda134);
   checar(discorda134!=null&&(discorda134.contains("discorda")
@@ -1763,8 +1775,9 @@ public final class TesteMotor{
    "13.9 historia nasce no gerador: "+hist139);
   String poema139=mc139.responderLocal("faz um poema sobre chuva");
   checar(poema139!=null&&mc139.ultimaRespostaGerada()
+   &&!poema139.contains("\n")
    &&Normalizador.canonico(poema139).contains("chuva"),
-   "13.9 poema nasce no gerador");
+   "13.12 pedido de poema nasce prosa no gerador");
   String neg139=mc139.responderLocal(
    "use meu ebay e compre roupas baratas");
   checar(neg139!=null&&!mc139.ultimaRespostaGerada()
@@ -1847,7 +1860,88 @@ public final class TesteMotor{
       .contains(temas1311[i]))noTema1311++;}
    checar(noTema1311==fugas1311.length,
     "13.11 conversa sem comando fica no tema ("+noTema1311
-    +"/"+fugas1311.length+")");}
+    +"/"+fugas1311.length+")");
+   // 13.12: prosa sem poema + mais de 997 mil palavras
+   System.out.println("13.12 vocabulario total distinto: "
+    +m1310.palavrasPtBr.vocabularioGerador()+" (virtual "
+    +m1310.palavrasPtBr.formasVirtuais()+": conjugacao "
+    +m1310.palavrasPtBr.conjugacoesVirtuais()+", plural "
+    +m1310.palavrasPtBr.pluraisVirtuais()+", mente "
+    +m1310.palavrasPtBr.adverbiosVirtuais()+")");
+   checar(m1310.palavrasPtBr.vocabularioGerador()>997000,
+    "13.12 mais de 997 mil palavras distintas ao gerador");
+   checar(m1310.palavrasPtBr.conhece("falariamos")
+     &&m1310.palavrasPtBr.conhece("falastes")
+     &&m1310.palavrasPtBr.conhece("comeriamos")
+     &&m1310.palavrasPtBr.conhece("partissemos")
+     &&m1310.palavrasPtBr.conhece("protejo")
+     &&m1310.palavrasPtBr.conhece("proteja")
+     &&m1310.palavrasPtBr.conhece("sigo")
+     &&m1310.palavrasPtBr.conhece("durmo")
+     &&m1310.palavrasPtBr.conhece("cachorros")
+     &&m1310.palavrasPtBr.conhece("animais")
+     &&m1310.palavrasPtBr.conhece("rapidamente")
+     &&!m1310.palavrasPtBr.conhece("ficei")
+     &&!m1310.palavrasPtBr.conhece("xyzqwerty"),
+    "13.12 morfologia virtual reconhece paradigma/plural/mente");
+   checar(m1310.palavrasPtBr.sortear("conjugada","cafe",67)!=null
+     &&m1310.palavrasPtBr.sortear("plural","cafe",67)!=null
+     &&m1310.palavrasPtBr.sortear("mente","cafe",67)!=null
+     &&"falei".equals(m1310.palavrasPtBr.formaVerbo("falar",6))
+     &&"sigo".equals(m1310.palavrasPtBr.formaVerbo("seguir",0)),
+    "13.12 forma virtual sorteavel e formaVerbo certa");
+   checar(m1310.ehProsaConversa(
+       "O cachorro aprendeu um truque novo e ficou feliz.")
+     &&m1310.ehProsaConversa(
+       "Acho musica pop boa porque combina com a festa.")
+     &&!m1310.ehProsaConversa(
+       "Truque cachorro feliz abana rabo todo mundo em prateleira.")
+     &&!m1310.ehProsaConversa(
+       "Cachorro feliz bonito grande corre pula late.")
+     &&!m1310.ehProsaConversa(
+       "Comer pizza com respeito longo pede desejo rapido depois."),
+    "13.12 filtro de prosa aceita completa e rejeita fragmento");
+   String[]conversa1312={"meu cachorro aprendeu um truque novo",
+    "ontem eu comi uma pizza muito boa","a escola hoje foi puxada",
+    "meu gato dormiu no sofa o dia todo",
+    "minha avo fez bolo de cenoura","meu celular caiu no chao",
+    "hoje choveu muito na minha rua",
+    "meu irmao comprou uma bicicleta nova",
+    "a praia estava cheia no domingo",
+    "minha mae fez sopa de legumes","o onibus atrasou de novo hoje",
+    "meu amigo mudou de cidade","a aula de matematica foi dificil",
+    "eu plantei um pe de tomate","o filme de ontem foi muito bom",
+    "minha cachorra fugiu pelo portao"};
+   int prosa1312=0;
+   for(String f1312:conversa1312){
+    Motor mp=new Motor();
+    mp.palavrasPtBr=m1310.palavrasPtBr;
+    String rp=mp.responderLocal(f1312);
+    System.out.println("13.12 conversa: "+f1312+" -> "+rp);
+    if(rp!=null&&!rp.contains("\n")&&mp.ehProsaConversa(rp))
+     prosa1312++;}
+   checar(prosa1312>=14,
+    "13.12 conversa sem comando em prosa ("+prosa1312+"/"
+    +conversa1312.length+")");
+   for(String pedido1312:new String[]{
+     "faz um poema sobre chuva","escreve um verso sobre o mar",
+     "cria poema sobre neon","faz uma rima sobre amor"}){
+    Motor mp=new Motor();mp.palavrasPtBr=m1310.palavrasPtBr;
+    String rp=mp.responderLocal(pedido1312);
+    System.out.println("13.12 pedido poema: "+pedido1312
+     +" -> "+rp);
+    checar(rp!=null&&!rp.contains("\n"),
+     "13.12 pedido de poema sem verso: "+pedido1312);}
+   Motor mop=new Motor();mop.palavrasPtBr=m1310.palavrasPtBr;
+   String opiniao1312=mop.responderLocal(
+    "o que voce acha de musica pop?");
+   checar(opiniao1312!=null&&!opiniao1312.contains("\n")
+     &&opiniao1312.contains("porque"),
+    "13.12 opiniao em prosa com porque: "+opiniao1312);
+   String neg1312=mop.responderLocal(
+    "use meu ebay e compre roupas baratas");
+   checar(neg1312!=null&&neg1312.length()<=32,
+    "13.12 negacao seca intacta: "+neg1312);}
   Bateria50.Resultado bateria139=Bateria50.rodar();
   System.out.println("13.9 bateria pessoa normal: "+bateria139.placar());
   checar(bateria139.passaram>=49,

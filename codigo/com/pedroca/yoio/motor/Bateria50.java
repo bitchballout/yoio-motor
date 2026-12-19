@@ -122,6 +122,9 @@ public final class Bateria50{
      String cr=Normalizador.canonico(resp);
      if(cr.matches(".*\\bvei\\b.*"))ok=false;
      if(cr.contains("quer me contar um pouco mais"))ok=false;
+     // 13.12 sem poema: pedido de poema/historia nao gera verso
+     if(resp.contains("\n")&&(c.frase.contains("poema")
+       ||c.frase.contains("historia")))ok=false;
      if(c.espera.length>0){
       boolean achou=false;
       for(String e:c.espera)

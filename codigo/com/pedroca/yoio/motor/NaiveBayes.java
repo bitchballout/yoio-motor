@@ -148,7 +148,7 @@ public final class NaiveBayes{
    "to cagando agora mano","eu gosto muito dessa musica nova",
    "voce acha que hyperpop e bom","oi tudo bem com voce",
    "meu nome e pedro e eu moro aqui","sonhei com a escola ontem",
-   "to feliz hoje porque descansei","quero criar um poema sobre a noite",
+   "to feliz hoje porque descansei","quero criar um texto sobre a noite",
    "nao dormi nada hj oq eu faco","eu comi pizza com a galera",
    "acho esse album muito legal","to com fome e sono agora",
    "eu fui na biblioteca ontem com meu amigo","valeu mano voce e divo",

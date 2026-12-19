@@ -40,6 +40,20 @@ public final class PalavrasPtBr{
  // 13.11: ingles basico pro modo internacional, distinto do pt.
  private final List<String>ingles=new ArrayList<String>();
  private int giriasEnsinadas=0;
+ // 13.12: morfologia virtual — paradigma verbal completo,
+ // plural de objeto/qualidade e adverbio em -mente gerados
+ // por regra na hora, sem guardar 1 milhao de strings nem
+ // inchar o APK. Contagem distinta de verdade: cada forma
+ // gerada que nao esta na Trie entra uma vez so no placar
+ // (hash de 64 bits, conjunto descartado depois de contar).
+ // Reconhecimento e reverso: conhece() desfaz a regra ate a
+ // base ensinada. Sorteio gera a forma na hora pro gerador.
+ private int formasVirtuais=0;
+ private int conjugacoesVirtuais=0;
+ private int pluraisVirtuais=0;
+ private int adverbiosVirtuais=0;
+ private final Map<String,Boolean>cacheVirtual=
+  new LinkedHashMap<String,Boolean>();
  /** Carrega o asset front-coded+gzip. Retorna quantas palavras. */
  public synchronized int carregar(InputStream entrada)throws IOException{
   BufferedReader leitor=new BufferedReader(new InputStreamReader(
@@ -59,13 +73,112 @@ public final class PalavrasPtBr{
   ensinarFlexionadas();
   ensinarIngles();
   Collections.sort(objetos);Collections.sort(flexionadas);
-  Collections.sort(ingles);
+  Collections.sort(ingles);Collections.sort(qualidades);
+  Collections.sort(verbos);
+  ensinarFormasVirtuais();
   // retorno = palavras do asset; giria/flexionada sao ensino
   // extra por cima, contados no vocabulario do gerador.
   return doAsset;}
- /** Palavra canonica existe na lista? */
+ /** Palavra canonica existe na lista ou e forma virtual
+  * gerada por regra de uma base ensinada (13.12)? */
  public boolean conhece(String palavraCanonica){
-  return palavraCanonica!=null&&trie.contem(palavraCanonica);}
+  if(palavraCanonica==null)return false;
+  String w=Normalizador.canonico(palavraCanonica);
+  return trie.contem(w)||conheceVirtual(w);}
+ /** Reconhecimento reverso da morfologia virtual: desfaz
+  * plural/-mente/conjugacao ate uma base ensinada e confere
+  * se a regra gera exatamente esta forma. */
+ public boolean conheceVirtual(String palavraCanonica){
+  if(palavraCanonica==null)return false;
+  String w=Normalizador.canonico(palavraCanonica);
+  if(w.length()<4||formasVirtuais==0)return false;
+  Boolean cache=cacheVirtual.get(w);
+  if(cache!=null)return cache.booleanValue();
+  boolean ok=conheceVirtualSemCache(w);
+  if(cacheVirtual.size()>4096)cacheVirtual.clear();
+  cacheVirtual.put(w,ok);
+  return ok;}
+ private boolean conheceVirtualSemCache(String w){
+  // plural: objetos/qualidades -> pluralDe(base) == w
+  for(String base:basesPlural(w))
+   if((Collections.binarySearch(objetos,base)>=0
+     ||Collections.binarySearch(qualidades,base)>=0)
+    &&w.equals(pluralDe(base)))return true;
+  // adverbio em -mente: qualidade -> adverbioMente(base) == w
+  if(w.endsWith("mente")&&w.length()>7){
+   String radical=w.substring(0,w.length()-5);
+   for(String base:new String[]{radical,radical.substring(0,
+     Math.max(0,radical.length()-1))+"o",
+     radical.substring(0,Math.max(0,radical.length()-1))+"a"})
+    if(Collections.binarySearch(qualidades,base)>=0
+      &&w.equals(adverbioMente(base)))return true;}
+  // conjugacao: candidatos a infinitivo pelos sufixos do
+  // paradigma; so vale se o infinitivo foi ensinado e a
+  // regra gera exatamente esta forma dele.
+  for(String infinitivo:candidatosInfinitivo(w))
+   if(Collections.binarySearch(verbos,infinitivo)>=0
+     &&paradigmaVerbo(infinitivo).contains(w))return true;
+  return false;}
+ private List<String>basesPlural(String w){
+  List<String>out=new ArrayList<String>();
+  if(w.endsWith("oes")&&w.length()>5)out.add(w.substring(0,w.length()-3)+"ao");
+  if(w.endsWith("eis")&&w.length()>5)out.add(w.substring(0,w.length()-3)+"il");
+  if(w.endsWith("is")&&w.length()>4)out.add(w.substring(0,w.length()-2)+"l");
+  if(w.endsWith("ns")&&w.length()>4)out.add(w.substring(0,w.length()-2)+"m");
+  if(w.endsWith("es")&&w.length()>4){
+   out.add(w.substring(0,w.length()-2));
+   out.add(w.substring(0,w.length()-1));}
+  if(w.endsWith("s")&&w.length()>3)out.add(w.substring(0,w.length()-1));
+  return out;}
+ private List<String>candidatosInfinitivo(String w){
+  Set<String>out=new LinkedHashSet<String>();
+  // futuro/condicional: sufixo colado no infinitivo inteiro
+  for(String suf:new String[]{"ei","as","a","emos","eis","ao",
+    "ia","ias","iamos","ieis","iam"})
+   if(w.endsWith(suf)&&w.length()>suf.length()+3){
+    String base=w.substring(0,w.length()-suf.length());
+    if(base.endsWith("ar")||base.endsWith("er")
+      ||base.endsWith("ir"))out.add(base);}
+  // resto do paradigma: radical + sufixo -> radical+ar/er/ir
+  for(String suf:SUFIXOS_PARADIGMA)
+   if(w.endsWith(suf)&&w.length()>suf.length()+2){
+    String radical=w.substring(0,w.length()-suf.length());
+    out.add(radical+"ar");out.add(radical+"er");
+    out.add(radical+"ir");
+    // ajuste ortografico er/ir: protejo<-proteger, sigo<-seguir
+    if(radical.endsWith("j"))
+     out.add(radical.substring(0,radical.length()-1)+"ger");
+    if(radical.endsWith("g")){
+     String semG=radical.substring(0,radical.length()-1);
+     out.add(semG+"guir");out.add(semG+"guer");}
+    if(radical.endsWith("c")){
+     out.add(radical.substring(0,radical.length()-1)+"quir");}
+    // alternancia reversa -ir: sigo<-seguir (i veio de e),
+    // durmo<-dormir (u veio de o)
+    if(suf.equals("o")||suf.startsWith("a")){
+     for(int i=radical.length()-1;i>=0;i--){
+      char ch=radical.charAt(i);
+      if("aeiou".indexOf(ch)>=0){
+       String alt=null;
+       if(ch=='i')alt=radical.substring(0,i)+"e"
+        +radical.substring(i+1);
+       if(ch=='u')alt=radical.substring(0,i)+"o"
+        +radical.substring(i+1);
+       if(alt!=null){out.add(alt+"ir");
+        if(alt.endsWith("g"))out.add(alt+"uir");}
+       break;}}}}
+  return new ArrayList<String>(out);}
+ private static final String[]SUFIXOS_PARADIGMA={
+  "avamos","aveis","assemos","asseis","essemos","esseis",
+  "issemos","isseis","iamos","ieis","astes","estes","istes",
+  "ardes","erdes","irdes","armos","ermos","irmos","asses",
+  "esses","isses","assem","essem","issem","aram","eram",
+  "iram","avam","avas","ando","endo","indo","ados","adas",
+  "idos","idas","amos","emos","imos","aste","este","iste",
+  "ava","ais","eis","ado","ada","ido","ida","asse","esse",
+  "isse","ares","eres","ires","arem","erem","irem","ias",
+  "iam","ou","eu","iu","ei","ai","as","es","is","am","em",
+  "ar","er","ir","ia","o","a","e","i"};
  /** Completar prefixo na árvore, em ordem alfabética. */
  public List<String> prefixo(String inicio,int limite){
   return trie.prefixo(Normalizador.canonico(inicio),limite);}
@@ -77,7 +190,7 @@ public final class PalavrasPtBr{
   */
  public String corrigir(String digitada){
   String p=Normalizador.canonico(digitada);
-  if(p.length()==0||trie.contem(p))return p;
+  if(p.length()==0||conhece(p))return p;
   int max=Corretor.limiar(p.length());
   if(max==0||trie.tamanho()==0)return p;
   return Corretor.escolher(p,trie.candidatas(p,max));}
@@ -128,6 +241,215 @@ public final class PalavrasPtBr{
     // forma flexionada tambem e palavra conhecida: corretor
     // nao rouba "aprendeu/comprei" como erro de digitacao.
     trie.inserir(f);}}}
+ /**
+  * 13.12: paradigma verbal completo por regra (presente,
+  * preterito, imperfeito, futuro, condicional, subjuntivo
+  * presente/imperfeito/futuro, imperativo, gerundio e
+  * participio m/f/pl), forma canonica sem acento. Forma
+  * ortograficamente incerta na forma canonica (verbo -ar com
+  * radical em c/g diante de e: fiquei/paguei) nao entra —
+  * plausivel vale mais que numero inflado.
+  */
+ private static final Set<String>IRREGULARES=new HashSet<String>(
+  Arrays.asList("querer","poder","saber","dizer","fazer","trazer",
+   "perder","valer","haver","ouvir","odiar","ansiar","mediar",
+   "remediar","incendiar"));
+ private static final String[]SUFIXOS_AR={
+  "o","as","a","amos","ais","am","ei","aste","ou","astes","aram",
+  "ava","avas","avamos","aveis","avam","e","es","emos","eis","em",
+  "asse","asses","assemos","asseis","assem","ar","ares","armos",
+  "ardes","arem","ai","ando","ado","ada","ados","adas"};
+ private static final String[]SUFIXOS_ER={
+  "o","es","e","emos","eis","em","i","este","eu","estes","eram",
+  "ia","ias","iamos","ieis","iam","a","as","amos","ais","am",
+  "esse","esses","essemos","esseis","essem","er","eres","ermos",
+  "erdes","erem","ei","endo","ido","ida","idos","idas"};
+ private static final String[]SUFIXOS_IR={
+  "o","es","e","imos","is","em","i","iste","iu","istes","iram",
+  "ia","ias","iamos","ieis","iam","a","as","amos","ais","am",
+  "isse","isses","issemos","isseis","issem","ir","ires","irmos",
+  "irdes","irem","indo","ido","ida","idos","idas"};
+ public List<String>paradigmaVerbo(String infinitivo){
+  List<String>out=new ArrayList<String>();
+  if(infinitivo==null)return out;
+  String v=Normalizador.canonico(infinitivo);
+  if(v.length()<5||!(v.endsWith("ar")||v.endsWith("er")
+    ||v.endsWith("ir")))return out;
+  // irregular conhecido nao entra no paradigma regular:
+  // forma errada nao vira palavra ensinada
+  if(IRREGULARES.contains(v))return out;
+  String radical=v.substring(0,v.length()-2);
+  String term=v.substring(v.length()-2);
+  String[]sufixos=term.equals("ar")?SUFIXOS_AR
+   :term.equals("er")?SUFIXOS_ER:SUFIXOS_IR;
+  boolean incertoAr=term.equals("ar")
+   &&(radical.endsWith("c")||radical.endsWith("g"));
+  for(String suf:sufixos){
+   if(incertoAr&&(suf.equals("ei")||suf.startsWith("e")))
+    continue;
+   String base=radical;
+   String sufUso=suf;
+   // -ear: passear->passeio/passeia/passeie
+   if(term.equals("ar")&&radical.endsWith("e")
+     &&(suf.equals("o")||suf.equals("a")||suf.equals("am")
+       ||suf.equals("e")||suf.equals("es")||suf.equals("em")))
+    sufUso="i"+suf;
+   // -ir com alternancia: seguir->sigo/siga (e->i),
+   // dormir->durmo/durma (o->u) no eu e no subjuntivo
+   if(term.equals("ir")&&(suf.equals("o")||suf.startsWith("a"))){
+    int vogal=-1;
+    // seguir: radical segu, a vogal que alterna e o e
+    int limite=base.length()-1;
+    if(base.endsWith("gu")||base.endsWith("qu"))limite--;
+    for(int i=limite;i>=0;i--)
+     if("aeiou".indexOf(base.charAt(i))>=0){vogal=i;break;}
+    if(vogal>=0&&base.charAt(vogal)=='e')
+     base=base.substring(0,vogal)+"i"+base.substring(vogal+1);
+    else if(vogal>=0&&base.charAt(vogal)=='o'
+      &&!base.endsWith("lor")&&!base.endsWith("plod"))
+     base=base.substring(0,vogal)+"u"+base.substring(vogal+1);}
+   // er/ir diante de o/a: proteger->protejo/proteja,
+   // seguir->sigo/siga, delinquir->delinco/delinca
+   if(!term.equals("ar")&&(suf.equals("o")||suf.startsWith("a"))){
+    if(base.endsWith("g")&&!base.endsWith("gu"))
+     base=base.substring(0,base.length()-1)+"j";
+    else if(base.endsWith("gu"))
+     base=base.substring(0,base.length()-1);
+    else if(base.endsWith("qu"))
+     base=base.substring(0,base.length()-2)+"c";}
+   String forma=base+sufUso;
+   if(forma.length()>=4)out.add(forma);}
+  // futuro e condicional: sufixo no infinitivo inteiro
+  for(String suf:new String[]{"ei","as","a","emos","eis","ao",
+    "ia","ias","iamos","ieis","iam"}){
+   out.add(v+suf);}
+  return out;}
+ /** 13.12: forma verbal por indice do paradigma (0 eu
+  * presente, 2 ele presente, 6 eu preterito, 8 ele preterito,
+  * 11 eu imperfeito, 41 eu futuro, 42 eu condicional), gerada
+  * na hora com os mesmos ajustes do paradigma completo. */
+ public String formaVerbo(String infinitivo,int indice){
+  if(infinitivo==null)return null;
+  String v=Normalizador.canonico(infinitivo);
+  if(v.length()<5||!(v.endsWith("ar")||v.endsWith("er")
+    ||v.endsWith("ir"))||IRREGULARES.contains(v))return null;
+  if(indice==41)return v+"ei";
+  if(indice==42)return v+"ia";
+  String radical=v.substring(0,v.length()-2);
+  String term=v.substring(v.length()-2);
+  String[]sufixos=term.equals("ar")?SUFIXOS_AR
+   :term.equals("er")?SUFIXOS_ER:SUFIXOS_IR;
+  if(indice<0||indice>=sufixos.length)return null;
+  String suf=sufixos[indice];
+  boolean incertoAr=term.equals("ar")
+   &&(radical.endsWith("c")||radical.endsWith("g"));
+  if(incertoAr&&(suf.equals("ei")||suf.startsWith("e")))
+   return null;
+  String base=radical;String sufUso=suf;
+  if(term.equals("ar")&&radical.endsWith("e")
+    &&(suf.equals("o")||suf.equals("a")||suf.equals("am")
+      ||suf.equals("e")||suf.equals("es")||suf.equals("em")))
+   sufUso="i"+suf;
+  if(term.equals("ir")&&(suf.equals("o")||suf.startsWith("a"))){
+   int vogal=-1;int limite=base.length()-1;
+   if(base.endsWith("gu")||base.endsWith("qu"))limite--;
+   for(int i=limite;i>=0;i--)
+    if("aeiou".indexOf(base.charAt(i))>=0){vogal=i;break;}
+   if(vogal>=0&&base.charAt(vogal)=='e')
+    base=base.substring(0,vogal)+"i"+base.substring(vogal+1);
+   else if(vogal>=0&&base.charAt(vogal)=='o'
+     &&!base.endsWith("lor")&&!base.endsWith("plod"))
+    base=base.substring(0,vogal)+"u"+base.substring(vogal+1);}
+  if(!term.equals("ar")&&(suf.equals("o")||suf.startsWith("a"))){
+   if(base.endsWith("g")&&!base.endsWith("gu"))
+    base=base.substring(0,base.length()-1)+"j";
+   else if(base.endsWith("gu"))
+    base=base.substring(0,base.length()-1);
+   else if(base.endsWith("qu"))
+    base=base.substring(0,base.length()-2)+"c";}
+  String forma=base+sufUso;
+  return forma.length()>=4?forma:null;}
+ /** 13.12: plural regular de objeto/qualidade, ou null se a
+  * forma e invariavel/incerta (terminada em s, -il ambiguo
+  * fora da lista conhecida). */
+ public String pluralDe(String base){
+  if(base==null)return null;
+  String w=Normalizador.canonico(base);
+  if(w.length()<3||w.endsWith("s"))return null;
+  if(w.endsWith("ao"))return w.substring(0,w.length()-2)+"oes";
+  if(w.endsWith("il")){
+   if(Arrays.asList("facil","dificil","util","fragil","docil",
+     "fertil","esteril","volatil","versatil","movel","imovel")
+     .contains(w))return w.substring(0,w.length()-2)+"eis";
+   return w.substring(0,w.length()-1)+"is";}
+  if(w.endsWith("l"))return w.substring(0,w.length()-1)+"is";
+  if(w.endsWith("m"))return w.substring(0,w.length()-1)+"ns";
+  if(w.endsWith("r")||w.endsWith("z"))return w+"es";
+  return w+"s";}
+ /** 13.12: adverbio em -mente de qualidade ensinada. */
+ public String adverbioMente(String qualidade){
+  if(qualidade==null)return null;
+  String w=Normalizador.canonico(qualidade);
+  if(w.length()<4)return null;
+  if(w.endsWith("o"))return w.substring(0,w.length()-1)+"amente";
+  if(w.endsWith("a")||w.endsWith("e")||w.endsWith("l"))
+   return w+"mente";
+  return null;}
+ /**
+  * 13.12: conta as formas virtuais distintas (paradigma
+  * verbal completo + plural + -mente) que nao estao na Trie
+  * — ou seja, alem das 422 mil ja ensinadas. Conjunto de
+  * hashes de 64 bits so durante a contagem, descartado
+  * depois: memoria de pico pequena, APK nao incha e a
+  * forma continua disponivel por regra (sorteio/reconhece).
+  */
+ private void ensinarFormasVirtuais(){
+  // tabela aberta de hashes: sem boxing de 1 milhao de Long
+  long[]tabela=new long[1<<21];
+  boolean[]ocupado=new boolean[1<<21];
+  int[]total=new int[1];
+  int conj=0,plur=0,adv=0;
+  for(String v:verbos)
+   for(String f:paradigmaVerbo(v))
+    if(!trie.contem(f)&&registrarHash(tabela,ocupado,total,f))conj++;
+  conjugacoesVirtuais=conj;
+  for(String base:objetos){
+   String f=pluralDe(base);
+   if(f!=null&&!trie.contem(f)
+     &&registrarHash(tabela,ocupado,total,f))plur++;}
+  for(String base:qualidades){
+   String f=pluralDe(base);
+   if(f!=null&&!trie.contem(f)
+     &&registrarHash(tabela,ocupado,total,f))plur++;}
+  pluraisVirtuais=plur;
+  for(String base:qualidades){
+   String f=adverbioMente(base);
+   if(f!=null&&!trie.contem(f)
+     &&registrarHash(tabela,ocupado,total,f))adv++;}
+  adverbiosVirtuais=adv;
+  formasVirtuais=total[0];}
+ private static boolean registrarHash(long[]tabela,
+   boolean[]ocupado,int[]total,String forma){
+  long h=hash64(forma);
+  int mascara=tabela.length-1;
+  int i=(int)(h&(long)mascara);
+  while(ocupado[i]){
+   if(tabela[i]==h)return false;
+   i=(i+1)&mascara;}
+  ocupado[i]=true;tabela[i]=h;total[0]++;
+  return true;}
+ private static long hash64(String s){
+  long h=0xcbf29ce484222325L;
+  for(int i=0;i<s.length();i++){
+   h^=s.charAt(i);h*=0x100000001b3L;}
+  h^=h>>>33;h*=0xff51afd7ed558ccdL;
+  h^=h>>>33;h*=0xc4ceb9fe1a85ec53L;
+  h^=h>>>33;return h;}
+ public int formasVirtuais(){return formasVirtuais;}
+ public int conjugacoesVirtuais(){return conjugacoesVirtuais;}
+ public int pluraisVirtuais(){return pluraisVirtuais;}
+ public int adverbiosVirtuais(){return adverbiosVirtuais;}
+
  /** 13.11: ingles basico (modo internacional), lista propria
   * de palavras comuns; so conta a que nao ja e palavra pt. */
  private void ensinarIngles(){
@@ -208,10 +530,21 @@ public final class PalavrasPtBr{
   return w!=null&&ingles.contains(Normalizador.canonico(w));}
  /** Palavras distintas disponiveis pro gerador montar frase:
   * dicionario inteiro classificado + flexionadas novas por
-  * regra + ingles basico distinto. Giria ja esta em objetos. */
+  * regra + ingles basico distinto + morfologia virtual
+  * 13.12 (paradigma completo, plural, -mente, gerados na
+  * hora). Giria ja esta em objetos. */
  public int vocabularioGerador(){
   return objetos.size()+qualidades.size()+verbos.size()
-   +flexionadas.size()+ingles.size();}
+   +flexionadas.size()+ingles.size()+formasVirtuais;}
+ public boolean ehObjetoGerador(String w){
+  return w!=null&&Collections.binarySearch(objetos,
+   Normalizador.canonico(w))>=0;}
+ public boolean ehQualidadeGerador(String w){
+  return w!=null&&Collections.binarySearch(qualidades,
+   Normalizador.canonico(w))>=0;}
+ public boolean ehVerboGerador(String w){
+  return w!=null&&Collections.binarySearch(verbos,
+   Normalizador.canonico(w))>=0;}
  public int objetosGerador(){return objetos.size();}
  public int qualidadesGerador(){return qualidades.size();}
  public int verbosGerador(){return verbos.size();}
@@ -222,31 +555,87 @@ public final class PalavrasPtBr{
   * pela semente: mesma conversa, mesma escolha.
   */
  public String sortear(String classe,String tema,long semente){
+  // 13.12 classes virtuais: forma gerada na hora da base
+  // ensinada — disponivel ao gerador/Markov sem guardar a
+  // lista gigante. "conjugada" = paradigma verbal completo,
+  // "plural" = plural regular, "mente" = adverbio.
+  if("conjugada".equals(classe)||"plural".equals(classe)
+    ||"mente".equals(classe))
+   return sortearVirtual(classe,tema,semente);
   List<String>lista="verbo".equals(classe)?verbos
    :"qualidade".equals(classe)?qualidades
    :"flexionada".equals(classe)?flexionadas
    :"ingles".equals(classe)?ingles:objetos;
   if(lista.isEmpty())return null;
   Random rnd=new Random(semente*31L+classe.hashCode());
-  List<String>pool=lista;
-  if(tema!=null&&tema.length()>0){
-   char ini=tema.charAt(0);
-   int lo=0,hi=lista.size();
-   while(lo<hi){int mid=(lo+hi)/2;
-    if(lista.get(mid).charAt(0)<ini)lo=mid+1;else hi=mid;}
-   int fim=lo;
-   while(fim<lista.size()&&lista.get(fim).charAt(0)==ini)fim++;
-   if(fim-lo>=20)pool=lista.subList(lo,fim);}
+  List<String>pool=poolTema(lista,tema);
   // palavra comum pesa: curta, com vogal, sem encontro
   // consonantal estranho — rara nao domina a frase
   String melhor=null;
-  for(int t=0;t<40;t++){
-   String w=pool.get(rnd.nextInt(pool.size()));
-   if(melhor==null)melhor=w;
-   if(w.length()>=4&&w.length()<=8
-     &&w.matches(".*[aeiou].*")
-     &&!w.matches(".*[^aeiou]{3,}.*")
-     &&!w.endsWith("x")&&!w.endsWith("z"))return w;}
+  for(int t=0;t<120;t++){
+   // metade vies de tema, metade lista inteira: inicial do
+   // tema nao pode forcar palavra rara na conversa
+   List<String>fonte=(t%2==0)?pool:lista;
+   String w=fonte.get(rnd.nextInt(fonte.size()));
+   if(melhor==null||w.length()<melhor.length())melhor=w;
+   if(comum(w))return w;}
+  return melhor;}
+ private List<String>poolTema(List<String>lista,String tema){
+  if(tema==null||tema.length()==0)return lista;
+  char ini=tema.charAt(0);
+  int lo=0,hi=lista.size();
+  while(lo<hi){int mid=(lo+hi)/2;
+   if(lista.get(mid).charAt(0)<ini)lo=mid+1;else hi=mid;}
+  int fim=lo;
+  while(fim<lista.size()&&lista.get(fim).charAt(0)==ini)fim++;
+  return fim-lo>=20?lista.subList(lo,fim):lista;}
+ private static boolean comum(String w){
+  if(w==null||w.length()<4||w.length()>7)return false;
+  if(!w.matches(".*[aeiou].*"))return false;
+  if(w.matches(".*[^aeiou]{3,}.*"))return false;
+  if(w.endsWith("x")||w.endsWith("z"))return false;
+  // sufixo de palavra rara/tecnica nao domina a conversa
+  if(w.matches(".*(ico|ica|ismo|ista|agem|mento|ancia|encia|"
+    +"orio|oria|avel|ivel|uoso|uosa|oso|osa|ivo|iva|ado|ada|"
+    +"ido|ida|ino|ina|eiro|eira)$"))return false;
+  if(w.matches(".*[xkwy].*"))return false;
+  int vogais=0;
+  for(int i=0;i<w.length();i++)
+   if("aeiou".indexOf(w.charAt(i))>=0)vogais++;
+  return vogais*2>=w.length()-1;}
+ private String sortearVirtual(String classe,String tema,
+   long semente){
+  Random rnd=new Random(semente*31L+classe.hashCode());
+  String melhor=null;
+  for(int t=0;t<120;t++){
+   String forma=null;String base=null;
+   if("conjugada".equals(classe)){
+    List<String>pool=poolTema(verbos,tema);
+    if(pool.isEmpty())return null;
+    base=(t%2==0?pool:verbos).get(rnd.nextInt((t%2==0?pool:verbos).size()));
+    List<String>formas=paradigmaVerbo(base);
+    if(formas.isEmpty())continue;
+    forma=formas.get(rnd.nextInt(formas.size()));
+    if(forma.equals(base))continue;
+   }else if("plural".equals(classe)){
+    List<String>pool=poolTema(objetos,tema);
+    if(pool.isEmpty())return null;
+    base=(t%2==0?pool:objetos).get(rnd.nextInt((t%2==0?pool:objetos).size()));
+    forma=pluralDe(base);
+   }else{
+    List<String>pool=poolTema(qualidades,tema);
+    if(pool.isEmpty())return null;
+    base=(t%2==0?pool:qualidades).get(rnd.nextInt((t%2==0?pool:qualidades).size()));
+    forma=adverbioMente(base);}
+   if(forma==null)continue;
+   if(melhor==null)melhor=forma;
+   // forma nova (fora da Trie), base comum e curta ganha:
+   // rara virtual fica disponivel, mas nao domina a frase
+   if(!trie.contem(forma)&&comum(base)
+     &&forma.length()>=4&&forma.length()<=11
+     &&forma.matches(".*[aeiou].*")
+     &&!forma.matches(".*[^aeiou]{3,}.*")
+     &&!forma.matches(".*(ico|ica|ismo|ista)$"))return forma;}
   return melhor;}
  public int tamanho(){return trie.tamanho();}
  /** Nós da árvore: prova de que prefixo é compartilhado. */

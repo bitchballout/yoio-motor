@@ -35,7 +35,7 @@ public final class Relacoes{
   ligar("estudar","aprender",5);ligar("estudar","revisar",4);
   ligar("ler","aprender",4);ligar("escrever","contar",4);
   ligar("historia","contar",5);ligar("historia","lembrar",4);
-  ligar("poema","escrever",5);ligar("cantar","dancar",4);
+  ligar("texto","escrever",5);ligar("cantar","dancar",4);
   ligar("dancar","cantar",4);ligar("comer","cozinhar",4);
   ligar("cozinhar","comer",5);ligar("beber","refrescar",3);
   ligar("dormir","descansar",5);ligar("acordar","levantar",4);

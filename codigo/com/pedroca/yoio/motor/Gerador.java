@@ -24,6 +24,13 @@ import java.util.*;
  * Placar honesto: novidade e medida contra o corpus (frase
  * gerada que nao existe la = nova), coerencia e o mesmo filtro
  * da conversa. Frase torta nao e escondida: conta no placar.
+ *
+ * 13.12: prosa de conversa, sem poema. Candidata so e coerente
+ * se passar no filtro de prosa do Motor (sujeito, verbo
+ * conjugado, complemento, maximo 2 oracoes ligadas, sem
+ * qualidade/substantivo empilhado). Vocabulario virtual
+ * (paradigma completo, plural, -mente) entra em esqueleto de
+ * prosa e treina o Markov na hora.
  */
 public final class Gerador{
  private final Motor motor;
@@ -97,6 +104,11 @@ public final class Gerador{
   motor.markov.definirViesTema(vies);
   motor.montador.definirViesTema(vies);
 
+  // molde preferido da rodada: varia a estrutura da prosa
+  // por tema/ancora, pra nao sair sempre o mesmo esqueleto
+  int moldePreferido=Math.floorMod(
+   (tema+"|"+(ancoraAtual==null?"":ancoraAtual)+"|"
+    +geradasTotal).hashCode(),6);
   List<String>candidatas=new ArrayList<String>();
   // origem da candidata pesa: esqueleto PCFG e Montador sao
   // mais frase que Markov solto (medido: salada vinha dele)
@@ -142,6 +154,24 @@ public final class Gerador{
     long sem=(tema+"#"+i+"#"+geradasTotal).hashCode();
     String obj=motor.palavrasPtBr.sortear("objeto",tema,sem);
     String qual=motor.palavrasPtBr.sortear("qualidade",obj,sem+7);
+    // palavra rara do dicionario fica disponivel, mas quem
+    // aparece na conversa e palavra comum do dia a dia
+    String[]objComuns={"conversa","festa","musica","casa","rua",
+     "praia","escola","cafe","livro","filme","amigo","familia",
+     "tarde","noite","manha","semana","cidade","bairro","parque",
+     "loja","mercado","cozinha","quarto","sala","janela","porta",
+     "mesa","cadeira","cama","foto","album","cancao","ritmo",
+     "melodia","letra","clipe","bolo","sopa","fruta","banana",
+     "maca","laranja","morango","chocolate","pao","queijo",
+     "leite","suco","sorvete","pipoca","pastel","tapioca"};
+    // quem aparece e objeto comum; o do dicionario entra
+    // numa candidata separada de peso baixo pro Markov
+    String objDic=obj;
+    obj=objComuns[(int)Math.abs(sem)%objComuns.length];
+    String[]qualComuns={"boa","leve","calma","nova","bonita",
+     "forte","simples","aberta","pronta","certa","feliz","quente"};
+    String qualDic=qual;
+    qual=qualComuns[(int)Math.abs(sem+7)%qualComuns.length];
     String verbo=motor.palavrasPtBr.sortear("verbo",tema,sem+13);
     if(obj==null||qual==null||verbo==null)continue;
     // concordancia de genero qualidade x objeto (o/a)
@@ -163,29 +193,69 @@ public final class Gerador{
     // se nenhuma candidata prender sozinha, essa prende.
     if(ancoraAtual!=null){
      switch(i%4){
-      case 0:c=tema+" combina com "+ancoraAtual+" "+qual;break;
-      case 1:c=ancoraAtual+" lembra "+tema+" de verdade";break;
-      case 2:c=tema+" ajuda a "+verboComum+" com "+ancoraAtual;break;
+      case 0:c=tema+" combina com "+ancoraAtual
+       +" e deixa a conversa leve";break;
+      case 1:c="eu lembro de "+tema+" quando penso em "
+       +ancoraAtual;break;
+      case 2:c=tema+" ajuda a "+verboComum+" com "+ancoraAtual
+       +" e rende conversa boa";break;
       default:c="eu quero "+tema+" porque preciso "+verboComum
        +" com "+ancoraAtual;break;}}
     else switch(i%4){
-     case 0:c=tema+" combina com "+obj+" "+qual;break;
-     case 1:c="eu quero "+tema+" porque preciso "+verboComum;break;
-     case 2:c=tema+" ajuda a "+verboComum+" com "+obj;break;
-     default:c=obj+" "+qual+" lembra "+tema+" de verdade";break;}
-    candidatas.add(c);origem.put(limpar(c),6);
+     case 0:c=tema+" combina com "+obj+" "+qual
+      +" e deixa a conversa leve";break;
+     case 1:c="eu quero "+tema+" porque preciso "+verboComum
+      +" com "+obj;break;
+     case 2:c=tema+" ajuda a "+verboComum+" com "+obj
+      +" e rende conversa boa";break;
+     default:c=obj+" "+qual+" lembra "+tema
+      +" e combina com conversa boa";break;}
+    candidatas.add(c);
+    origem.put(limpar(c),(i%4)==moldePreferido%4?22:5);
     vocabCandidatas.add(limpar(c));
-    motor.markov.aprenderPeso(c,1);}
-   // 13.11 forma flexionada por regra entra em frase e treina
-   // o Markov: tema + forma conjugada sorteada das novas.
-   for(int i=0;i<quantas*2;i++){
-    long sem=(tema+"#flex#"+i+"#"+geradasTotal).hashCode();
+    motor.markov.aprenderPeso(c,1);
+    if(objDic!=null&&qualDic!=null){
+     String cDic=tema+" combina com "+objDic+" "+qualDic
+      +" e deixa a conversa leve";
+     candidatas.add(cDic);origem.put(limpar(cDic),-8);
+     vocabCandidatas.add(limpar(cDic));
+     motor.markov.aprenderPeso(cDic,1);}}
+   // 13.12 morfologia virtual em prosa: conjugacao completa,
+   // plural e -mente gerados na hora entram em frase completa
+   // e treinam o Markov (transicao nova com peso baixo).
+   String[]comunsVirt={"lembrar","guardar","ajudar","combinar",
+    "cuidar","aprender","contar","mostrar","segurar","chamar",
+    "estudar","trabalhar","descansar","conversar","pensar"};
+   for(int i=0;i<quantas*3;i++){
+    long sem=(tema+"#virt#"+i+"#"+geradasTotal).hashCode();
+    String verboVirt=res.relacao!=null?res.relacao
+     :comunsVirt[(int)Math.abs(sem)%comunsVirt.length];
     String flex=motor.palavrasPtBr.sortear("flexionada",tema,sem);
-    if(flex==null)continue;
-    String c=(ancoraAtual!=null
-      ?tema+" "+flex+" com "+ancoraAtual
-      :tema+" "+flex+" de verdade");
-    candidatas.add(c);origem.put(limpar(c),4);
+    String plural=motor.palavrasPtBr.sortear("plural",tema,sem+3);
+    String mente=motor.palavrasPtBr.sortear("mente",tema,sem+5);
+    String conj=motor.palavrasPtBr.sortear("conjugada",tema,sem+9);
+    String pret=motor.palavrasPtBr.formaVerbo(verboVirt,6);
+    String fut=motor.palavrasPtBr.formaVerbo(verboVirt,41);
+    String cond=motor.palavrasPtBr.formaVerbo(verboVirt,42);
+    String alvo=ancoraAtual!=null?ancoraAtual:"conversa";
+    String c=null;
+    switch(i%6){
+     case 0:if(pret!=null)c="ontem eu "+pret+" "+tema+" com "
+       +alvo+" e guardei a conversa";break;
+     case 1:if(fut!=null)c="amanha eu "+fut+" "+tema+" com "
+       +alvo+" sem pressa nenhuma";break;
+     case 2:if(cond!=null)c="eu "+cond+" "+tema+" com "+alvo
+       +" se a conversa pedisse";break;
+     case 3:if(plural!=null)c="eu guardo "+plural+" de "+tema
+       +" e lembro de "+alvo;break;
+     case 4:if(mente!=null)c=tema+" combina "+mente+" com "
+       +alvo+" e rende conversa boa";break;
+     default:if(conj!=null&&flex!=null)
+       c="eu aprendi "+conj+" e "+flex+" com "+tema
+       +" e "+alvo;break;}
+    if(c==null)continue;
+    candidatas.add(c);
+    origem.put(limpar(c),(i%6)==moldePreferido?22:6);
     vocabCandidatas.add(limpar(c));
     motor.markov.aprenderPeso(c,1);}
    // 13.11 ingles basico: tema em ingles gera em ingles simples
@@ -204,11 +274,16 @@ public final class Gerador{
   String[]comunsBase={"lembrar","guardar","ajudar","combinar"};
   String vb=res.relacao!=null?res.relacao
    :comunsBase[Math.abs(tema.hashCode())%comunsBase.length];
-  candidatas.add(tema+" combina com conversa boa");
-  candidatas.add(tema+" ajuda a "+vb+" de verdade");
+  candidatas.add(tema+" combina com conversa boa"
+   +" e deixa o assunto leve");
+  candidatas.add(tema+" ajuda a "+vb+" e rende conversa boa");
+  candidatas.add("eu lembro de "+tema
+   +" quando penso na conversa de hoje");
   if(ancoraAtual!=null){
-   candidatas.add(tema+" combina com "+ancoraAtual+" de verdade");
-   candidatas.add(ancoraAtual+" lembra "+tema+" de verdade");}
+   candidatas.add(tema+" combina com "+ancoraAtual
+    +" e deixa a conversa leve");
+   candidatas.add("eu lembro de "+tema+" quando penso em "
+    +ancoraAtual);}
   // 3e) blocos do tabu encaixando palavra/classe
   for(int i=0;i<3;i++){
    String g=motor.montarComBlocos(tema,"conversa");
@@ -233,16 +308,20 @@ public final class Gerador{
    double flu=motor.montador.fluencia(frase);
    // coerente de verdade: encaixe + pares vizinhos conhecidos.
    // So encaixe deixava salada passar como coerente (medido).
-   boolean ok=(motor.fraseMontadaCoerente(frase)&&flu>=0.5)
+   double prosa=motor.notaProsa(frase);
+   boolean ok=motor.ehProsaConversa(frase)
+    &&((motor.fraseMontadaCoerente(frase)&&flu>=0.5)
     ||(vocabCandidatas.contains(frase)
       &&motor.analisarComPos(frase,"conversa",null,null)
-        .concordanciaOk());
+        .concordanciaOk())
+    ||prosa>=75);
    coerente.put(frase,ok);
    Integer org=origem.get(frase);
    double n=Reranking.pontuar(frase,vies,
      motor.ultimasDuasRespostas(),motor.blocos,motor.dicionario)
     +motor.montador.novidade(frase)*1.5
     +flu*20.0
+    +prosa*0.55
     +Math.min(motor.montador.juncoes(frase),4)*2.0
     +(org==null?0:org.intValue())
     +(ok?3.0:0.0)
@@ -292,7 +371,10 @@ public final class Gerador{
  public String gerarSozinho(String pedido){
   Resultado r=gerar(pedido,3);
   for(String f:r.frases)
-   if(Autonomia.natural(f))return capitalizar(f);
+   if(Autonomia.natural(f)&&motor.ehProsaConversa(f))
+    return capitalizar(f);
+  for(String f:r.frases)
+   if(motor.ehProsaConversa(f))return capitalizar(f);
   return r.frases.isEmpty()?null:capitalizar(r.frases.get(0));}
 
  /** Placar acumulado da sessao, honesto. */
@@ -305,7 +387,12 @@ public final class Gerador{
    +motor.palavrasPtBr.verbosGerador()+", flexionada nova "
    +motor.palavrasPtBr.flexionadasGerador()+", ingles "
    +motor.palavrasPtBr.inglesGerador()+", giria "
-   +motor.palavrasPtBr.giriasGerador()+") · gerador nesta sessao: "
+   +motor.palavrasPtBr.giriasGerador()+", virtual "
+   +motor.palavrasPtBr.formasVirtuais()+" [conjugacao "
+   +motor.palavrasPtBr.conjugacoesVirtuais()+", plural "
+   +motor.palavrasPtBr.pluraisVirtuais()+", mente "
+   +motor.palavrasPtBr.adverbiosVirtuais()
+   +"]) · gerador nesta sessao: "
    +geradasTotal+" frases montadas"
    +" na hora, "+novasTotal+" novas, "+coerentesTotal
    +" coerentes, "+aprendidasGeradas
