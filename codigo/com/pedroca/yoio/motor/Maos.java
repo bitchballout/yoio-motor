@@ -11,7 +11,15 @@ import java.util.*;
  * equivalentes), nas 6 linguas latinas; variantesCobertas()
  * conta as combinacoes dos padroes. Nao nega o que ele faz:
  * pesquisar, recomendar por pesquisa, conversar, jogo,
- * memoria, traducao, opiniao. */
+ * memoria, traducao, opiniao.
+ * 13.15 blacklist COM CONTEXTO do assunto (sugestao do
+ * Pedro): a lista de verbos/objetos abaixo so dispara se o
+ * assunto da mensagem confirmar acao externa/conta (servico,
+ * conta ou dinheiro + pedido dirigido ao bot, verbo perto do
+ * objeto). Contexto de conversa, historia, opiniao, duvida
+ * ("voce acha que eu devo...") ou texto longo BLOQUEIA a
+ * blacklist: palavra da lista no meio da historia ("baixar o
+ * volume", "celular" longe) nao e pedido pra ele fazer. */
 public final class Maos{
  public static final String[]LINGUAS=
   {"pt","en","es","fr","de","it","ja","ko","zh","ru","ar","hi"};
@@ -173,6 +181,60 @@ public final class Maos{
   return java.util.regex.Pattern.compile(
    "^("+padrao+")( |$)").matcher(t).find();}
 
+
+ // ---------- 13.15 blacklist com contexto do assunto ----------
+ // Contexto que BLOQUEIA a blacklist: conversa, historia,
+ // opiniao, duvida e texto longo. Palavra da lista dentro
+ // desse contexto e assunto da conversa, nao pedido externo.
+ private static boolean contextoConversa(String t){
+  String[]pal=t.split(" ");
+  if(pal.length>=18)return true; // texto longo de conversa
+  boolean opiniao=casa(t,
+   "voce acha|vc acha|o que voce acha|o que vc acha|"
+   +"o que voce faria|o que vc faria|o que voce pensa|"
+   +"acha que eu devo|devo ou|eu devo|should i|"
+   +"what do you think|what would you do|"
+   +"que piensas|que harias|que opinas|debo o|"
+   +"qu en penses tu|que ferais tu|"
+   +"was denkst du|was wurdest du|soll ich|"
+   +"cosa pensi|cosa faresti|devo o");
+  if(opiniao)return true;
+  // historia narrada: marcador de passado + relato em 1a/3a
+  // pessoa, sem pedido dirigido ao bot no comeco
+  boolean narrativa=casa(t,
+   "ontem|ontem a noite|semana passada|ano passado|"
+   +"eu fiquei|eu estava|eu fui|eu acordei|eu voltei|"
+   +"minha mae|meu irmao|meu amigo|minha amiga|"
+   +"reclamou|pediu pra eu|pediu para eu|"
+   +"yesterday|last night|my mom|my brother|"
+   +"ayer|anoche|mi mama|mi hermano");
+  boolean pedidoDireto=comecaCom(t,
+   "compra|compre|vende|venda|paga|pague|cancela|cancele|"
+   +"usa|use|entra|entre|abre|abra|posta|poste|manda|mande|"
+   +"transfere|transfira|agenda|agende|controla|controle|"
+   +"buy|sell|pay|cancel|post|send|use|open|"
+   +"quero que voce|quero que vc|can you|could you|"
+   +"voce pode|vc pode");
+  return narrativa&&pal.length>=10&&!pedidoDireto;}
+
+ // posicoes (em palavras) de cada casamento do padrao
+ private static java.util.List<Integer>posicoes(String t,String padrao){
+  java.util.List<Integer>out=new java.util.ArrayList<>();
+  java.util.regex.Matcher m=java.util.regex.Pattern.compile(
+   "(^| )("+padrao+")( |$)").matcher(t);
+  while(m.find()){
+   String antes=t.substring(0,m.start()).trim();
+   out.add(antes.length()==0?0:antes.split(" ").length);
+   if(m.end()==m.start())break;}
+  return out;}
+
+ // verbo perto do objeto (ate 5 palavras): "paga meu boleto"
+ // conta; "baixar o volume" com "celular" longe, nao.
+ private static boolean perto(String t,String a,String b,int max){
+  for(int x:posicoes(t,a))for(int y:posicoes(t,b))
+   if(Math.abs(x-y)<=max)return true;
+  return false;}
+
  /** Lingua do pedido, ou null se nao e pedido externo. */
  public static String linguaDoPedido(String raw,String idiomaPreferido){
   if(raw==null||raw.trim().length()==0)return null;
@@ -182,22 +244,10 @@ public final class Maos{
     return par[0];
   String t=plano(raw);
   if(t.length()==0)return null;
-  // 13.13 pergunta longa de conversa/opiniao nao e pedido
-  // externo: "o que voce acha de tudo isso e o que voce
-  // faria no meu lugar amanha de manha" gera prosa no tema.
-  // So nega se houver conta/servico da pessoa com verbo de
-  // acesso de verdade no mesmo pedido.
-  boolean opiniao=casa(t,
-   "o que voce acha|o que vc acha|o que voce faria|"
-   +"o que vc faria|o que voce pensa|o que voce acha disso|"
-   +"what do you think|what would you do|"
-   +"que piensas|que harias|que opinas|"
-   +"qu en penses tu|que ferais tu|"
-   +"was denkst du|was wurdest du|"
-   +"cosa pensi|cosa faresti");
-  if(opiniao&&!(casa(t,CONTA_SERVICO)&&casa(t,VERBO_ACESSO)
-    &&casa(t,"meu|minha|my|mi|mon|ma|mein|mio|mia")))
-   return null;
+  // 13.15 blacklist com contexto: conversa/historia/opiniao/
+  // texto longo bloqueia a lista inteira, mesmo com verbo e
+  // objeto da blacklist espalhados no assunto.
+  if(contextoConversa(t))return null;
   int melhor=-1;int melhorNota=0;
   for(int i=0;i<LATINAS.length;i++){
    String verbos=junta(VERBOS[i]);
@@ -208,8 +258,12 @@ public final class Maos{
    boolean forma=casa(t,junta(FORMAS[i]));
    boolean pesquisa=casa(t,PESQUISA[i][0]);
    boolean forte=casa(t,FORTE);
+   // contexto confirmado: verbo perto do objeto/servico,
+   // nao palavra da lista solta longe no assunto
+   boolean objetoPerto=objeto&&perto(t,verbos,junta(OBJETOS[i]),5);
    boolean contaServico=casa(t,CONTA_SERVICO)
-    &&casa(t,VERBO_ACESSO);
+    &&casa(t,VERBO_ACESSO)
+    &&perto(t,VERBO_ACESSO,CONTA_SERVICO,4);
    // afirmacao, nao pedido: "minha loja vende roupa",
    // "a loja abre cedo", "ele vende celular", "quero comprar
    // roupa" (sem pra mim / quero que voce)
@@ -233,8 +287,14 @@ public final class Maos{
    // mesmo com recomendar no meio
    if(pesquisa&&!posse&&!dirigido&&!contaServico)continue;
    if(pesquisa&&!contaServico&&!posse)continue;
+   // conta/servico so confirma com posse ou pedido dirigido:
+   // "a loja abre cedo" e afirmacao, nao pedido
+   boolean contaConfirmada=contaServico&&(posse||dirigido||forma);
+   // sem objeto perto, so pedido dirigido forte confirma
+   if(!objetoPerto&&!contaConfirmada&&!(forte&&dirigido))continue;
    int nota=0;
-   if(objeto)nota+=4;
+   if(objetoPerto)nota+=4;
+   if(contaConfirmada)nota+=4;
    if(posse)nota+=2;
    if(dirigido||forma)nota+=2;
    if(forte)nota+=2;

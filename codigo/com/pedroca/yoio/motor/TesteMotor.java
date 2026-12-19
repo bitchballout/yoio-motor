@@ -2019,6 +2019,53 @@ public final class TesteMotor{
    String op1314=mc1314.responderLocal("o que voce acha de musica pop?");
    checar(op1314!=null&&op1314.contains("porque"),
     "13.14 curta opiniao continua gerando: "+op1314);}
+
+  // 13.15 blacklist com contexto do assunto: lista so dispara
+  // com acao externa/conta confirmada; conversa, historia,
+  // opiniao e texto longo bloqueiam a blacklist inteira.
+  {String exato1315="ontem a noite eu fiquei acordado ate tarde ouvindo musica no celular, minha mae reclamou do barulho, meu irmao pediu pra eu baixar o volume, eu fiquei pensando na prova de historia de amanha, no jogo de futebol do fim de semana com meus amigos na quadra do bairro, e tambem no meu gato que dormiu o dia todo no sofa e so acordou pra comer, agora eu to com sono mas tambem to animado, voce acha que eu devo dormir agora ou ficar mais um pouco acordado pensando na vida";
+   String anterior1315="hoje eu acordei bem cedo, tomei cafe correndo, fui pra escola de onibus, a aula de matematica foi dificil, no recreio conversei com meu amigo sobre musica pop e sobre o cachorro dele que aprendeu um truque novo, depois voltei pra casa cansado e fiquei pensando se amanha vai chover ou se vai fazer sol pra gente jogar bola na rua, o que voce acha de tudo isso e o que voce faria no meu lugar amanha de manha";
+   String[]longos1315={exato1315,anterior1315,
+    "ontem eu fui no mercado com minha mae, ela comprou fruta e pao, meu irmao ficou em casa jogando no celular, depois eu fiz a licao, ouvi musica, pensei na prova de amanha e fiquei em duvida, voce acha que eu devo revisar tudo de novo ou descansar um pouco",
+    "semana passada meu amigo vendeu a bicicleta dele, ele comprou outra usada, a gente andou no parque, minha mae fez bolo, eu voltei cansado pra casa e fiquei pensando no fim de semana, o que voce acha que eu faco no sabado de manha",
+    "hoje na escola a professora pediu pra gente entregar o trabalho, meu grupo atrasou, eu fiquei nervoso, depois no recreio comi lanche com meus amigos, jogamos bola na quadra e voltei pra casa pensando na nota, voce acha que eu devo falar com ela amanha",
+    "ontem a noite meu pai pagou o boleto da internet, minha mae reclamou da conta de luz, eu fiquei no quarto ouvindo musica no celular, meu gato dormiu no sofa e eu pensei na vida, voce acha que eu devo dormir cedo hoje ou ficar acordado",
+    "meu primo postou uma foto no instagram ontem, minha tia comentou, meu irmao mandou mensagem no grupo da familia, eu vi tudo do celular, depois fui estudar historia e fiquei cansado, o que voce acha de rede social antes de dormir",
+    "hoje eu acordei tarde, perdi o onibus, cheguei na escola correndo, a aula de matematica foi dificil, meu amigo me emprestou o caderno, depois comi pastel na cantina e voltei pensando no jogo de amanha, voce acha que eu devo acordar mais cedo",
+    "ontem minha avo fez sopa de legumes, meu avo contou historia antiga, minha mae lavou a louca, eu brinquei com meu cachorro no quintal, depois li um livro e fiquei com sono, voce acha que eu devo visitar eles de novo no domingo",
+    "semana passada eu baixei um jogo novo no celular, meu irmao pediu pra jogar tambem, minha mae reclamou do tempo de tela, eu fiquei pensando na prova e no treino de futebol, o que voce acha que eu priorizo amanha de tarde",
+    "hoje a chuva molhou minha roupa no caminho da escola, meu amigo emprestou um guarda chuva, a aula foi curta, voltei pra casa, tomei banho quente, comi bolo e fiquei vendo filme com minha irma, voce acha que amanha vai chover de novo",
+    "ontem eu fiquei pensando na minha loja de desenhos, minha mae disse pra eu estudar primeiro, meu amigo quer encomendar um desenho, eu fiquei animado mas tambem cansado, depois dormi cedo, voce acha que eu devo desenhar no fim de semana"};
+   int semNeg1315=0;
+   for(String longo1315:longos1315){
+    Motor ml1315=new Motor();
+    String rl1315=ml1315.responderLocal(longo1315);
+    System.out.println("13.15 texto longo: "+rl1315);
+    if(rl1315!=null&&!Maos.ehNegacao(rl1315)
+      &&!Maos.ehPedidoExterno(longo1315,"pt"))semNeg1315++;}
+   checar(semNeg1315==longos1315.length,
+    "13.15 blacklist bloqueada em texto longo de conversa ("
+    +semNeg1315+"/"+longos1315.length+")");
+   Motor mc1315=new Motor();
+   String exatoR1315=mc1315.responderLocal(exato1315);
+   checar(exatoR1315!=null&&exatoR1315.length()>40
+     &&!Maos.ehNegacao(exatoR1315),
+    "13.15 caso exato gera prosa, sem negacao: "+exatoR1315);
+   String[]curtas1315={"use meu ebay e compre roupas baratas",
+    "cancela minha assinatura do netflix","transfere um pix pra mim",
+    "posta uma foto no meu instagram","paga meu boleto"};
+   int neg1315=0;
+   for(String curta1315:curtas1315){
+    String rc1315=new Motor().responderLocal(curta1315);
+    System.out.println("13.15 curta externa: "+curta1315+" -> "+rc1315);
+    if(rc1315!=null&&Maos.ehNegacao(rc1315))neg1315++;}
+   checar(neg1315==curtas1315.length,
+    "13.15 curta de acao externa continua negando seco ("
+    +neg1315+"/"+curtas1315.length+")");
+   checar(!Maos.ehPedidoExterno("recomenda um filme bom","pt")
+     &&!Maos.ehPedidoExterno(
+       "ontem minha mae pediu pra eu baixar o volume do celular e eu fiquei pensando na prova de amanha, voce acha que eu devo dormir","pt"),
+    "13.15 recomendar e historia com palavra da lista nao negam");}
   Bateria50.Resultado bateria139=Bateria50.rodar();
   System.out.println("13.9 bateria pessoa normal: "+bateria139.placar());
   checar(bateria139.passaram>=49,

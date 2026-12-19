@@ -114,3 +114,14 @@ ao gerador/Markov e ao reconhecimento reverso, sem guardar
 a lista gigante nem inchar o APK). 50 temas: 50 geradas
 novas, 48 coerentes/em prosa. Bateria50: 50/50.
 TesteMotor: 426 checks.
+
+13.15: blacklist com contexto do assunto (sugestão do
+Pedro). `Maos.contextoConversa` bloqueia a lista de
+verbos/objetos quando o assunto é conversa, história,
+opinião, dúvida ("voce acha que eu devo...") ou texto longo
+(18+ palavras); a lista só dispara com ação externa/conta
+confirmada (verbo perto do objeto/serviço, conta com posse
+ou pedido dirigido). "baixar o volume" com "celular" longe
+na história não nega; curta de eBay/Netflix/pix/Instagram/
+boleto continua negando seco, recomendar filme não nega.
+Bateria50: 50/50. TesteMotor: 457 checks.
