@@ -1976,6 +1976,49 @@ public final class TesteMotor{
    String neg13=m13.responderLocal("use meu ebay e compre roupas baratas");
    checar(neg13!=null&&neg13.length()<=32,
     "13.13 negacao seca intacta: "+neg13);}
+  // 13.14 texto longo pega o texto todo
+  {String[]longos1314={
+    "hoje eu acordei bem cedo, tomei cafe correndo, fui pra escola de onibus, a aula de matematica foi dificil, no recreio conversei com meu amigo sobre musica pop e sobre o cachorro dele que aprendeu um truque novo, depois voltei pra casa cansado e fiquei pensando se amanha vai chover ou se vai fazer sol pra gente jogar bola na rua, o que voce acha de tudo isso e o que voce faria no meu lugar amanha de manha",
+    "ontem eu fui na casa da minha avo, ela fez bolo de cenoura, meu primo mostrou um jogo novo no celular, depois a gente foi pra praca andar de bicicleta, voltei com fome, comi sopa de legumes e fiquei pensando na prova de historia de amanha, o que voce acha que eu devo estudar primeiro",
+    "meu gato dormiu no sofa o dia todo, minha mae fez almoco cedo, eu arrumei meu quarto e achei um livro antigo, depois choveu muito na rua, o onibus atrasou, cheguei na escola molhado e a aula de artes foi legal, o que voce faria com um dia baguncado assim",
+    "eu plantei tomate no quintal com meu pai, a terra estava seca, depois reguei as plantas, meu cachorro cavou perto da cerca, minha irma tirou foto do por do sol, a gente fez pipoca e viu um filme bom, o que voce acha de tudo isso",
+    "na festa da escola eu cantei com minha turma, meu amigo tocou violao, a professora gravou video, depois comemos pastel na cantina, voltei pra casa cansada, tomei banho, li um livro e dormi cedo, o que voce faria depois de um dia cheio assim",
+    "meu celular caiu no chao e trincou a tela, eu fiquei triste, meu irmao me emprestou o carregador, depois fui pro mercado com minha mae, compramos fruta e pao, voltei, fiz a licao de casa e ouvi musica pop no quarto, o que voce acha que eu faco com esse celular"};
+   String[][]esperado1314={
+    {"cafe","escola","onibus","matematica","recreio","amigo","musica","cachorro","truque","cansado","chuva","sol","bola","manha"},
+    {"avo","bolo","cenoura","primo","jogo","celular","praca","bicicleta","sopa","prova","historia"},
+    {"gato","sofa","mae","quarto","livro","chuva","rua","onibus","escola","aula","artes"},
+    {"tomate","quintal","pai","terra","cachorro","cerca","irma","foto","sol","pipoca","filme"},
+    {"festa","escola","turma","amigo","violao","professora","video","pastel","cantina","cansada","livro"},
+    {"celular","chao","tela","triste","irmao","carregador","mercado","mae","fruta","pao","musica","quarto"}};
+   for(int i=0;i<longos1314.length;i++){
+    Motor ml=new Motor();
+    String rl=ml.responderLocal(longos1314[i]);
+    String rc=rl==null?"":Normalizador.canonico(rl);
+    int cob=0;for(String e:esperado1314[i])if(rc.contains(e))cob++;
+    System.out.println("13.14 texto longo "+(i+1)+" cobertura "
+     +cob+"/"+esperado1314[i].length+": "+rl);
+    checar(ml.ehTextoLongo(longos1314[i])
+      &&ml.assuntosTextoLongo(longos1314[i]).size()>=8,
+     "13.14 segmenta e extrai assuntos do texto "+(i+1));
+    checar(rl!=null&&!rl.contains("\n")&&cob>=4
+      &&"gerador-texto-longo".equals(ml.ultimaRota()),
+     "13.14 cobre pelo menos 4 assuntos + pergunta final, texto "
+      +(i+1)+" ("+cob+"/"+esperado1314[i].length+")");
+    checar(ml.contextoLongo.assuntos(10).size()>=5,
+     "13.14 assuntos do texto longo aquecem o contexto "+(i+1));}
+   Motor mc1314=new Motor();
+   String cansada1314=mc1314.responderLocal("hoje estou cansada");
+   checar(cansada1314!=null&&cansada1314.length()>10
+     &&!mc1314.ehTextoLongo("hoje estou cansada"),
+    "13.14 curta cansada continua acolhimento: "+cansada1314);
+   String neg1314=mc1314.responderLocal(
+    "use meu ebay e compre roupas baratas");
+   checar(neg1314!=null&&neg1314.length()<=32,
+    "13.14 curta ebay continua negacao seca: "+neg1314);
+   String op1314=mc1314.responderLocal("o que voce acha de musica pop?");
+   checar(op1314!=null&&op1314.contains("porque"),
+    "13.14 curta opiniao continua gerando: "+op1314);}
   Bateria50.Resultado bateria139=Bateria50.rodar();
   System.out.println("13.9 bateria pessoa normal: "+bateria139.placar());
   checar(bateria139.passaram>=49,

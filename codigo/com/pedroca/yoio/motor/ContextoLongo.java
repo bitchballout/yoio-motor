@@ -18,6 +18,16 @@ public final class ContextoLongo{
  private String ultimoTema="";
 
  public void observar(String frase){ registrar("u",frase,1.0); }
+ /** 13.14 texto longo: todos os assuntos aquecem o contexto,
+  * nao so o ultimo token da mensagem. */
+ public void observarAssuntos(java.util.List<String>assuntos){
+  if(assuntos==null)return;
+  for(String a:assuntos){
+   if(a==null||a.length()<3)continue;
+   String tema=Normalizador.canonico(a);
+   Double v=pesos.get(tema);
+   pesos.put(tema,(v==null?0:v)+1.0);
+   ultimoTema=tema;}}
  public void observarResposta(String frase){ registrar("b",frase,0.6); }
 
  private void registrar(String quem,String frase,double pesoTurno){

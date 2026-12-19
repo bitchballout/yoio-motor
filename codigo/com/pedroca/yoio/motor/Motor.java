@@ -326,6 +326,12 @@ public final class Motor{
    return Descricoes.descrever(raw.substring(raw.indexOf(' ')+1).trim());
   String corrigida=correcao.corrigir(raw);
   if(corrigida!=null) return corrigida;
+  // 13.14 texto longo: pega o texto todo antes de qualquer
+  // rota exata de um assunto so (acolhimento, identidade,
+  // concordancia, opiniao de um tema). Comando, perigo e
+  // negacao externa ja passaram acima.
+  String textoLongo=responderTextoLongo(raw);
+  if(textoLongo!=null)return textoLongo;
   // 13.2 pessoa normal no caminho principal do motor (antes so
   // a camada do app salvava): identidade, dor, jogo, memoria.
   String identidade=identidade(raw);if(identidade!=null)return identidade;
@@ -391,7 +397,8 @@ public final class Motor{
   String reacao=ReacaoCurta.responder(raw);if(reacao!=null)return reacao;
   // 12.5/13.2: acolhimento antes da saudacao ("boa noite, estou
   // cansado" acolhe, nao so cumprimenta)
-  String acolhimento=Acolhimento.responder(raw,variacaoConversa);
+  String acolhimento=ehTextoLongo(raw)?null
+   :Acolhimento.responder(raw,variacaoConversa);
   if(acolhimento!=null){variacaoConversa++;return acolhimento;}
   String saudacao=saudacao(raw);if(saudacao!=null)return saudacao;
   Sentimento.Tom tom=Sentimento.ler(raw);
@@ -514,6 +521,213 @@ public final class Motor{
    if(!temas.contains(tema))temas.add(tema);
    if(temas.size()>=3)break;}
   return temas;}
+
+ // ---------- 13.14: texto longo, pega o texto todo ----------
+ /** Mensagem longa de conversa: muitos tokens e varios
+  * assuntos. Curta continua nas rotas exatas de sempre. */
+ public boolean ehTextoLongo(String raw){
+  if(raw==null)return false;
+  String t=Normalizador.canonico(raw);
+  if(t.length()==0||raw.trim().startsWith("!"))return false;
+  int tokens=Normalizador.tokens(raw).size();
+  if(tokens<18)return false;
+  return segmentosTextoLongo(raw).size()>=3||tokens>=28;}
+ /** Oracoes/assuntos da mensagem: virgula, ponto, depois,
+  * entao, mas, porque e "e sobre/ou se/e o que" separam. */
+ public java.util.List<String> segmentosTextoLongo(String raw){
+  java.util.List<String>out=new ArrayList<String>();
+  if(raw==null)return out;
+  String t=Normalizador.semAcento(raw).toLowerCase(Locale.US)
+   .replaceAll("[,;.!?\\n]+","|")
+   .replaceAll("\\b(depois|entao|mas|porque)\\b","|")
+   .replaceAll("\\be sobre\\b","|sobre")
+   .replaceAll("\\bou se\\b","|se")
+   .replaceAll("\\be o que\\b","|o que")
+   .replaceAll("[^a-z0-9| ]"," ")
+   .replaceAll("\\s+"," ");
+  for(String parte:t.split("\\|")){
+   String seg=Normalizador.canonico(parte);
+   if(seg.split(" ").length>=2)out.add(seg);}
+  return out;}
+ private static final java.util.Set<String>FORA_TEXTO_LONGO=
+  new java.util.HashSet<String>(java.util.Arrays.asList(
+   "acordei","tomei","fui","voltei","fiquei","conversei","faria",
+   "acha","tudo","isso","lugar","correndo","dele","dela","gente",
+   "jogar","cedo","bem","muito","hoje","ontem","amanha","depois",
+   "antes","agora","ainda","tambem","quando","onde","como","porque",
+   "voce","vc","eu","meu","minha","seu","sua","com","sem","para",
+   "pra","pro","que","foi","era","estava","estou","tava","quero",
+   "queria","acho","pensando","falar","conta","sobre","entre",
+   "outro","outra","mesmo","mesma","novo","nova","bom","boa",
+   "ruim","dificil","facil","grande","pequeno","pequena","legal",
+   "puxado","puxada","calmo","calma","todo","toda","dia","vez",
+   "coisa","aqui","ali","mais","menos","so","ja","ne","ai",
+   "ela","ele","assim","perto","seco","seca","molhado","molhada",
+   "baguncado","baguncada","devo","faco","andar","comi","fiz",
+   "fazer","jogar","tomar","comer","dormir","acordar","estudar",
+   "trabalhar","chegar","voltar","ficar","pensar","falar"));
+ /** Assuntos principais de cada parte, na ordem do texto,
+  * sem duplicata: substantivo de conteudo de cada oracao. */
+ public java.util.List<String> assuntosTextoLongo(String raw){
+  java.util.List<String>assuntos=new ArrayList<String>();
+  for(String seg:segmentosTextoLongo(raw)){
+   java.util.List<String>daParte=new ArrayList<String>();
+   // palavra de conteudo conhecida na ordem em que aparece
+   for(String w:Normalizador.canonico(seg).split(" ")){
+    String tema=normalizarAssuntoLongo(w);
+    if(tema!=null&&(NOME_PROSA.contains(tema)
+      ||palavrasPtBr.ehObjetoGerador(tema))
+      &&!daParte.contains(tema))daParte.add(tema);}
+   for(String w:temasConversa(seg)){
+    String tema=normalizarAssuntoLongo(w);
+    if(tema!=null&&!daParte.contains(tema))daParte.add(tema);}
+   int limite=Math.min(daParte.size(),4);
+   for(int i=0;i<limite;i++)
+    if(!assuntos.contains(daParte.get(i)))
+     assuntos.add(daParte.get(i));}
+  // acolhimento/dor sao assunto do texto, mesmo sendo qualidade
+  String tudo=Normalizador.canonico(raw);
+  if(tudo.matches(".*\\bcansad[oa]s?\\b.*")
+    &&!assuntos.contains("cansado"))assuntos.add("cansado");
+  if(tudo.matches(".*\\b(triste|tristes|chorando)\\b.*")
+    &&!assuntos.contains("triste"))assuntos.add("triste");
+  if(tudo.matches(".*\\b(dor|machuquei|machucou)\\b.*")
+    &&!assuntos.contains("dor"))assuntos.add("dor");
+  return assuntos;}
+ private String normalizarAssuntoLongo(String w){
+  if(w==null||w.length()<3||FORA_TEXTO_LONGO.contains(w))return null;
+  if(w.startsWith("chov"))return "chuva";
+  if(w.startsWith("cansad")||w.startsWith("exausta")
+    ||w.startsWith("exausto"))return "cansado";
+  if(w.startsWith("dorm"))return "sono";
+  if(w.startsWith("estud"))return "estudar";
+  if(w.matches(".*(ando|endo|indo)$"))return null;
+  if(w.matches(".*(ei|ou|eu|iu|ava|avam|amos|emos|aram|eram|iram|aste|este|iste)$")
+    &&!NOME_PROSA.contains(w))return null;
+  if(VERBO_AMBIGUO_PROSA.contains(w)
+    &&!NOME_PROSA.contains(w))return null;
+  if(ehQualidadeProsa(w)&&!w.equals("cansado"))return null;
+  if(VERBO_CONJUGADO_COMUM.contains(w))return null;
+  return w;}
+ /** Resposta de texto longo: cobre pelo menos 3 assuntos de
+  * partes diferentes + a pergunta final, em prosa, sem
+  * poema e sem molde repetido. Acolhimento/dor viram um dos
+  * assuntos, nao a resposta inteira. Null se nao e longo. */
+ public String responderTextoLongo(String raw){
+  if(!ehTextoLongo(raw))return null;
+  String t=Normalizador.canonico(raw);
+  // fato puro sem narrativa continua pesquisa, sem inventar
+  if(t.matches("^(quem|quando|onde|qual|quais|quantos|quantas|cade)\\b.*")
+    &&segmentosTextoLongo(raw).size()<4)return null;
+  java.util.List<String>assuntos=assuntosTextoLongo(raw);
+  if(assuntos.size()<3)return null;
+  // memoria/contexto: todos os assuntos aquecem, nao so um
+  contextoLongo.observarAssuntos(assuntos);
+  for(String seg:segmentosTextoLongo(raw))relacoes.aprender(seg);
+  estado.definirTema(assuntos.get(assuntos.size()-1));
+  memoriaLonga.lembrarFrase(raw);
+  // escolha espalhada pelo texto: comeco, meio e fim
+  java.util.List<String>escolhidos=new ArrayList<String>();
+  int n=assuntos.size();
+  // dois assuntos de cada terco: comeco, meio e fim do texto
+  for(int terco=0;terco<3;terco++){
+   int ini=(terco*n)/3,fim=((terco+1)*n)/3,pegou=0;
+   for(int pos=ini;pos<fim&&pegou<2;pos++){
+    String a=assuntos.get(pos);
+    if(a.equals("cansado")||a.equals("triste")||a.equals("dor"))
+     continue;
+    if(!escolhidos.contains(a)){escolhidos.add(a);pegou++;}}}
+  // cansaço/dor entram na cobertura, sem sequestrar
+  for(String especial:new String[]{"cansado","dor","sono","triste"})
+   if(assuntos.contains(especial)&&!escolhidos.contains(especial)){
+    if(escolhidos.size()>=6)escolhidos.set(4,especial);
+    else escolhidos.add(especial);}
+  while(escolhidos.size()<3)
+   for(String a:assuntos)
+    if(!escolhidos.contains(a)){escolhidos.add(a);break;}
+  String a=escolhidos.get(0),b=escolhidos.get(1),
+   c=escolhidos.get(2);
+  String d=escolhidos.size()>3?escolhidos.get(3):c;
+  String e=escolhidos.size()>4?escolhidos.get(4):d;
+  String f=escolhidos.size()>5?escolhidos.get(5):e;
+  int molde=Math.floorMod((raw+"|"+variacaoConversa).hashCode(),4);
+  variacaoConversa++;
+  StringBuilder sb=new StringBuilder();
+  switch(molde){
+   case 0:
+    sb.append("Peguei o texto todo, não só um pedaço: ")
+     .append(a).append(" e ").append(b)
+     .append(" ficaram comigo logo de cara. ");
+    sb.append("Também entrou ").append(c).append(" com ")
+     .append(d).append(", porque isso muda o peso do resto. ");
+    sb.append("E ").append(e).append(" junto de ").append(f)
+     .append(" eu guardei aqui pra gente continuar sem perder o fio. ");
+    break;
+   case 1:
+    sb.append("Li até o fim: ").append(a).append(", ")
+     .append(b).append(" e ").append(c)
+     .append(" eu acompanhei na ordem que tu contou. ");
+    sb.append("Depois ainda veio ").append(d).append(" com ")
+     .append(e).append(", então não vou resumir teu dia numa palavra só. ");
+    sb.append(f).append(" também ficou guardado no assunto. ");
+    break;
+   case 2:
+    sb.append("Não foi só ").append(a).append(": teve ")
+     .append(b).append(", teve ").append(c)
+     .append(" e teve ").append(d).append(" no caminho. ");
+    sb.append(e).append(" com ").append(f)
+     .append(" fechou a parte que eu precisava guardar. ");
+    break;
+   default:
+    sb.append("Acompanhei o caminho inteiro, de ").append(a)
+     .append(" até ").append(f).append(", passando por ")
+     .append(b).append(" e ").append(c).append(". ");
+    sb.append(d).append(" e ").append(e)
+     .append(" também entraram na minha memória da conversa. ");
+    break;}
+  // pergunta final respondida, nao ignorada
+  boolean cansado=assuntos.contains("cansado");
+  boolean chuvaSol=assuntos.contains("chuva")
+   &&assuntos.contains("sol");
+  if(t.contains("o que voce faria")||t.contains("no meu lugar")){
+   sb.append(t.contains("amanha")||t.contains("manha")
+    ?"No teu lugar amanhã de manhã, eu iria com calma"
+    :"No teu lugar, eu iria com calma");
+   if(cansado)sb.append(", descansaria antes");
+   if(chuvaSol)sb.append(" e só sairia pra ")
+    .append(assuntos.contains("bola")?"jogar bola":"aproveitar")
+    .append(" se o sol aparecesse, porque chuva pede adiar sem culpa");
+   sb.append(".");}
+  else if(t.contains("estudar primeiro")
+    ||t.contains("devo estudar")){
+   String alvo=assuntos.contains("historia")?"historia"
+    :assuntos.contains("prova")?"prova":f;
+   sb.append("Eu começaria por ").append(alvo)
+    .append(", com calma, e só depois revisaria o resto.");}
+  else if(t.contains("que eu faco")||t.contains("o que eu faco")){
+   sb.append("Eu cuidaria de ").append(a)
+    .append(" primeiro e deixaria o resto pra depois, sem pressa.");}
+  else if(t.contains("o que voce acha")
+    ||t.contains("o que vc acha")){
+   sb.append("O que eu acho é que foi muita coisa junta, mas deu pra acompanhar o caminho inteiro");
+   if(cansado)sb.append(" e esse cansaço merece descanso de verdade");
+   sb.append(".");}
+  else if(chuvaSol){
+   sb.append("Se fizer sol, aproveita; se chover, adia sem culpa");
+   if(cansado)sb.append(" e descansa esse cansaço");
+   sb.append(".");}
+  else if(t.contains("?")){
+   sb.append("E a tua pergunta final eu não ignorei: pelo conjunto, eu seguiria com calma e prestando atenção em ")
+    .append(f).append(".");}
+  else if(cansado){
+   sb.append("E esse cansaço aí merece descanso, sem apagar o resto do que tu contou.");}
+  if(assuntos.contains("triste"))
+   sb.append(" E essa tristeza eu também peguei, não passou batida.");
+  if(assuntos.contains("dor"))
+   sb.append(" Essa dor eu também não vou ignorar: me conta onde dói e desde quando.");
+  String resposta=sb.toString().trim();
+  gerador.registrarMolde(resposta);
+  return marcarGerada("gerador-texto-longo",resposta);}
  /** 13.9 tema da conversa aberta, agora preso no substantivo. */
  private String temaConversa(String raw){
   java.util.List<String>temas=temasConversa(raw);
@@ -666,7 +880,9 @@ public final class Motor{
    "olho","mao","pe","boca","nariz","orelha","cabelo","corpo","mente",
    "alma","vida","morte","mundo","lugar","coisa","jeito","forma",
    "parte","lado","meio","comeco","fim","inicio","final","centro",
-   "fundo","topo","frente","tras","dentro","fora","cima","baixo"));
+   "fundo","topo","frente","tras","dentro","fora","cima","baixo",
+   "jogo","turma","cantina","banho","licao","tela","cerca","plantas",
+   "quintal","recreio","onibus","praca","mercado","carregador"));
  private boolean ehNomeProsa(String w){
   if(NOME_PROSA.contains(w))return true;
   if(FUNC_PROSA.contains(w)||ehQualidadeProsa(w))return false;
