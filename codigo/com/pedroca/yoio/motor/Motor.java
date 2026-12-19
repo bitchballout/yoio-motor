@@ -194,7 +194,13 @@ public final class Motor{
     +" palavras, "+relacoes.tamanho()+" temas com relacao, corpus com "
     +montador.tamanhoCorpus()+" frases"
     +(novas>0?" (+"+novas+" agora)":"")
-    +". Isso alimenta a montagem, nao e resposta pronta.";}
+    +". Vocabulario do gerador: "
+    +palavrasPtBr.vocabularioGerador()
+    +" palavras ensinadas por classe (objeto "
+    +palavrasPtBr.objetosGerador()+", qualidade "
+    +palavrasPtBr.qualidadesGerador()+", verbo "
+    +palavrasPtBr.verbosGerador()
+    +"). Isso alimenta a montagem, nao e resposta pronta.";}
   if(t0.equals("gera")||t0.startsWith("gera ")){
    // 13.8 prova do gerador: frases montadas na hora + placar
    String tema=raw.replaceFirst("(?i)^!?gera\\s+(de\\s+|sobre\\s+)?","").trim();

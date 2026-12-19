@@ -27,6 +27,12 @@ import java.util.zip.GZIPInputStream;
  */
 public final class PalavrasPtBr{
  private final Trie trie=new Trie();
+ // 13.10: vocabulario do gerador — as mesmas palavras da Trie,
+ // classificadas por forma (sufixo) em objeto/qualidade/verbo,
+ // pra ele montar frase com palavra que nunca viu no corpus.
+ private final List<String>objetos=new ArrayList<String>();
+ private final List<String>qualidades=new ArrayList<String>();
+ private final List<String>verbos=new ArrayList<String>();
  /** Carrega o asset front-coded+gzip. Retorna quantas palavras. */
  public synchronized int carregar(InputStream entrada)throws IOException{
   BufferedReader leitor=new BufferedReader(new InputStreamReader(
@@ -39,7 +45,7 @@ public final class PalavrasPtBr{
    int comum=Integer.parseInt(linha.substring(0,i));
    if(comum>anterior.length())comum=anterior.length();
    String palavra=anterior.substring(0,comum)+linha.substring(i);
-   trie.inserir(palavra);anterior=palavra;}
+   trie.inserir(palavra);classificar(palavra);anterior=palavra;}
   leitor.close();
   return trie.tamanho();}
  /** Palavra canonica existe na lista? */
@@ -60,6 +66,53 @@ public final class PalavrasPtBr{
   int max=Corretor.limiar(p.length());
   if(max==0||trie.tamanho()==0)return p;
   return Corretor.escolher(p,trie.candidatas(p,max));}
+ /** 13.10: classe pela forma da palavra (sufixo denuncia). */
+ private void classificar(String w){
+  int n=w.length();
+  if(n<4||n>14)return;
+  if(n>=5&&(w.endsWith("ar")||w.endsWith("er")||w.endsWith("ir"))
+    &&!w.equals("lugar")&&!w.equals("particular"))
+   verbos.add(w);
+  else if(w.matches(".*(oso|osa|ivo|iva|ante|ente|avel|ivel|"
+    +"ico|ica|ado|ada|ido|ida)$"))qualidades.add(w);
+  else objetos.add(w);}
+ /** Palavras distintas disponiveis pro gerador montar frase. */
+ public int vocabularioGerador(){
+  return objetos.size()+qualidades.size()+verbos.size();}
+ public int objetosGerador(){return objetos.size();}
+ public int qualidadesGerador(){return qualidades.size();}
+ public int verbosGerador(){return verbos.size();}
+ /**
+  * Sorteia palavra da classe, vies de tema: mesma inicial do
+  * tema quando existe (aliteracao ajuda a soar junto), palavra
+  * curta pesa mais (rara/longa nao domina). Deterministico
+  * pela semente: mesma conversa, mesma escolha.
+  */
+ public String sortear(String classe,String tema,long semente){
+  List<String>lista="verbo".equals(classe)?verbos
+   :"qualidade".equals(classe)?qualidades:objetos;
+  if(lista.isEmpty())return null;
+  Random rnd=new Random(semente*31L+classe.hashCode());
+  List<String>pool=lista;
+  if(tema!=null&&tema.length()>0){
+   char ini=tema.charAt(0);
+   int lo=0,hi=lista.size();
+   while(lo<hi){int mid=(lo+hi)/2;
+    if(lista.get(mid).charAt(0)<ini)lo=mid+1;else hi=mid;}
+   int fim=lo;
+   while(fim<lista.size()&&lista.get(fim).charAt(0)==ini)fim++;
+   if(fim-lo>=20)pool=lista.subList(lo,fim);}
+  // palavra comum pesa: curta, com vogal, sem encontro
+  // consonantal estranho — rara nao domina a frase
+  String melhor=null;
+  for(int t=0;t<40;t++){
+   String w=pool.get(rnd.nextInt(pool.size()));
+   if(melhor==null)melhor=w;
+   if(w.length()>=4&&w.length()<=8
+     &&w.matches(".*[aeiou].*")
+     &&!w.matches(".*[^aeiou]{3,}.*")
+     &&!w.endsWith("x")&&!w.endsWith("z"))return w;}
+  return melhor;}
  public int tamanho(){return trie.tamanho();}
  /** Nós da árvore: prova de que prefixo é compartilhado. */
  public int nos(){return trie.nos();}

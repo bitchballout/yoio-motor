@@ -1774,6 +1774,37 @@ public final class TesteMotor{
   String cans139=mc139.responderLocal("hoje estou cansada");
   checar(cans139!=null&&!mc139.ultimaRespostaGerada(),
    "13.9 acolhimento continua rota exata");
+  // 13.10: vocabulario gigante ensinando o gerador (>90 mil)
+  Motor m1310=new Motor();
+  java.io.File asset1310=new java.io.File(System.getProperty("user.home")
+   +"/workspace/android-build/yoio-native/assets/palavras-ptbr.txt.gz");
+  if(!asset1310.exists())asset1310=new java.io.File(
+   "/home/hatch/workspace/android-build/yoio-native/assets/palavras-ptbr.txt.gz");
+  if(asset1310.exists()){
+   m1310.palavrasPtBr.carregar(new java.io.FileInputStream(asset1310));
+   System.out.println("13.10 vocabulario gerador: "
+    +m1310.palavrasPtBr.vocabularioGerador()+" palavras (objeto "
+    +m1310.palavrasPtBr.objetosGerador()+", qualidade "
+    +m1310.palavrasPtBr.qualidadesGerador()+", verbo "
+    +m1310.palavrasPtBr.verbosGerador()+")");
+   checar(m1310.palavrasPtBr.vocabularioGerador()>90000,
+    "13.10 mais de 90 mil palavras ensinadas ao gerador");
+   Treino.aplicar(m1310);
+   int transAntes1310=m1310.markov.transicoes();
+   Gerador.Resultado r1310=m1310.gerador.gerar("mar",3);
+   System.out.println("13.10 gera mar: "+r1310.frases
+    +" | "+r1310.placar());
+   checar(!r1310.frases.isEmpty()&&r1310.novas>=1,
+    "13.10 gerador monta frase nova com vocabulario gigante");
+   checar(m1310.markov.transicoes()>transAntes1310,
+    "13.10 Markov treina com o vocabulario novo");
+   String conv1310=m1310.responderLocal("a escola hoje foi puxada");
+   checar(conv1310!=null&&m1310.ultimaRespostaGerada(),
+    "13.10 conversa sem comando continua gerando: "+conv1310);
+   String neg1310=m1310.responderLocal(
+    "use meu ebay e compre roupas baratas");
+   checar(neg1310!=null&&neg1310.length()<=32,
+    "13.10 negacao seca intacta: "+neg1310);}
   Bateria50.Resultado bateria139=Bateria50.rodar();
   System.out.println("13.9 bateria pessoa normal: "+bateria139.placar());
   checar(bateria139.passaram>=49,

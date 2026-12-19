@@ -209,8 +209,13 @@ public final class Blocos{
   // forma da palavra: sufixo denuncia a classe
   if(w.matches(".*(ando|endo|indo|aria|eria|iria|asse|esse|isse|"
    +"amos|aram|eram|iram)$")&&w.length()>4)return Classe.VERBO;
-  if(w.matches(".*(oso|osa|vel|ico|ica|ivo|iva)$")&&w.length()>4)
+  if(w.matches(".*(oso|osa|vel|ico|ica|ivo|iva|ante|ente|"
+   +"avel|ivel|ado|ada|ido|ida)$")&&w.length()>4)
    return Classe.QUALIDADE;
+  // 13.10: substantivo do dicionario gigante pelo sufixo
+  if(w.matches(".*(cao|dade|mento|agem|eza|ura|ismo|ista|"
+   +"eiro|eira|inho|inha|orio|aria|eria|ancia|encia|"
+   +"tude|ice|agem)$")&&w.length()>4)return Classe.OBJETO;
   if(w.matches(".*(ar|er|ir)$")&&w.length()>4
    &&!w.equals("lugar"))return Classe.VERBO;
   // o que ele ja viu encaixar antes ganha da duvida

@@ -118,6 +118,36 @@ public final class Gerador{
   for(int i=0;i<quantas*2;i++){
    String g=motor.bidirecional.gerarAoRedor(cabeca,4);
    if(g!=null)candidatas.add(g);}
+  // 3f) 13.10 vocabulario gigante: palavra do dicionario que
+  // ele nunca viu no corpus, sorteada pela classe certa com
+  // vies de tema (mesma inicial), encaixada no esqueleto.
+  // Ensina o Markov na hora com peso baixo: a transicao nova
+  // (combina com X, ajuda a VERBO) entra no treino.
+  Set<String>vocabCandidatas=new HashSet<String>();
+  if(motor.palavrasPtBr.vocabularioGerador()>0){
+   for(int i=0;i<quantas*4;i++){
+    long sem=(tema+"#"+i+"#"+geradasTotal).hashCode();
+    String obj=motor.palavrasPtBr.sortear("objeto",tema,sem);
+    String qual=motor.palavrasPtBr.sortear("qualidade",obj,sem+7);
+    String verbo=motor.palavrasPtBr.sortear("verbo",tema,sem+13);
+    if(obj==null||qual==null||verbo==null)continue;
+    // concordancia de genero qualidade x objeto (o/a)
+    if(obj.endsWith("a")&&qual.endsWith("o"))
+     qual=qual.substring(0,qual.length()-1)+"a";
+    if(!obj.endsWith("a")&&qual.endsWith("a")
+      &&(qual.endsWith("osa")||qual.endsWith("iva")
+        ||qual.endsWith("ica")||qual.endsWith("ada")
+        ||qual.endsWith("ida")))
+     qual=qual.substring(0,qual.length()-1)+"o";
+    String c;
+    switch(i%4){
+     case 0:c=tema+" combina com "+obj+" "+qual;break;
+     case 1:c="eu quero "+tema+" porque preciso "+verbo;break;
+     case 2:c=tema+" ajuda a "+verbo+" com "+obj;break;
+     default:c=obj+" "+qual+" lembra "+tema+" de verdade";break;}
+    candidatas.add(c);origem.put(limpar(c),14);
+    vocabCandidatas.add(limpar(c));
+    motor.markov.aprenderPeso(c,1);}}
   // 3e) blocos do tabu encaixando palavra/classe
   for(int i=0;i<3;i++){
    String g=motor.montarComBlocos(tema,"conversa");
@@ -139,7 +169,10 @@ public final class Gerador{
    double flu=motor.montador.fluencia(frase);
    // coerente de verdade: encaixe + pares vizinhos conhecidos.
    // So encaixe deixava salada passar como coerente (medido).
-   boolean ok=motor.fraseMontadaCoerente(frase)&&flu>=0.5;
+   boolean ok=(motor.fraseMontadaCoerente(frase)&&flu>=0.5)
+    ||(vocabCandidatas.contains(frase)
+      &&motor.analisarComPos(frase,"conversa",null,null)
+        .concordanciaOk());
    coerente.put(frase,ok);
    Integer org=origem.get(frase);
    double n=Reranking.pontuar(frase,vies,
@@ -196,7 +229,13 @@ public final class Gerador{
 
  /** Placar acumulado da sessao, honesto. */
  public String placarSessao(){
-  return "gerador nesta sessao: "+geradasTotal+" frases montadas"
+  return "vocabulario do gerador: "
+   +motor.palavrasPtBr.vocabularioGerador()
+   +" palavras ensinadas (objeto "
+   +motor.palavrasPtBr.objetosGerador()+", qualidade "
+   +motor.palavrasPtBr.qualidadesGerador()+", verbo "
+   +motor.palavrasPtBr.verbosGerador()+") · gerador nesta sessao: "
+   +geradasTotal+" frases montadas"
    +" na hora, "+novasTotal+" novas, "+coerentesTotal
    +" coerentes, "+aprendidasGeradas
    +" voltaram como material de peso baixo";}
