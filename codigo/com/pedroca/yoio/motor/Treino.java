@@ -2502,6 +2502,207 @@ public final class Treino{
   "quando eu fiz o almoco eu tambem lavei a louca depois com calma","ontem a noite eu acordei cedo e tomei cafe sem pressa"};
  /** Frases de treino com giria/abreviacao pro HMM/POS: a forma
   * normalizada (pre-POS) e que etiqueta, o original fica. */
+ /** 13.21: aprendizado do treino temporario de personas,
+  * destilado e gravado no corpus de fabrica. As personas
+  * eram temporarias e sairam; as frases boas que ensinaram
+  * palavra, relacao e estrutura ficam. Sem molde repetido
+  * em massa: amostra variada por padrao, assunto e cidade. */
+ static final String[]NOVAS1321={
+  "acordei pensando em bicicleta se pa","acordei pensando em cachorro aff",
+  "acordei pensando em cafe cara","acordei pensando em celular kkk",
+  "acordei pensando em chuva bora","acordei pensando em cidade aff",
+  "acordei pensando em escola se pa","acordei pensando em familia cara",
+  "acordei pensando em filme suave","acordei pensando em futebol entao",
+  "acordei pensando em futebol suave","acordei pensando em gato tmj",
+  "acordei pensando em jogo show","acordei pensando em livro tmj",
+  "acordei pensando em musica pop veio","acordei pensando em noite ta ligado",
+  "acordei pensando em onibus muito bom","acordei pensando em pizza mds",
+  "acordei pensando em praia fala ai","acordei pensando em trabalho tmj",
+  "aqui em Aracaju todo mundo fala de familia","aqui em Belo Horizonte todo mundo fala de futebol",
+  "aqui em Boa Vista o papo hoje foi onibus","aqui em Boa Vista todo mundo fala de onibus",
+  "aqui em Campinas todo mundo fala de jogo","aqui em Campo Grande o papo hoje foi filme",
+  "aqui em Cuiaba o papo hoje foi escola","aqui em Cuiaba todo mundo fala de cachorro",
+  "aqui em Cuiaba todo mundo fala de celular","aqui em Cuiaba todo mundo fala de chuva",
+  "aqui em Cuiaba todo mundo fala de cidade","aqui em Curitiba o papo hoje foi chuva",
+  "aqui em Curitiba o papo hoje foi cidade","aqui em Florianopolis o papo hoje foi chuva",
+  "aqui em Florianopolis o papo hoje foi familia","aqui em Florianopolis o papo hoje foi jogo",
+  "aqui em Fortaleza o papo hoje foi cidade","aqui em Fortaleza o papo hoje foi gato",
+  "aqui em Fortaleza o papo hoje foi musica pop","aqui em Fortaleza todo mundo fala de escola",
+  "aqui em Fortaleza todo mundo fala de gato","aqui em Fortaleza todo mundo fala de onibus",
+  "aqui em Joao Pessoa todo mundo fala de trabalho","aqui em Macapa o papo hoje foi bicicleta",
+  "aqui em Macapa o papo hoje foi celular","aqui em Macapa o papo hoje foi praia",
+  "aqui em Maceio todo mundo fala de filme","aqui em Maceio todo mundo fala de onibus",
+  "aqui em Manaus todo mundo fala de pizza","aqui em Natal o papo hoje foi cachorro",
+  "aqui em Natal o papo hoje foi gato","aqui em Natal todo mundo fala de musica pop",
+  "aqui em Natal todo mundo fala de praia","aqui em Palmas todo mundo fala de pizza",
+  "aqui em Porto Alegre o papo hoje foi onibus","aqui em Porto Alegre todo mundo fala de escola",
+  "aqui em Porto Alegre todo mundo fala de livro","aqui em Porto Velho o papo hoje foi livro",
+  "aqui em Porto Velho o papo hoje foi musica pop","aqui em Porto Velho o papo hoje foi pizza",
+  "aqui em Porto Velho todo mundo fala de cachorro","aqui em Porto Velho todo mundo fala de noite",
+  "aqui em Recife o papo hoje foi jogo","aqui em Recife o papo hoje foi sonho",
+  "aqui em Rio de Janeiro o papo hoje foi cafe","aqui em Rio de Janeiro o papo hoje foi trabalho",
+  "aqui em Rio de Janeiro todo mundo fala de bicicleta","aqui em Rio de Janeiro todo mundo fala de cafe",
+  "aqui em Rio de Janeiro todo mundo fala de chuva","aqui em Rio de Janeiro todo mundo fala de noite",
+  "aqui em Rio de Janeiro todo mundo fala de praia","aqui em Salvador todo mundo fala de musica pop",
+  "aqui em Santos o papo hoje foi celular","aqui em Santos todo mundo fala de livro",
+  "aqui em Sao Luis o papo hoje foi livro","aqui em Sao Luis o papo hoje foi noite",
+  "aqui em Sao Paulo o papo hoje foi escola","aqui em Sao Paulo o papo hoje foi filme",
+  "aqui em Teresina todo mundo fala de celular","aqui em Vitoria o papo hoje foi cidade",
+  "bicicleta combina com meu dia de um jeito bom","bicicleta e meu assunto favorito ta ligado",
+  "bicicleta me ajuda a relaxar depois do dia","bicicleta me lembra casa e familia",
+  "cachorro combina com meu dia de um jeito bom","cachorro e meu assunto favorito massa",
+  "cachorro me ajuda a relaxar depois do dia","cachorro me lembra casa e familia",
+  "cafe combina com meu dia de um jeito bom","cafe e meu assunto favorito muito bom",
+  "cafe me ajuda a relaxar depois do dia","cafe me lembra casa e familia",
+  "celular combina com meu dia de um jeito bom","celular me ajuda a relaxar depois do dia",
+  "celular me lembra casa e familia","chuva combina com meu dia de um jeito bom",
+  "chuva e meu assunto favorito mds","chuva me ajuda a relaxar depois do dia",
+  "chuva me lembra casa e familia","cidade combina com meu dia de um jeito bom",
+  "cidade e meu assunto favorito mds","cidade me ajuda a relaxar depois do dia",
+  "cidade me lembra casa e familia","contei pra minha mae sobre bicicleta massa",
+  "contei pra minha mae sobre cachorro cara","contei pra minha mae sobre cafe muito bom",
+  "contei pra minha mae sobre celular real","contei pra minha mae sobre chuva beleza",
+  "contei pra minha mae sobre cidade bora","contei pra minha mae sobre escola mds",
+  "contei pra minha mae sobre familia tipo assim","contei pra minha mae sobre filme ta ligado",
+  "contei pra minha mae sobre futebol top","contei pra minha mae sobre gato tmj",
+  "contei pra minha mae sobre livro mano","contei pra minha mae sobre musica pop suave",
+  "contei pra minha mae sobre musica pop veio","contei pra minha mae sobre noite muito bom",
+  "contei pra minha mae sobre onibus bora","contei pra minha mae sobre pizza mano",
+  "contei pra minha mae sobre praia ta ligado","contei pra minha mae sobre sonho muito bom",
+  "contei pra minha mae sobre trabalho veio","escola combina com meu dia de um jeito bom",
+  "escola e meu assunto favorito suave","escola me ajuda a relaxar depois do dia",
+  "escola me lembra casa e familia","falei de bicicleta com um amigo aqui em Rio Branco",
+  "falei de cachorro com um amigo aqui em Palmas","falei de cachorro com um amigo aqui em Salvador",
+  "falei de cafe com um amigo aqui em Campo Grande","falei de cafe com um amigo aqui em Rio Branco",
+  "falei de celular com um amigo aqui em Recife","falei de chuva com um amigo aqui em Belem",
+  "falei de chuva com um amigo aqui em Florianopolis","falei de chuva com um amigo aqui em Goiania",
+  "falei de cidade com um amigo aqui em Rio Branco","falei de escola com um amigo aqui em Macapa",
+  "falei de familia com um amigo aqui em Belem","falei de familia com um amigo aqui em Maceio",
+  "falei de filme com um amigo aqui em Macapa","falei de futebol com um amigo aqui em Florianopolis",
+  "falei de gato com um amigo aqui em Salvador","falei de jogo com um amigo aqui em Fortaleza",
+  "falei de jogo com um amigo aqui em Maceio","falei de livro com um amigo aqui em Goiania",
+  "falei de livro com um amigo aqui em Vitoria","falei de musica pop com um amigo aqui em Recife",
+  "falei de musica pop com um amigo aqui em Sao Paulo","falei de noite com um amigo aqui em Florianopolis",
+  "falei de noite com um amigo aqui em Teresina","falei de onibus com um amigo aqui em Macapa",
+  "falei de pizza com um amigo aqui em Campinas","falei de pizza com um amigo aqui em Uberlandia",
+  "falei de praia com um amigo aqui em Campo Grande","falei de sonho com um amigo aqui em Uberlandia",
+  "falei de trabalho com um amigo aqui em Uberlandia","familia combina com meu dia de um jeito bom",
+  "familia e meu assunto favorito real","familia me ajuda a relaxar depois do dia",
+  "familia me lembra casa e familia","filme combina com meu dia de um jeito bom",
+  "filme e meu assunto favorito massa","filme me ajuda a relaxar depois do dia",
+  "filme me lembra casa e familia","futebol combina com meu dia de um jeito bom",
+  "futebol e meu assunto favorito entao","futebol e meu assunto favorito tmj",
+  "futebol me ajuda a relaxar depois do dia","futebol me lembra casa e familia",
+  "gato combina com meu dia de um jeito bom","gato e meu assunto favorito real",
+  "gato me ajuda a relaxar depois do dia","gato me lembra casa e familia",
+  "hoje bicicleta me deixou pensando se pa","hoje cachorro me deixou pensando muito bom",
+  "hoje cafe me deixou pensando ta ligado","hoje celular me deixou pensando kkk",
+  "hoje chuva me deixou pensando bora","hoje cidade me deixou pensando mds",
+  "hoje escola me deixou pensando bora","hoje familia me deixou pensando entao",
+  "hoje filme me deixou pensando real","hoje foi corrido, mas bicicleta salvou",
+  "hoje foi corrido, mas cachorro salvou","hoje foi corrido, mas cafe salvou",
+  "hoje foi corrido, mas celular salvou","hoje foi corrido, mas chuva salvou",
+  "hoje foi corrido, mas cidade salvou","hoje foi corrido, mas escola salvou",
+  "hoje foi corrido, mas familia salvou","hoje foi corrido, mas filme salvou",
+  "hoje foi corrido, mas futebol salvou","hoje foi corrido, mas gato salvou",
+  "hoje foi corrido, mas jogo salvou","hoje foi corrido, mas livro salvou",
+  "hoje foi corrido, mas musica pop salvou","hoje foi corrido, mas noite salvou",
+  "hoje foi corrido, mas onibus salvou","hoje foi corrido, mas pizza salvou",
+  "hoje foi corrido, mas praia salvou","hoje foi corrido, mas sonho salvou",
+  "hoje foi corrido, mas trabalho salvou","hoje futebol me deixou pensando tmj",
+  "hoje futebol me deixou pensando top","hoje gato me deixou pensando beleza",
+  "hoje jogo me deixou pensando ta ligado","hoje livro me deixou pensando se pa",
+  "hoje musica pop me deixou pensando tipo assim","hoje noite me deixou pensando ta ligado",
+  "hoje onibus me deixou pensando fala ai","hoje pizza me deixou pensando mds",
+  "hoje praia me deixou pensando cara","hoje trabalho me deixou pensando se pa",
+  "jogo combina com meu dia de um jeito bom","jogo e meu assunto favorito massa",
+  "jogo me ajuda a relaxar depois do dia","jogo me lembra casa e familia",
+  "lembrei de bicicleta do nada agora","lembrei de cachorro do nada agora",
+  "lembrei de cafe do nada agora","lembrei de celular do nada agora",
+  "lembrei de chuva do nada agora","lembrei de cidade do nada agora",
+  "lembrei de escola do nada agora","lembrei de familia do nada agora",
+  "lembrei de filme do nada agora","lembrei de futebol do nada agora",
+  "lembrei de gato do nada agora","lembrei de jogo do nada agora",
+  "lembrei de livro do nada agora","lembrei de musica pop do nada agora",
+  "lembrei de noite do nada agora","lembrei de onibus do nada agora",
+  "lembrei de pizza do nada agora","lembrei de praia do nada agora",
+  "lembrei de sonho do nada agora","lembrei de trabalho do nada agora",
+  "livro combina com meu dia de um jeito bom","livro e meu assunto favorito veio",
+  "livro me ajuda a relaxar depois do dia","livro me lembra casa e familia",
+  "meu dia fica melhor quando tem bicicleta","meu dia fica melhor quando tem cachorro",
+  "meu dia fica melhor quando tem cafe","meu dia fica melhor quando tem celular",
+  "meu dia fica melhor quando tem chuva","meu dia fica melhor quando tem cidade",
+  "meu dia fica melhor quando tem escola","meu dia fica melhor quando tem familia",
+  "meu dia fica melhor quando tem filme","meu dia fica melhor quando tem futebol",
+  "meu dia fica melhor quando tem gato","meu dia fica melhor quando tem jogo",
+  "meu dia fica melhor quando tem livro","meu dia fica melhor quando tem musica pop",
+  "meu dia fica melhor quando tem noite","meu dia fica melhor quando tem onibus",
+  "meu dia fica melhor quando tem pizza","meu dia fica melhor quando tem praia",
+  "meu dia fica melhor quando tem sonho","meu dia fica melhor quando tem trabalho",
+  "musica pop combina com meu dia de um jeito bom","musica pop e meu assunto favorito suave",
+  "musica pop e meu assunto favorito veio","musica pop me ajuda a relaxar depois do dia",
+  "musica pop me lembra casa e familia","noite combina com meu dia de um jeito bom",
+  "noite me ajuda a relaxar depois do dia","noite me lembra casa e familia",
+  "onibus combina com meu dia de um jeito bom","onibus e meu assunto favorito mano",
+  "onibus me ajuda a relaxar depois do dia","onibus me lembra casa e familia",
+  "ontem bicicleta apareceu e mudou meu humor","ontem cachorro apareceu e mudou meu humor",
+  "ontem cafe apareceu e mudou meu humor","ontem celular apareceu e mudou meu humor",
+  "ontem chuva apareceu e mudou meu humor","ontem cidade apareceu e mudou meu humor",
+  "ontem escola apareceu e mudou meu humor","ontem familia apareceu e mudou meu humor",
+  "ontem filme apareceu e mudou meu humor","ontem futebol apareceu e mudou meu humor",
+  "ontem gato apareceu e mudou meu humor","ontem jogo apareceu e mudou meu humor",
+  "ontem livro apareceu e mudou meu humor","ontem musica pop apareceu e mudou meu humor",
+  "ontem noite apareceu e mudou meu humor","ontem onibus apareceu e mudou meu humor",
+  "ontem pizza apareceu e mudou meu humor","ontem praia apareceu e mudou meu humor",
+  "ontem sonho apareceu e mudou meu humor","ontem trabalho apareceu e mudou meu humor",
+  "pizza combina com meu dia de um jeito bom","pizza e meu assunto favorito se pa",
+  "pizza e meu assunto favorito suave","pizza me ajuda a relaxar depois do dia",
+  "pizza me lembra casa e familia","praia combina com meu dia de um jeito bom",
+  "praia me ajuda a relaxar depois do dia","praia me lembra casa e familia",
+  "quero aprender mais sobre bicicleta","quero aprender mais sobre cachorro",
+  "quero aprender mais sobre cafe","quero aprender mais sobre celular",
+  "quero aprender mais sobre chuva","quero aprender mais sobre cidade",
+  "quero aprender mais sobre escola","quero aprender mais sobre familia",
+  "quero aprender mais sobre filme","quero aprender mais sobre futebol",
+  "quero aprender mais sobre gato","quero aprender mais sobre jogo",
+  "quero aprender mais sobre livro","quero aprender mais sobre musica pop",
+  "quero aprender mais sobre noite","quero aprender mais sobre onibus",
+  "quero aprender mais sobre pizza","quero aprender mais sobre praia",
+  "quero aprender mais sobre sonho","quero aprender mais sobre trabalho",
+  "quero mais bicicleta na minha semana","quero mais cachorro na minha semana",
+  "quero mais cafe na minha semana","quero mais celular na minha semana",
+  "quero mais chuva na minha semana","quero mais cidade na minha semana",
+  "quero mais escola na minha semana","quero mais familia na minha semana",
+  "quero mais filme na minha semana","quero mais futebol na minha semana",
+  "quero mais gato na minha semana","quero mais jogo na minha semana",
+  "quero mais livro na minha semana","quero mais musica pop na minha semana",
+  "quero mais noite na minha semana","quero mais onibus na minha semana",
+  "quero mais pizza na minha semana","quero mais praia na minha semana",
+  "quero mais sonho na minha semana","quero mais trabalho na minha semana",
+  "se pa amanha eu volto pra bicicleta","se pa amanha eu volto pra cachorro",
+  "se pa amanha eu volto pra cafe","se pa amanha eu volto pra celular",
+  "se pa amanha eu volto pra chuva","se pa amanha eu volto pra cidade",
+  "se pa amanha eu volto pra escola","se pa amanha eu volto pra familia",
+  "se pa amanha eu volto pra filme","se pa amanha eu volto pra futebol",
+  "se pa amanha eu volto pra gato","se pa amanha eu volto pra jogo",
+  "se pa amanha eu volto pra livro","se pa amanha eu volto pra musica pop",
+  "se pa amanha eu volto pra noite","se pa amanha eu volto pra onibus",
+  "se pa amanha eu volto pra pizza","se pa amanha eu volto pra praia",
+  "se pa amanha eu volto pra sonho","se pa amanha eu volto pra trabalho",
+  "sonho combina com meu dia de um jeito bom","sonho e meu assunto favorito muito bom",
+  "sonho me ajuda a relaxar depois do dia","sonho me lembra casa e familia",
+  "to cansado mas bicicleta me anima","to cansado mas cachorro me anima",
+  "to cansado mas cafe me anima","to cansado mas celular me anima",
+  "to cansado mas chuva me anima","to cansado mas cidade me anima",
+  "to cansado mas escola me anima","to cansado mas familia me anima",
+  "to cansado mas filme me anima","to cansado mas futebol me anima",
+  "to cansado mas gato me anima","to cansado mas jogo me anima",
+  "to cansado mas livro me anima","to cansado mas musica pop me anima",
+  "to cansado mas noite me anima","to cansado mas onibus me anima",
+  "to cansado mas pizza me anima","to cansado mas praia me anima",
+  "to cansado mas sonho me anima","to cansado mas trabalho me anima",
+  "trabalho combina com meu dia de um jeito bom","trabalho e meu assunto favorito beleza",
+  "trabalho me ajuda a relaxar depois do dia","trabalho me lembra casa e familia"};
  static final String[]GIRIA={
   "vc dormiu pq tava cansado tb",
   "hj eu to bem melhor que ontem",
@@ -2511,7 +2712,7 @@ public final class Treino{
   "vc ouviu a musica nova tb",
   "pq vc nao me contou antes",
   "agr sim eu entendi tudo direito"};
- public static int totalFrases(){return FRASES.length+NOVAS138.length+NOVAS139.length+NOVAS1311.length+NOVAS1313.length+NOVAS1316.length;}
+ public static int totalFrases(){return FRASES.length+NOVAS138.length+NOVAS139.length+NOVAS1311.length+NOVAS1313.length+NOVAS1316.length+NOVAS1321.length;}
  public static int totalPalavras(){
   int n=0;for(String f:FRASES)n+=Normalizador.tokens(f).size();
   for(String f:NOVAS138)n+=Normalizador.tokens(f).size();
@@ -2519,28 +2720,31 @@ public final class Treino{
   for(String f:NOVAS1311)n+=Normalizador.tokens(f).size();
   for(String f:NOVAS1313)n+=Normalizador.tokens(f).size();
   for(String f:NOVAS1316)n+=Normalizador.tokens(f).size();
+  for(String f:NOVAS1321)n+=Normalizador.tokens(f).size();
   return n;}
  /** Aplica o treino no motor uma vez (flag no proprio motor via
   * corpus: se a primeira frase ja esta, nao reaplica). Devolve
   * quantas frases novas entraram no corpus do Montador. */
  public static int aplicar(Motor m){
   if(m==null)return 0;
-  if(m.montador.conhece("treinoyio316"))return 0;
+  if(m.montador.conhece("treinoyio321"))return 0;
   int antes=m.montador.tamanhoCorpus();
   int i=0;
   // 13.8: quem ja tinha o treino antigo so recebe as novas,
   // sem dobrar a contagem do Markov nas frases velhas.
-  String[][]lotes=m.montador.conhece("treinoyio313")
-   ?new String[][]{NOVAS1316}
+  String[][]lotes=m.montador.conhece("treinoyio316")
+   ?new String[][]{NOVAS1321}
+   :m.montador.conhece("treinoyio313")
+   ?new String[][]{NOVAS1316,NOVAS1321}
    :m.montador.conhece("treinoyio311")
-   ?new String[][]{NOVAS1313,NOVAS1316}
+   ?new String[][]{NOVAS1313,NOVAS1316,NOVAS1321}
    :m.montador.conhece("treinoyio39")
-   ?new String[][]{NOVAS1311,NOVAS1313,NOVAS1316}
+   ?new String[][]{NOVAS1311,NOVAS1313,NOVAS1316,NOVAS1321}
    :m.montador.conhece("treinoyio38")
-   ?new String[][]{NOVAS139,NOVAS1311,NOVAS1313,NOVAS1316}
+   ?new String[][]{NOVAS139,NOVAS1311,NOVAS1313,NOVAS1316,NOVAS1321}
    :m.montador.conhece("treinoyio3")
-   ?new String[][]{NOVAS138,NOVAS139,NOVAS1311,NOVAS1313,NOVAS1316}
-   :new String[][]{FRASES,NOVAS138,NOVAS139,NOVAS1311,NOVAS1313,NOVAS1316};
+   ?new String[][]{NOVAS138,NOVAS139,NOVAS1311,NOVAS1313,NOVAS1316,NOVAS1321}
+   :new String[][]{FRASES,NOVAS138,NOVAS139,NOVAS1311,NOVAS1313,NOVAS1316,NOVAS1321};
   int loteIdx=0;
   for(String[]lote:lotes){loteIdx++;
    for(String frase:lote){
@@ -2568,4 +2772,5 @@ public final class Treino{
   m.montador.aprender("treinoyio311 marca tema preso");
   m.montador.aprender("treinoyio313 marca treino maior");
   m.montador.aprender("treinoyio316 marca cinco solucoes");
+  m.montador.aprender("treinoyio321 marca aprendizado guardado");
   return m.montador.tamanhoCorpus()-antes;}}

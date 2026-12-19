@@ -120,16 +120,6 @@ public final class Motor{
   if(!pergunta){tfidf.adicionar(frase);bm25.adicionar(frase);
    relacoes.aprender(frase);bidirecional.aprender(frase);}
   hmm.aprender(blocos.analisar(frase,"conversa",null,null,dicionario,null).palavras);memoria.lembrarFrase(frase);memoriaLonga.lembrarFrase(frase);memoriaLonga.extrairFato(frase);contextoLongo.observar(frase);estado.observar(frase);blocos.aprender(frase,dicionario);}
- /** 13.20 arena: aprendizado leve em lote (900 personas x turnos
-  * nao pode travar o aparelho): Markov, montador, relacoes e
-  * bidirecional aprendem palavra/estrutura; memoria/HMM/blocos
-  * ficam pra conversa de verdade com a pessoa. */
- public void aprenderArena(String frase){
-  if(frase==null||frase.trim().length()==0)return;
-  markov.aprenderPeso(frase,1);
-  montador.aprender(frase);
-  relacoes.aprender(frase);
-  bidirecional.aprender(frase);}
  /** Par ensinado (conversa/correção/pesquisa confirmada) pro QnA responder depois. */
  public void aprenderPar(String pergunta,String resposta){
   qna.ensinar(pergunta,resposta);montador.aprender(resposta);
@@ -198,8 +188,6 @@ public final class Motor{
    definirVariante(nova);
    return "pronto, agora tô no "+nova.nome+" 🐰 "+nova.descricao
     +". Memória e conta continuam as mesmas.";}
-  if(t0.equals("arena")||t0.equals("personas")){ // 13.20 arena 900 personas
-   return Arena.prova(this);}
   if(t0.equals("treino")){ // 13.3 numeros reais do treino
    int novas=Treino.aplicar(this);
    return "treino do motor (regras, sem IA): "+Treino.totalFrases()

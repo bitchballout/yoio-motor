@@ -2170,22 +2170,15 @@ public final class TesteMotor{
     &&!Maos.ehPedidoExterno("https://yoio.is-a.bot","pt")
     &&Maos.ehPedidoExterno("use meu ebay e compre roupas baratas","pt"),
    "13.18 previa/print nao nega, acao externa continua negando");
-  // 13.20 arena: 900 personas de regras, treino real
-  checar(Arena.TOTAL==900&&Arena.todas().size()==900
-    &&Arena.persona(0).nome.length()>0&&Arena.persona(899).cidade.length()>0
-    &&Arena.persona(67).resumo().contains("anos"),
-   "13.20 arena tem 900 personas com nome idade cidade jeito giria assunto humor objetivo");
-  java.util.Set<String>nomesArena=new java.util.HashSet<String>();
-  for(Arena.Persona pa:Arena.todas())nomesArena.add(pa.nome);
-  checar(nomesArena.size()==900,"13.20 arena 900 nomes unicos");
-  Motor mArena=new Motor();
-  Arena.Resultado rArena=Arena.treinar(mArena,2,12);
-  checar(rArena.personas==900&&rArena.turnos==1800&&rArena.frasesAprendidas==1800
-    &&rArena.respostas==12&&rArena.boas+rArena.tortasEvitadas==12,
-   "13.20 arena treina 900 personas em turnos com resposta do motor e filtro de torta");
-  String provaArena=new Motor().responderLocal("!arena");
-  checar(provaArena!=null&&provaArena.contains("900 personas"),
-   "13.20 comando !arena mostra contagem e exemplo");
+  // 13.21: personas temporarias sairam, aprendizado ficou
+  Motor m1321=new Motor(); Treino.aplicar(m1321);
+  checar(Treino.NOVAS1321.length>=300
+    &&m1321.montador.conhece("treinoyio321")
+    &&Treino.aplicar(m1321)==0,
+   "13.21 aprendizado do treino temporario gravado no corpus");
+  String semArena=new Motor().responderLocal("!arena");
+  checar(semArena==null||!semArena.contains("900 personas"),
+   "13.21 comando !arena removido");
   System.out.println("OK");}
 
  static boolean velhaDificilNuncaPerde(int[] t){
