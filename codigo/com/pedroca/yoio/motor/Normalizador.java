@@ -19,7 +19,7 @@ public final class Normalizador{
   {"intao","ent\u00e3o"},{"obg","obrigado"},{"ja","j\u00e1"}};
   for(String[]p:a)ACENTO_POS.put(p[0],p[1]);}
  /** 12.4 normalizacao pre-POS: expande abreviacao/giria do jeito do
-  * Pedro (vc/pq/tb/agr/hj/tava...) reaproveitando o GIRIA, SO pra
+  * Alex (vc/pq/tb/agr/hj/tava...) reaproveitando o GIRIA, SO pra
   * analise gramatical (OpenNLP/Blocos). Nunca altera a entrada
   * original que vai pra memoria, historico, corpus ou FTS5.
   * Letra alongada colapsa (cansadooo->cansado); palavra comum e

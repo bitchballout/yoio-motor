@@ -124,7 +124,7 @@ public final class MemoriaLonga{
     lembrarFato("favorito_"+mf.group(1).trim().replace(' ','_'),valor);
     lembrarFato("favorito",valor);achou=true;}}
   // todos os fatos da frase, nao so o primeiro
-  // ("meu nome e Pedro e gosto de hyperpop" guarda os dois)
+  // ("meu nome e Alex e gosto de hyperpop" guarda os dois)
   String[][] regras={
    {"nao gosto de ","nao_gosta"},{"odeio ","nao_gosta"},{"detesto ","nao_gosta"},
    {"meu nome e ","nome"},{"me chamo ","nome"},{"pode me chamar de ","nome"},

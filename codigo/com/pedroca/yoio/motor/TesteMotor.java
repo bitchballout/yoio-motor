@@ -35,10 +35,10 @@ public final class TesteMotor{
   checar(Intencao.classificar("eu estou pensando em criar uma lore")==Intencao.Tipo.PESSOAL,"intencao pessoal");
   // YIO-2 memoria de fato extraido da conversa
   Motor f=new Motor();
-  f.aprenderFrase("meu nome e Pedro");
+  f.aprenderFrase("meu nome e Alex");
   f.aprenderFrase("gosto de hyperpop");
   f.aprenderFrase("moro em Sao Paulo");
-  checar(f.responderLocal("qual meu nome")!=null&&f.responderLocal("qual meu nome").contains("pedro"),"lembra o nome");
+  checar(f.responderLocal("qual meu nome")!=null&&f.responderLocal("qual meu nome").contains("alex"),"lembra o nome");
   checar(f.responderLocal("o que eu gosto")!=null&&f.responderLocal("o que eu gosto").contains("hyperpop"),"lembra o gosto");
   checar(f.responderLocal("onde moro")!=null,"lembra a cidade");
   // YIO-2 decisao por confianca
@@ -116,7 +116,7 @@ public final class TesteMotor{
   pad.reduzir("me chamo *","meu nome e {1}");
   pad.ensinar("meu nome e *","guardado: {1}");
   pad.ensinar("*","generico");
-  checar("guardado: pedro".equals(pad.responder("me chamo Pedro")),"reducao srai cai na regra canonica");
+  checar("guardado: alex".equals(pad.responder("me chamo Alex")),"reducao srai cai na regra canonica");
   checar("generico".equals(pad.responder("qualquer coisa solta")),"padrao generico e ultimo recurso");
   Markov mk=new Markov();
   mk.aprender("pop eletronico combina com neon");
@@ -180,14 +180,14 @@ public final class TesteMotor{
   Motor mo=new Motor();
   String[] corpusMontador={
    "o verde neon brilha na tela do celular a noite",
-   "a tela guarda a lore secreta do pedroca divo",
-   "o pedroca cria o yoio com memoria e regra",
+   "a tela guarda a lore secreta do divo",
+   "o criador cria o yoio com memoria e regra",
    "a memoria do yoio guarda palavra frase e lore",
    "o neon da noite combina com musica e tela",
    "a musica hyperpop brilha com neon e memoria",
    "o yoio monta frase nova com palavra aprendida",
    "a lore nova nasce da conversa e da memoria",
-   "o divo pedroca escreve lore na tela verde",
+   "o divo escreve lore na tela verde",
    "a noite verde guarda musica lore e neon"};
   for(String fraseCorpus:corpusMontador)mo.aprenderFrase(fraseCorpus);
   String montado=mo.responderLocal("monta um texto de 10 palavras sobre lore");
@@ -310,7 +310,7 @@ public final class TesteMotor{
   System.out.println("do html montou: "+montadoHtml);
   checar(doHtml==4&&montadoHtml!=null&&!montadoHtml.contains("alert"),
    "pesquisa com html limpa e monta sem lixo");
-  // Opiniao/conversa monta com Markov em vez de null (pedido do Pedro)
+  // Opiniao/conversa monta com Markov em vez de null (pedido do criador)
   Motor op=new Motor();
   String opiniaoIa=op.responderLocal("voce acha que ia e bom");
   System.out.println("opiniao montada: "+opiniaoIa);
@@ -358,12 +358,12 @@ public final class TesteMotor{
   checar(ctx.consultaPesquisa("qual o album dela").contains("de SOPHIE"),
    "10.5 dela vira de SOPHIE");
   Motor fatos=new Motor();
-  fatos.aprenderFrase("meu nome e Pedro e gosto de hyperpop");
+  fatos.aprenderFrase("meu nome e Alex e gosto de hyperpop");
   fatos.aprenderFrase("gosto de pizza");
   fatos.aprenderFrase("nao gosto de jilo");
   fatos.aprenderFrase("tenho 14 anos");
   fatos.aprenderFrase("minha comida favorita e pizza");
-  checar("pedro".equals(fatos.memoriaLonga.fato("nome")),"10.5 nome limpo");
+  checar("alex".equals(fatos.memoriaLonga.fato("nome")),"10.5 nome limpo");
   checar(fatos.memoriaLonga.gostos().size()==2,"10.5 gostos em lista");
   checar(fatos.memoriaLonga.naoGostos().size()==1,"10.5 nao-gostos em lista");
   checar("14".equals(fatos.memoriaLonga.fato("idade")),"10.5 idade");
@@ -530,7 +530,7 @@ public final class TesteMotor{
   checar(tb.responderLocal("mostra os blocos")!=null
    &&tb.responderLocal("mostra os blocos").contains("tabu"),
    "10.8 pedir os blocos mostra o tabuleiro");
-  // frase do Pedro: qualidade empilhada nao e desconhecida
+  // frase do criador: qualidade empilhada nao e desconhecida
   Motor tk=new Motor();
   String quadroK=tk.analisarBlocos("!blocos eu sou kawaiizinho fofinho");
   System.out.println("blocos kawaii:\n"+quadroK);
@@ -913,18 +913,18 @@ public final class TesteMotor{
 
 
   // 12.1: nome de exibicao separado do user + dados da conta
-  checar("Pedroca".equals(Conta.validarNome("  Pedroca ")),
+  checar("Alex".equals(Conta.validarNome("  Alex ")),
    "12.1 nome simples valida e limpa espaco");
-  checar("Pedroca Divo".equals(Conta.validarNome("Pedroca   Divo")),
+  checar("Alex Divo".equals(Conta.validarNome("Alex   Divo")),
    "12.1 nome com espaco valida (sem ser o user)");
-  checar(Conta.validarNome("@pedroca")==null
+  checar(Conta.validarNome("@alex")==null
    &&Conta.validarNome("")==null
    &&Conta.validarNome("!senha")==null
    &&Conta.validarNome("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")==null,
    "12.1 nome invalido rejeitado (@, vazio, comando, longo)");
-  checar("Pedroca".equals(Conta.extrairTrocaNome("meu nome é Pedroca"))
-   &&"Pedroca".equals(Conta.extrairTrocaNome("muda meu nome pra Pedroca"))
-   &&"Pedroca".equals(Conta.extrairTrocaNome("!nome Pedroca")),
+  checar("Alex".equals(Conta.extrairTrocaNome("meu nome é Alex"))
+   &&"Alex".equals(Conta.extrairTrocaNome("muda meu nome pra Alex"))
+   &&"Alex".equals(Conta.extrairTrocaNome("!nome Alex")),
    "12.1 trocar nome falando: meu nome e / muda pra / !nome");
   checar(Conta.extrairTrocaNome("muda seu nome pra Xablau")==null
    &&!Conta.tentaTrocarNome("muda seu nome pra Xablau"),
@@ -937,16 +937,16 @@ public final class TesteMotor{
    &&!Conta.ehPedidoSenha("senha do wifi")
    &&!Conta.ehPedidoDados("dados do pais Brasil"),
    "12.1 pedidos da conta reconhecidos sem pegar frase alheia");
-  String resumoConta=Conta.resumo("Pedroca","pedroca","Brasil","pt",7,"12.1",true);
-  checar(resumoConta.contains("nome: Pedroca")
-   &&resumoConta.contains("user: @pedroca")
+  String resumoConta=Conta.resumo("Alex","alex","Brasil","pt",7,"12.1",true);
+  checar(resumoConta.contains("nome: Alex")
+   &&resumoConta.contains("user: @alex")
    &&resumoConta.contains("conversas salvas: 7")
    &&resumoConta.contains("12.1"),
    "12.1 resumo traz nome, user, conversas e versao reais");
   checar(!resumoConta.contains("hash:")&&!resumoConta.contains("token")
    &&!resumoConta.matches("(?s).*\\b\\d{8}\\b.*"),
    "12.1 resumo nao vaza senha/hash/token");
-  String resumoSemNome=Conta.resumo("","pedroca","","pt",-1,"12.1",false);
+  String resumoSemNome=Conta.resumo("","alex","","pt",-1,"12.1",false);
   checar(resumoSemNome.contains("ainda não botou")
    &&!resumoSemNome.contains("conversas salvas"),
    "12.1 sem nome fala que nao botou, sem inventar");
@@ -956,18 +956,18 @@ public final class TesteMotor{
    "12.1 sem nome o yoio pergunta: qual e seu nome!");
   checar(fluxo.perguntarSePrecisa("")==null&&fluxo.aguardando,
    "12.1 nao pergunta de novo enquanto aguarda");
-  Conta.FluxoNome.Resultado respNome=fluxo.responder("Pedroca");
+  Conta.FluxoNome.Resultado respNome=fluxo.responder("Alex");
   checar(respNome.desfecho==Conta.FluxoNome.Desfecho.NOME_SALVO
-   &&"Pedroca".equals(respNome.nome)&&!fluxo.aguardando,
-   "12.1 resposta curta Pedroca vira o nome de exibicao");
-  checar(Conta.respostaNome(respNome.nome,"pedroca").contains("Pedroca")
-   &&Conta.respostaUser("pedroca",respNome.nome).contains("@pedroca"),
-   "12.1 qual meu nome = Pedroca, qual meu user = @pedroca");
-  checar(Conta.confirmacaoNome("Pedroca","pedroca").contains("Pedroca")
-   &&!Conta.confirmacaoNome("Pedroca","pedroca").contains("@pedroca"),
+   &&"Alex".equals(respNome.nome)&&!fluxo.aguardando,
+   "12.1 resposta curta Alex vira o nome de exibicao");
+  checar(Conta.respostaNome(respNome.nome,"alex").contains("Alex")
+   &&Conta.respostaUser("alex",respNome.nome).contains("@alex"),
+   "12.1 qual meu nome = Alex, qual meu user = @alex");
+  checar(Conta.confirmacaoNome("Alex","alex").contains("Alex")
+   &&!Conta.confirmacaoNome("Alex","alex").contains("@alex"),
    "12.5 confirmacao chama pelo nome sem jargao de user");
   Conta.FluxoNome fluxoComNome=new Conta.FluxoNome(false,false);
-  checar(fluxoComNome.perguntarSePrecisa("Pedroca")==null,
+  checar(fluxoComNome.perguntarSePrecisa("Alex")==null,
    "12.1 com nome ja botado nao pergunta de novo");
   Conta.FluxoNome fluxoPula=new Conta.FluxoNome(false,false);
   fluxoPula.perguntarSePrecisa("");
@@ -1234,7 +1234,7 @@ public final class TesteMotor{
    "12.4 pre-POS expande vc/pq/tb/agr/hj/tava/ta");
   checar("você dormiu porque estava cansado também".equals(
     Normalizador.fraseParaPos("vc dormiu pq tava cansado tb")),
-   "12.4 frase pre-POS do exemplo do Pedro");
+   "12.4 frase pre-POS do exemplo do criador");
   checar("SOPHIE".equals(Normalizador.expandirParaPos("SOPHIE"))
    &&"cansado".equals(Normalizador.expandirParaPos("cansadooo")),
    "12.4 pre-POS nao mexe em nome proprio e colapsa alongada");
@@ -1261,13 +1261,13 @@ public final class TesteMotor{
     "12.4 !pos agr/hj/vc etiquetam certo");}
   // ---- 12.4 tela "o que eu lembro de tu": listar/apagar/limpar ----
   Motor mMem132=new Motor();
-  mMem132.aprenderFrase("meu nome e Pedroca");
+  mMem132.aprenderFrase("meu nome e Alex");
   mMem132.aprenderFrase("gosto de hyperpop");
   mMem132.aprenderFrase("moro em Sao Paulo");
   mMem132.aprenderFrase("vc dormiu pq tava cansado tb");
   mMem132.memoria.ensinar("kawaii","fofo em japones");
   java.util.List<MemoriaVisivel.Item> itensMem=
-   MemoriaVisivel.listar(mMem132,"Pedroca",30);
+   MemoriaVisivel.listar(mMem132,"Alex",30);
   boolean temNome=false,temGosto=false,temFrase=false,temEnsinado=false;
   MemoriaVisivel.Item itemGosto=null,itemFrase=null;
   for(MemoriaVisivel.Item it:itensMem){
@@ -1293,7 +1293,7 @@ public final class TesteMotor{
    &&mMem132.montador.tamanhoCorpus()==0,
    "12.4 limpar tudo zera memoria, ensinados e corpus");
   checar(!MemoriaVisivel.apagar(mMem132,new MemoriaVisivel.Item(
-    MemoriaVisivel.Tipo.NOME,"nome","Pedroca","conta:nome")),
+    MemoriaVisivel.Tipo.NOME,"nome","Alex","conta:nome")),
    "12.4 nome nao apaga pelo motor (conta fica, app trata)");
   // ---- 12.5 pessoa normal: opiniao, acolhimento, anti-eco ----
   Motor mNorm=new Motor();

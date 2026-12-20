@@ -205,7 +205,7 @@ public final class PalavrasPtBr{
   else if(w.matches(".*(oso|osa|ivo|iva|ante|ente|avel|ivel|"
     +"ico|ica|ado|ada|ido|ida)$"))qualidades.add(w);
   else objetos.add(w);}
- /** 13.11: giria/abreviacao do Pedro entra no vocabulario do
+ /** 13.11: giria/abreviacao do criador entra no vocabulario do
   * gerador (e na Trie: palavra conhecida, nao vai pro
   * Wikcionario). So palavra unica fora do dicionario conta. */
  private void ensinarGirias(){

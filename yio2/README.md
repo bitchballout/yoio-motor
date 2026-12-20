@@ -23,14 +23,14 @@ pelo `TesteMotor` (20 asserções, incluindo as 5 do QnA):
 
 ```java
 Motor m = new Motor();
-m.aprenderFrase("meu nome e Pedro");
+m.aprenderFrase("meu nome e Alex");
 m.responderLocal("qual meu nome");        // da memoria
 m.consultaPesquisa("eu estou pensando em criar uma lore"); // null
 m.decidir("qual meu nome").fonte;         // MEMORIA
 ```
 
 Ainda **não** lançado em APK: YIO-2 segue reservado pra geração nova
-(app 10.0). Isto é estudo do motor, como o Pedro pediu: demorar,
+(app 10.0). Isto é estudo do motor, como o criador pediu: demorar,
 estudar e melhorar as escolhas antes de lançar.
 
 ## Rodada 15:18-16:00 (12/12) — pesquisa aplicada
@@ -81,7 +81,7 @@ avaliação maior 3 acertos / 4 recusas certas / **0 chutes**.
 
 ## Rodada 16:12-16:30 (12/12) — montar sem ser pronta/ensaiada
 
-Pedido do Pedro: ele montando palavras, sem resposta pronta. Novo
+Pedido do criador: ele montando palavras, sem resposta pronta. Novo
 `Montador.java` (regras, sem IA):
 
 - Aprende da conversa (`aprenderFrase`), do QnA e da pesquisa
@@ -125,7 +125,7 @@ yoio com musica e lore na tela."
 
 ## Lançamento — yoio 10.0 (12/12/2026)
 
-Pedro autorizou abrir a geração: o YIO-2 saiu do estudo e virou o
+o criador autorizou abrir a geração: o YIO-2 saiu do estudo e virou o
 motor interno do app na versão **10.0**, por trás do modelo público
 **Yoio 3.0 Hummingbird (Beija-Flor)**. Markov pra tudo e opinião
 montada falando se acha bom ou ruim vão junto. Sem IA/LLM e sem

@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
  * ser o user"): o yoio pega os dados da conta logada e responde
  * "dados da minha conta", "qual meu user", "qual meu nome".
  *
- * Fluxo conversacional do nome (pedido literal do Pedro): quando
+ * Fluxo conversacional do nome (pedido literal do criador): quando
  * ainda nao ha nome de exibicao, o yoio pergunta "qual e seu nome!"
  * e a proxima resposta curta do usuario vira o nome de exibicao,
  * confirmado chamando a pessoa pelo nome. Nao pergunta de novo
@@ -34,7 +34,7 @@ public final class Conta {
      * Limpa e valida um nome de exibicao. Devolve o nome pronto pra
      * salvar (caixa e acentos preservados) ou null se nao serve:
      * vazio, longo demais, com @/!/controle ou so pontuacao.
-     * Nome pode ter espaco ("Pedroca Divo"), acento, numero, ponto,
+     * Nome pode ter espaco ("Alex Divo"), acento, numero, ponto,
      * hifen, underline e apostrofo. Nao e username: nao precisa ser
      * unico nem seguir a regra do login.
      */
@@ -240,7 +240,7 @@ public final class Conta {
 
         /**
          * A proxima mensagem depois da pergunta: resposta curta
-         * vira o nome ("Pedroca"), "meu nome é Pedroca" tambem.
+         * vira o nome ("Alex"), "meu nome é Alex" tambem.
          * "depois"/"pula"/"não quero" pula sem salvar. Comando,
          * pergunta ou texto longo nao vira nome (NAO_E_NOME) e o
          * fluxo fecha pra nao prender a conversa.

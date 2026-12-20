@@ -3,7 +3,7 @@ import java.util.*;
 /**
  * 11.7: palavra de concordar — "concordo" e "tá".
  *
- * O Pedro ensinou: concordar é dizer que a outra pessoa está
+ * O criador ensinou: concordar é dizer que a outra pessoa está
  * certa / que topa. "concordo", "eu concordo contigo",
  * "concordo demais" e o "tá" curto ("tá", "tá bom", "tá certo",
  * "tá combinado") são concordância e respondem local, sem

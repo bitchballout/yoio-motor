@@ -1,7 +1,7 @@
 package com.pedroca.yoio.motor;
 import java.util.*;
 /** 13.5-13.7: pedido de acao no mundo real / na conta dos outros.
- * Pedro: quem pedir "use meu eBay e compre roupas baratas",
+ * Criador: quem pedir "use meu eBay e compre roupas baratas",
  * "use o Netflix pra recomendar um filme", "controle minha
  * loja de vendas" ouve negacao seca e satirica, curta:
  * nao. voce tem mao pra isso. Em qualquer lingua suportada
@@ -13,7 +13,7 @@ import java.util.*;
  * pesquisar, recomendar por pesquisa, conversar, jogo,
  * memoria, traducao, opiniao.
  * 13.15 blacklist COM CONTEXTO do assunto (sugestao do
- * Pedro): a lista de verbos/objetos abaixo so dispara se o
+ * Alex): a lista de verbos/objetos abaixo so dispara se o
  * assunto da mensagem confirmar acao externa/conta (servico,
  * conta ou dinheiro + pedido dirigido ao bot, verbo perto do
  * objeto). Contexto de conversa, historia, opiniao, duvida
